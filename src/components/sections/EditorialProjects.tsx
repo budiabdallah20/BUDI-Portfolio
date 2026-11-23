@@ -8,22 +8,24 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { showcaseProjects, projectAnchor, projectSlug } from "@/data/showcase-projects";
 import type { Lang } from "@/i18n/dictionaries";
 import type { RemoteContent } from "@/lib/content";
-import { projectMedia, ProjectLinks, statusFor, type Project } from "./ProjectPresentation";
+import { projectMedia, ProjectLinks, statusFor, storyFor, type Project } from "./ProjectPresentation";
 import { ProjectVisual } from "./ProjectVisual";
 import ShowcaseLike from "./ShowcaseLike";
 import { ProjectChain } from "./ProjectChain";
+import ProjectMuseum from "./ProjectMuseum";
+import SectionCounter from "./SectionCounter";
 import "./project-gallery.css";
 
 const copy = {
   en: {
     title: ["Ideas made", "real"],
     count: "Published projects", all: "All work", filters: "Filter projects by category", featured: "Featured project",
-    study: "Read case study", preview: "Project preview", empty: "No published projects.", shown: "Projects shown",
+    study: "Read case study", preview: "Project preview", empty: "No published projects.", shown: "Projects shown", stack: "Technologies used",
   },
   fr: {
     title: ["Des idées", "concrètes"],
     count: "Projets publiés", all: "Tous les projets", filters: "Filtrer les projets par catégorie", featured: "Projet à la une",
-    study: "Lire l’étude de cas", preview: "Aperçu du projet", empty: "Aucun projet publié.", shown: "Projets affichés",
+    study: "Lire l’étude de cas", preview: "Aperçu du projet", empty: "Aucun projet publié.", shown: "Projets affichés", stack: "Technologies utilisées",
   },
 };
 
@@ -37,9 +39,8 @@ function ProjectCard({ project, featured, lang, hidden, ordinal }: {
   const anchor = projectAnchor(project.key);
   const words = copy[lang];
   const fr = lang === "fr";
-  const tech = [...new Set(project.tech)];
-  const shownTech = tech.slice(0, featured ? 5 : 4);
   const href = `/${lang}/projects/${encodeURIComponent(projectSlug(project))}`;
+  const story = storyFor(project, lang);
 
   return (
     <article id={anchor} tabIndex={-1} hidden={hidden} aria-labelledby={anchor + "-title"}
@@ -57,10 +58,16 @@ function ProjectCard({ project, featured, lang, hidden, ordinal }: {
         </p>
         <h3 id={anchor + "-title"}>{project.title}</h3>
         <p className="work-summary">{project.summary}</p>
-        {!!shownTech.length && <ul className="work-stack" aria-label="Technologies">
-          {shownTech.map(name => <li key={name}>{name}</li>)}
-          {tech.length > shownTech.length && <li>+{tech.length - shownTech.length}</li>}
-        </ul>}
+        {featured && story && <details className="noir-project-story">
+          <summary>{fr ? "Dans les coulisses du code" : "Behind the code"}</summary>
+          <p>{story[0]}</p><p>{story[2]}</p>
+        </details>}
+        {!!project.tech.length && <div className="work-stack-block">
+          <p>{words.stack}</p>
+          <ul className="work-stack" aria-label={words.stack}>
+            {project.tech.map(name => <li key={name}>{name}</li>)}
+          </ul>
+        </div>}
         <div className="work-card-actions">
           <Button asChild className="work-primary">
             <Link href={href} aria-label={`${words.study} · ${project.title}`}>
@@ -134,9 +141,10 @@ export default function EditorialProjects({ content }: { content: RemoteContent 
         <header className="work-masthead">
           <div className="work-header-label"><span>{t.nav.projects}</span><ArrowDownRight aria-hidden="true" size={18} /></div>
           <div className="work-header-layout">
-            <h2 id="work-title">{words.title[0]} <em>{words.title[1]}</em></h2>
+            <h2 id="work-title" data-section-reveal>{words.title[0]} <em>{words.title[1]}</em></h2>
             <div className="work-header-note">
-              <p className="work-count"><strong>{String(projects.length).padStart(2, "0")}</strong>{words.count}</p>
+              <SectionCounter count={projects.length} label={words.count} />
+              <ProjectMuseum projects={ordered} lang={lang} />
             </div>
           </div>
         </header>

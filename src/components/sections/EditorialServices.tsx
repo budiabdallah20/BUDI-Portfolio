@@ -15,6 +15,7 @@ import type { Lang } from "@/i18n/dictionaries";
 import type { RemoteContent } from "@/lib/content";
 import { skillMatchesTech } from "@/lib/skill-usage";
 import ServiceDossierWindow, { dossierId, dossierTitleId } from "./ServiceDossierWindow";
+import SectionCounter from "./SectionCounter";
 import styles from "./editorial-services.module.css";
 
 const motionQuery = "(prefers-reduced-motion: no-preference)";
@@ -535,15 +536,7 @@ export default function EditorialServices({
         {/* Distinctive Services Metrics & Telemetry Counter */}
         <div className={styles.metricsBand} data-service-intro>
           <div className={styles.metricItem}>
-            <span className={styles.metricNum}>03</span>
-            <div className={styles.metricText}>
-              <strong className={styles.metricTitle}>
-                {lang === "fr" ? "Domaines d'Ingénierie" : "Engineering Disciplines"}
-              </strong>
-              <span className={styles.metricDesc}>
-                {lang === "fr" ? "Applications · Systèmes · Maintenance" : "Web Apps · Systems · Optimization"}
-              </span>
-            </div>
+            <SectionCounter count={entries.length} label="Services" />
           </div>
 
           <div className={styles.metricItem}>

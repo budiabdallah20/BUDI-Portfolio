@@ -16,7 +16,6 @@ export function projectMedia(project: Project) {
   if (project.budi) return budiHero;
   return project.gallery.find(isProjectMedia) || project.cover;
 }
-const portfolioStack = ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP", "Motion", "Supabase"];
 const extraMarks: Record<string,string> = { Prisma:"/icons/tech/prisma.svg", Supabase:"/icons/tech/supabase.svg" };
 export const portfolioFeatures = {
   en: ["Bilingual project and skill galleries", "Case studies with authentic project previews", "Contact, résumé and support information"],
@@ -58,8 +57,7 @@ function Badge({ children, brand }: { children: ReactNode; brand?: string }) {
 }
 
 export function Technologies({ project }: { project: Project }) {
-  const names = project.budi ? portfolioStack : project.tech;
-  return <ul className="studio-badges" aria-label="Technologies">{Array.from(new Set(names)).map(name => {
+  return <ul className="studio-badges" aria-label="Technologies">{project.tech.map(name => {
     const mark = techLogo(name) || extraMarks[name];
     return <li key={name}><Badge brand={name}>{mark && <img src={mark} alt="" width={16} height={16} loading="lazy" />}{name}</Badge></li>;
   })}</ul>;

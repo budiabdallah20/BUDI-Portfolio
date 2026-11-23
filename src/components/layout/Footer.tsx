@@ -171,7 +171,7 @@ export default function Footer({
   };
 
   return (
-    <footer className="footer-museum relative overflow-clip border-t border-border">{!editorial && <RoomScene scene="island" />}
+    <footer id={editorial ? "footer" : undefined} className="footer-museum relative overflow-clip border-t border-border">{!editorial && <RoomScene scene="island" />}
       {/* Magic top beam — light runs across the footer crown */}
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px overflow-hidden">
         <span className="animate-bar-shine block h-full w-full bg-gradient-to-r from-transparent via-accent to-transparent" />
@@ -615,15 +615,14 @@ export default function Footer({
             >
               ⌘K
             </button>
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" })}
+            <a
+              href="#home"
               aria-label={c.top}
               title={c.top}
               className="flex h-10 w-10 cursor-pointer items-center justify-center border border-border text-muted transition-all duration-200 hover:border-accent hover:text-accent"
             >
               <ArrowUp className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </a>
             {/* Admin entry — separate password from the dashboard PIN. */}
             <button
               type="button"

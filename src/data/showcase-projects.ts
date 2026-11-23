@@ -1,6 +1,6 @@
 import { projectCoverFor } from "@/data/project-covers";
 import { getProjectAvailability } from "@/lib/project-availability";
-import { isPublicStudioProject, isRaqibProject, studioProjectHighlights, studioProjectLink } from "@/lib/studio-projects";
+import { isPublicStudioProject, isRaqibProject, studioProjectHighlights, studioProjectLink, studioProjectTechnologies } from "@/lib/studio-projects";
 import { dictionaries, type Lang } from "@/i18n/dictionaries";
 import type { RemoteContent } from "@/lib/content";
 
@@ -20,7 +20,8 @@ export function showcaseProjects(content: RemoteContent | null, lang: Lang) {
     const key = remote?.id ?? project.github ?? project.title;
     const title = fr && remote?.titleFr ? remote.titleFr : project.title;
     const raqib = isRaqibProject({ key, github:project.github, name:title });
-    const budi = key === "proj-budi-s" || /\/budi-s-\/?$/i.test(project.github);
+    const budi = key === "proj-budi-s" || /\/(?:budi-s-|budi-portfolio)\/?$/i.test(project.github) ||
+      /^budi platform$/i.test(project.title.trim());
     const rawDemo = studioProjectLink(remote?.demo) || (raqib ? "https://raqibdev.vercel.app/" : undefined);
     const legacyLikeId = project.github || project.title;
     const likeId = content && Object.hasOwn(content.likes, key) && !Object.hasOwn(content.likes, legacyLikeId)
@@ -30,7 +31,7 @@ export function showcaseProjects(content: RemoteContent | null, lang: Lang) {
       key, likeId, title, raqib, budi, featured:remote?.featured === true,
       category:fr ? frenchCategories.get(project.category) ?? project.category : project.category, year:project.year,
       summary:fr && remote?.descFr ? remote.descFr : project.desc,
-      tech:project.tech,
+      tech:studioProjectTechnologies({ github: project.github, title, tech: project.tech, raqib, budi }),
       points:(fr && remote?.briefFr?.length ? remote.briefFr : remote?.briefEn)?.length
         ? (fr && remote?.briefFr?.length ? remote.briefFr : remote?.briefEn) : studioProjectHighlights(project.github,lang),
       role:fr ? remote?.roleFr || remote?.roleEn : remote?.roleEn,

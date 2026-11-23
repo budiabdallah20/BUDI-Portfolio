@@ -11,6 +11,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { availabilityFromSettings, paymentsFromSettings } from "@/components/WorkStatus";
 import About from "@/components/sections/About";
 import Certificates from "@/components/sections/Certificates";
+import { certificateArchive } from "@/data/certificate-archive";
 import Contact from "@/components/sections/Contact";
 import { EditorialSupport } from "@/components/sections/ContactStudio";
 import Footer from "@/components/layout/Footer";
@@ -25,20 +26,29 @@ import EditorialLoader from "./EditorialLoader";
 import EditorialProjects from "@/components/sections/EditorialProjects";
 import EditorialSkills from "@/components/sections/EditorialSkills";
 import EditorialServices from "@/components/sections/EditorialServices";
-import { useEditorialHero, useEditorialSectionTracking, useEditorialWorkAnchor } from "./editorial-motion";
+import { useEditorialHero, useEditorialWorkAnchor } from "./editorial-motion";
+import { useEditorialChapters } from "./useEditorialChapters";
 import "./editorial.css";
 import "./obsidian-gold.css";
 import "./editorial-footer.css";
 import "./editorial-refresh.css";
+import "./editorial-continuity.css";
+import "./museum-noir.css";
 
 const portraitPath = "/images/general/editorial-portrait-refined.webp";
+const aboutPortraitPath = "/images/general/about-cafe-20261023.webp";
 const supportedLanguages = ["en", "fr"] as const;
 const languageNames = { en: "English", fr: "Français" };
 const primarySocials = socialLinks.filter(link => ["GitHub", "LinkedIn", "Instagram", "WhatsApp"].includes(link.label));
 const heroTech = ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "GSAP"].flatMap(name => TECH_STACK.filter(tech => tech.name === name));
-const sectionIds = navLinks.map(link => link.id);
-const roleLetters = (word: string) => Array.from(word, (letter,index) =>
-  <span className="editorial-role-letter" key={index}>{letter}</span>);
+const chapters = [...navLinks, { id: "footer", href: "#footer" } as const];
+
+// The heading contains a complete screen-reader label for the split role.
+function KineticText({ text }: { text: string }) {
+  return Array.from(text, (letter, index) => (
+    <span className="editorial-role-letter" key={index}>{letter}</span>
+  ));
+}
 
 export default function EditorialLanding({ content, visibility, instaPayHref }: {
   content: RemoteContent | null;
@@ -51,44 +61,32 @@ export default function EditorialLanding({ content, visibility, instaPayHref }: 
   const menu = useRef<HTMLDetailsElement>(null);
   const language = useRef<HTMLDetailsElement>(null);
   const [entered, setEntered] = useState(false);
-  const [anchor, setAnchor] = useState("#home");
-  const [floating, setFloating] = useState(false);
+  const page = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
-  const main = useRef<HTMLElement>(null);
+  const spine = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
+  const visibleLinks = chapters.filter(link => isHomeAnchorVisible(link.href, visibility));
+  const chapterKey = visibleLinks.map(link => link.id).join("|");
+  const { anchor, floating } = useEditorialChapters(page, header, spine, chapterKey, entered);
+  const chapterLabel = (id: (typeof chapters)[number]["id"]) =>
+    id === "footer" ? (fr ? "Pied de page" : "Footer") : t.nav[id];
   useEditorialHero(hero, entered);
   useEditorialWorkAnchor(visibility.projects || visibility.skills);
-  useEditorialSectionTracking(main, header, sectionIds, setAnchor);
 
   useEffect(() => {
-    if (!entered) return;
+    if (!entered || window.scrollY > 1) return;
     const hash = window.location.hash;
-    const id = sectionIds.find(section => section !== "home" && "#" + section === hash);
-    const target = id && document.getElementById(id);
-    if (!target || !main.current?.contains(target)) return;
+    const chapter = chapters.find(link => link.id !== "home" && link.href === hash);
+    const target = chapter && document.getElementById(chapter.id);
+    if (!target || !page.current?.contains(target)) return;
     // The loader can mask the browser's first fragment scroll during hydration.
     const frame = requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: "instant" }));
     return () => cancelAnimationFrame(frame);
   }, [entered]);
 
-  const visibleLinks = navLinks.filter(link => isHomeAnchorVisible(link.href, visibility));
-
-  const handleNavClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (!href.startsWith("#") || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const id = href.slice(1);
-    const target = document.getElementById(id);
-    if (target) {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target.scrollIntoView({ block: "start", behavior: reduced ? "instant" : "smooth" });
-      if (window.location.hash !== href) window.history.pushState(window.history.state, "", href);
-      setAnchor(href);
-    }
-  };
-
   const email = content?.settings?.contactEmail || profile.email;
   const projects = (content?.projects ?? t.projects.items).filter(isPublicStudioProject).length;
-  const certificates = content?.certs.filter(cert => cert.visible !== false && Boolean(cert.titleEn?.trim() || cert.titleFr?.trim() || /^study-/i.test(cert.id))).length;
+  const archive = certificateArchive(content?.certs);
   const availability = availabilityFromSettings(content?.settings ?? null);
   const payments = paymentsFromSettings(content?.settings ?? null);
   const settingsDecorations = content?.settings as (RemoteContent["settings"] & {
@@ -98,26 +96,13 @@ export default function EditorialLanding({ content, visibility, instaPayHref }: 
   const connected = content !== null;
 
   useEffect(() => {
-    let raised = false;
-    const morph = () => {
-      const next = raised ? window.scrollY > 54 : window.scrollY >= 90;
-      if (next !== raised) {
-        raised = next;
-        setFloating(next);
-      }
-    };
-    morph();
-    window.addEventListener("scroll", morph, { passive: true });
     const dismiss = (event: PointerEvent) => {
       for (const details of [menu.current, language.current]) {
         if (details?.open && event.target instanceof Node && !details.contains(event.target)) details.open = false;
       }
     };
     document.addEventListener("pointerdown", dismiss);
-    return () => {
-      document.removeEventListener("pointerdown", dismiss);
-      window.removeEventListener("scroll", morph);
-    };
+    return () => document.removeEventListener("pointerdown", dismiss);
   }, []);
 
   useEffect(() => {
@@ -137,30 +122,39 @@ export default function EditorialLanding({ content, visibility, instaPayHref }: 
 
   function closeOnEscape(event: React.KeyboardEvent<HTMLDetailsElement>) {
     if (event.key !== "Escape" || !event.currentTarget.open) return;
+    event.preventDefault();
     event.currentTarget.open = false;
     event.currentTarget.querySelector("summary")?.focus();
   }
 
   return (
-    <div className="editorial-page" data-entered={entered}>
+    <div ref={page} className="editorial-page" data-entered={entered}>
       <RealtimeRefresh />
       <ErrorReporter />
       <EditorialLoader enabled={content?.settings?.showLoader !== false} onReady={setEntered} />
       <noscript><style>{".editorial-loader{display:none!important}"}</style></noscript>
-      <a className="editorial-skip" href="#home">{fr ? "Aller au contenu" : "Skip to content"}</a>
+      <a className="editorial-skip" href="#content">{fr ? "Aller au contenu" : "Skip to content"}</a>
+
+      <div ref={spine} className="editorial-spine" aria-hidden="true" hidden={!entered}>
+        <div className="editorial-spine-track">
+          <span className="editorial-spine-fill" />
+          {visibleLinks.map(link => (
+            <i key={link.id} data-chapter={link.id} data-current={anchor === link.href ? "" : undefined} />
+          ))}
+        </div>
+      </div>
 
       <header ref={header} className="editorial-header" data-floating={floating}>
         <nav className="editorial-shell editorial-nav" aria-label={fr ? "Navigation principale" : "Primary navigation"}>
-          <a href="#home" onClick={(e) => handleNavClick(e, "#home")} className="editorial-brand" aria-label={fr ? "BUDI, accueil" : "BUDI, home"}><Logo variant="full" /></a>
+          <a href="#home" className="editorial-brand" aria-label={fr ? "BUDI, accueil" : "BUDI, home"}><Logo variant="full" /></a>
           <div className="editorial-nav-links">
             {visibleLinks.map(link => (
               <a
                 key={link.id}
                 href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
                 aria-current={anchor === link.href ? "location" : undefined}
               >
-                {t.nav[link.id]}
+                {chapterLabel(link.id)}
               </a>
             ))}
           </div>
@@ -177,34 +171,34 @@ export default function EditorialLanding({ content, visibility, instaPayHref }: 
             </details>
             <a className="editorial-nav-cv" href="/documents/cv.html">CV<ArrowUpRight size={14} aria-hidden="true" /></a>
             {visibility.contact && (
-              <a className="editorial-hire" href="#contact" onClick={(e) => handleNavClick(e, "#contact")}>
+              <a className="editorial-hire" href="#contact">
                 {fr ? "Engagez-moi" : "Hire me"}
                 <ArrowUpRight size={14} aria-hidden="true" />
               </a>
             )}
             <details className="editorial-dropdown editorial-mobile-menu" ref={menu} onKeyDown={closeOnEscape}>
               <summary aria-label={fr ? "Menu de navigation" : "Navigation menu"}><Menu className="editorial-menu-open" size={21} /><X className="editorial-menu-close" size={21} /></summary>
-              <div className="editorial-popover" onClick={() => { if (menu.current) menu.current.open = false; }}>
+              <div className="editorial-popover">
                 {visibleLinks.map(link => (
                   <a
                     key={link.id}
                     href={link.href}
-                    onClick={(e) => {
+                    onClick={() => {
                       if (menu.current) menu.current.open = false;
-                      handleNavClick(e, link.href);
                     }}
                     aria-current={anchor === link.href ? "location" : undefined}
                   >
-                    {t.nav[link.id]}
+                    {chapterLabel(link.id)}
                   </a>
                 ))}
+                <a className="editorial-mobile-cv" href="/documents/cv.html">CV <ArrowUpRight size={14} aria-hidden="true" /></a>
               </div>
             </details>
           </div>
         </nav>
       </header>
 
-      <main ref={main} id="content">
+      <main id="content" tabIndex={-1}>
         {content?.settings?.maintenance && <p className="editorial-maintenance">{fr ? "Site en maintenance" : "Site maintenance in progress"}</p>}
         <section ref={hero} id="home" className="editorial-shell editorial-hero" aria-labelledby="hero-heading">
           <div className="editorial-dateline">
@@ -220,8 +214,8 @@ export default function EditorialLanding({ content, visibility, instaPayHref }: 
             <h1 id="hero-heading" tabIndex={-1}>
               <span className="editorial-intro">{fr ? "SALUT, MOI C’EST " : "HEY, I’M "}<span className="editorial-name">MOHAMED</span></span>
               <span className="sr-only">{fr ? "Développeur full stack" : "Full stack developer"}</span>
-              <span className="editorial-kinetic-mask" aria-hidden="true"><span className="editorial-kinetic">{fr ? roleLetters("DÉVELOPPEUR") : <>{roleLetters("FULL")} <span className="editorial-role-word">{roleLetters("STACK")}</span></>}</span></span>
-              <span className="editorial-kinetic-mask" aria-hidden="true"><span className="editorial-kinetic">{fr ? <>{roleLetters("FULL")} <span className="editorial-role-word">{roleLetters("STACK")}</span></> : roleLetters("DEVELOPER")}</span></span>
+              <span className="editorial-kinetic-mask" aria-hidden="true"><span className="editorial-kinetic">{fr ? <KineticText text="DÉVELOPPEUR" /> : <>{<KineticText text="FULL" />} <span className="editorial-role-word">{<KineticText text="STACK" />}</span></>}</span></span>
+              <span className="editorial-kinetic-mask" aria-hidden="true"><span className="editorial-kinetic">{fr ? <>{<KineticText text="FULL" />} <span className="editorial-role-word">{<KineticText text="STACK" />}</span></> : <KineticText text="DEVELOPER" />}</span></span>
             </h1>
             <span className="editorial-portrait-light" aria-hidden="true" />
             <figure className="editorial-portrait">
@@ -238,11 +232,12 @@ export default function EditorialLanding({ content, visibility, instaPayHref }: 
               </a>)}
               <a href={`mailto:${email}`} data-platform="email" aria-label={fr ? "E-mail" : "Email"} data-tooltip={fr ? "E-mail" : "Email"}><span className="editorial-social-body"><Mail size={24} aria-hidden="true" /></span></a>
             </div>
-            <div className="editorial-cta"><a href="/documents/cv.html" className="editorial-resume"><span className="editorial-magnet-body">{fr ? "Voir mon CV" : "View résumé"}<ArrowUpRight size={17} aria-hidden="true" /></span></a><a href={homeSectionHref("#about", visibility)} onClick={(e) => handleNavClick(e, "#about")}>{fr ? "Explorer" : "Scroll to explore"} <ArrowDown size={15} aria-hidden="true" /></a></div>
+            <div className="editorial-cta"><a href="/documents/cv.html" className="editorial-resume"><span className="editorial-magnet-body">{fr ? "Voir mon CV" : "View résumé"}<ArrowUpRight size={17} aria-hidden="true" /></span></a><a href={homeSectionHref("#about", visibility)}>{fr ? "Explorer" : "Scroll to explore"} <ArrowDown size={15} aria-hidden="true" /></a></div>
             <dl className="editorial-stats">
-              {([[projects,t.nav.projects],[certificates,t.nav.certificates]] as const).map(([count,label]) => <div key={label}><dd>
-                {count === undefined ? <abbr title={fr ? "Données indisponibles" : "Data unavailable"}>—</abbr> : <><span className="sr-only">{count.toLocaleString(lang)}</span><span aria-hidden="true" data-editorial-count={count}>{count}</span></>}
-              </dd><dt>{label}</dt></div>)}
+              <div><dd><span className="sr-only">{projects.toLocaleString(lang)}</span><span aria-hidden="true" data-editorial-count={projects}>{projects}</span></dd><dt>{t.nav.projects}</dt></div>
+              {visibility.certificates && <div data-archive-stat><dd>{archive.total.toLocaleString(lang, { minimumIntegerDigits: 2 })}</dd>
+                <dt><a href="#certificates">{fr ? "Pièces de l’archive" : "Archive entries"}</a></dt>
+              </div>}
             </dl>
           </div>
           <div className="editorial-tech" tabIndex={0} aria-label={fr ? "Technologies utilisées" : "Technologies used"}>
@@ -262,12 +257,12 @@ export default function EditorialLanding({ content, visibility, instaPayHref }: 
           </div>
         </section>
 
-        {visibility.about && <About availability={availability} image={content?.settings?.aboutImage || portraitPath}
+        {visibility.about && <About availability={availability} image={content?.settings?.aboutImage || aboutPortraitPath}
           contactHref={visibility.contact ? "#contact" : "mailto:" + email} projectsVisible={visibility.projects} />}
         <EditorialServices content={content} visibility={visibility} email={email} />
         {visibility.projects && <EditorialProjects content={content} />}
         {visibility.skills && <EditorialSkills content={content} visibility={visibility} />}
-        {visibility.certificates && <Certificates remote={content?.certs} />}
+        {visibility.certificates && <Certificates archive={archive} />}
         {visibility.contact && <EditorialSupport locale={lang} payments={payments} instaPayHref={instaPayHref} />}
         {visibility.contact && <Contact email={email} editorial availability={availability} payments={payments} siteVerified={settingsDecorations?.siteVerified !== false}
           verificationBadges={Array.isArray(settingsDecorations?.verificationBadges) ? settingsDecorations.verificationBadges : []} />}

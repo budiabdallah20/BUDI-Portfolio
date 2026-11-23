@@ -14,7 +14,8 @@ export interface SkillUsage {
 }
 
 const aliases: Record<string, string> = {
- reactjs: "react", nextjs: "next", nodejs: "node", tailwindcss: "tailwind", html5: "html", css3: "css", postgres: "postgresql", framer: "motion", framermotion: "motion", motionreact: "motion", gitgithub: "git-github"
+ reactjs: "react", nextjs: "next", nodejs: "node", tailwindcss: "tailwind", html5: "html", css3: "css", postgres: "postgresql", framer: "motion", framermotion: "motion", motionreact: "motion", gitgithub: "git-github",
+ visualstudiocode: "vscode", threejs: "three", shadcnui: "shadcn", sqlite3: "sqlite"
 };
 export function canonicalTechnology(value: string): string {
  const key = value.toLowerCase().replace(/[^a-z0-9+#]/g, "");

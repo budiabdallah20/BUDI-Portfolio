@@ -8,32 +8,6 @@
   color-scheme: light;
 }
 .editorial-page #skills .showcase-shell::before { background: linear-gradient(transparent,#ecae855e,transparent); }
-.editorial-page #skills .showcase-count { color: #ad430d; }
-.editorial-page #skills .skills-glass-grid button {
-  isolation: isolate;
-  color: #eadbd0;
-  background: linear-gradient(145deg,#242325,#0d0e10 75%);
-  border-color: #484248;
-  box-shadow: inset 0 1px #ffffff1f, inset 0 -1px #0009, 0 9px 20px -16px #151216ae;
-}
-.editorial-page #skills .skills-glass-grid button:is(:hover,:focus-visible,[aria-expanded=true],:target,[data-atelier-target]) {
-  color: #fff8f0;
-  border-color: color-mix(in srgb,var(--skill-accent),#221b20 34%);
-  background: radial-gradient(ellipse at var(--skill-spot-x,50%) var(--skill-spot-y,27%),color-mix(in srgb,var(--skill-accent) 27%,#221b20),#101114 83%);
-  box-shadow: inset 0 1px #ffffff29, 0 10px 26px -10px color-mix(in srgb,var(--skill-accent) 49%,transparent);
-}
-.editorial-page #skills .skills-glass-grid .showcase-skill-mark img { filter: brightness(0) invert(.88); }
-.editorial-page #skills .skills-glass-grid button:is(:hover,:focus-visible,[aria-expanded=true]) .showcase-skill-mark img {
-  filter: drop-shadow(0 3px 9px color-mix(in srgb,var(--skill-accent) 56%,transparent));
-}
-.editorial-page #skills .skills-glass-grid button:is(:hover,:focus-visible,[aria-expanded=true]) :is([data-tech="Next.js"],[data-tech="Vercel"]) img {
-  filter: brightness(0) invert(1) drop-shadow(0 2px 12px color-mix(in srgb,var(--skill-accent) 61%,transparent));
-}
-.editorial-page #skills .skills-glass-grid:has(button:is(:hover,:focus-visible)) button:not(:hover,:focus-visible) { opacity: 1; }
-.editorial-page #skills .skills-glass-grid .showcase-skill-mark[data-tech="Canva"] img { filter: grayscale(1) brightness(1.22); }
-.editorial-page #skills .skills-glass-grid button:is(:hover,:focus-visible) .showcase-skill-mark[data-tech="Canva"] img { filter: drop-shadow(0 3px 9px #46e2d36b); }
-.editorial-page #skills .skills-glass-grid button:focus-visible { outline: 2px solid var(--skill-accent); outline-offset: 3px; }
-
 .skills-mark { display: grid; place-items: center; inline-size: 45px; block-size: 45px; flex: 0 0 45px; border: 1px solid #ead8cb; border-radius: .65rem; background: #fff; color: #1a1511; }
 .skills-dossier-overlay { position: fixed; inset: 0; z-index: 245; background: #140d09bd; }
 .skills-dossier {

@@ -1,0 +1,71 @@
+.editorial-page .editorial-support.support-desk {
+  color: #2d161e;
+  background: radial-gradient(ellipse at 92% 0, #eccea9, transparent 55%), #f4e9da;
+  border-block-color: #b99075;
+}
+.support-desk .creative-wrap > header {
+  padding-block: 1rem .65rem; border-block-start: 1px solid #b99075;
+}
+.support-desk .creative-wrap > header .creative-kicker { color: #802742; }
+.support-desk h2 {
+  margin-block: .55rem; color: #571633;
+  font: 650 clamp(2.85rem, 6.1vw, 6rem)/.93 var(--noir-display, Georgia, serif);
+  letter-spacing: -.035em;
+}
+.support-desk .creative-wrap > header > p:last-child { color: #60434b; max-width: 50ch; }
+.support-desk-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr);
+  align-items: start; gap: clamp(.85rem, 2.1vw, 1.8rem);
+  border: 1px solid #bc9874;
+  padding: clamp(.7rem, 2.4vw, 1.75rem);
+  background: linear-gradient(140deg, #ead8c4, #faf2e6);
+  box-shadow: inset 0 0 0 3px #fcf4e7a6, 0 18px 35px -29px #593019;
+}
+.support-methods { display: grid; gap: .55rem; }
+.support-desk [data-payment="vodafone"] { --provider-accent: #ff8290; --provider-shadow: #8a263e; }
+.support-desk [data-payment="taptap"] { --provider-accent: #c5f56d; --provider-shadow: #527433; }
+.support-desk [data-payment="instapay"] { --provider-accent: #e9a3ff; --provider-shadow: #6d3b86; }
+.support-methods button {
+  width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: clamp(.5rem, 1.3vw, .85rem); min-height: 72px; padding: .6rem .8rem; text-align: start;
+  color: #381b29; background: #fff8ed; border: 1px solid #bc9b83; border-inline-start: 4px solid var(--provider-shadow);
+}
+.support-methods button:is(:hover, [aria-pressed="true"]) {
+  background: radial-gradient(ellipse at 100% 5%, color-mix(in srgb, var(--provider-shadow) 42%, #49142b), transparent 65%), #42142b;
+  color: #ffeedc; border-color: #7e3b56; border-inline-start-color: var(--provider-accent);
+}
+.support-methods button > svg { opacity: .75; }
+.support-method-name { min-width: 0; display: grid; gap: .18rem; }
+.support-method-name strong { font-size: clamp(.9rem, 1.25vw, 1.06rem); overflow-wrap: anywhere; }
+.support-method-name small { font-size: .72rem; }
+.support-methods button[aria-pressed="true"] small { color: var(--provider-accent); }
+.support-method-logo {
+  width: clamp(42px, 6.2vw, 58px); aspect-ratio: 1; display: grid; place-items: center; flex: none;
+  padding: .25rem; background: #fffaf4; border: 1px solid #caa38e; border-radius: .4rem;
+}
+.support-method-logo img { width: 100%; max-width: 40px; height: 100%; max-height: 36px; object-fit: contain; }
+.support-transfer {
+  position: relative; min-width: 0; color: #fff1e2; border: 1px solid #a75676; border-radius: .5rem;
+  background: radial-gradient(ellipse at 95% 0, color-mix(in srgb, var(--provider-shadow) 60%, #631939), transparent 66%), #46152b;
+  box-shadow: inset 0 0 0 3px #ffcfda11, 0 16px 33px -18px #652343;
+  --rail-brand: var(--provider-accent);
+}
+.support-ticket-header {
+  display: flex; justify-content: space-between; align-items: center; gap: .65rem; padding: clamp(.9rem, 2.3vw, 1.5rem);
+  border-block-end: 1px dashed #d597ac;
+}
+.support-ticket-header p { text-transform: uppercase; color: #eebdce; font: 650 .67rem/1.35 var(--font-mono), monospace; letter-spacing: .1em; margin-block-end: .25rem; }
+.support-ticket-header h3 { font: 650 clamp(1.75rem, 3.6vw, 3.25rem)/.99 var(--noir-display, Georgia, serif); }
+.support-ticket-body { display: grid; justify-items: start; gap: .85rem; padding: clamp(.9rem, 2.3vw, 1.5rem); }
+.support-ticket-instructions { color: #ffebda; max-width: 48ch; font-size: .93rem; line-height: 1.55; }
+.support-ticket-state { border-inline-start: 2px solid var(--provider-accent); padding-inline-start: .65rem; display: grid; gap: .25rem; }
+.support-ticket-state strong { color: #e4ff85; font-size: .84rem; }
+.support-ticket-state p { color: #eec8cf; font-size: .79rem; }
+.support-transfer .support-donate { color: #25141b; background: #ddff64; }
+.support-transfer .support-donate:hover { color: #25141b; background: #edffa5; }
+.support-desk :is(a, button):focus-visible { outline: 2px solid #853457; outline-offset: 3px; }
+.support-transfer :is(a, button):focus-visible { outline-color: #ddff64; }
+@media (max-width: 680px) {
+  .support-desk-layout { grid-template-columns: minmax(0, 1fr); }
+}

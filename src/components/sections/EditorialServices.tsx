@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { Activity, ArrowUpRight, Check, ExternalLink, Layers, Sparkles, Workflow } from "lucide-react";
+import { Activity, Check, ExternalLink, Layers, Sparkles, Workflow } from "lucide-react";
 import gsap from "gsap";
 import TechnologyIcon from "@/components/TechnologyIcon";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -15,6 +15,7 @@ import type { Lang } from "@/i18n/dictionaries";
 import type { RemoteContent } from "@/lib/content";
 import { skillMatchesTech } from "@/lib/skill-usage";
 import ServiceDossierWindow, { dossierId, dossierTitleId } from "./ServiceDossierWindow";
+import SectionCounter from "./SectionCounter";
 import styles from "./editorial-services.module.css";
 
 const motionQuery = "(prefers-reduced-motion: no-preference)";
@@ -269,7 +270,7 @@ function ServiceCard({
           onClick={(event) => onExplore(event.currentTarget)}
         >
           <span>{words.explore}</span>
-          <ArrowUpRight size={15} aria-hidden="true" className={styles.btnArrow} />
+
         </button>
 
         {projectHref && (
@@ -279,7 +280,7 @@ function ServiceCard({
             aria-label={words.related + " — " + item.project?.title}
           >
             <span>{words.related}</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
+
           </a>
         )}
       </div>
@@ -371,7 +372,7 @@ function ServiceDetails({
                 const name = visibility.skills ? (
                   <a href={"#" + skill.anchor} className={styles.skillAnchorLink}>
                     <span>{skill.name}</span>
-                    <ArrowUpRight size={13} aria-hidden="true" />
+
                   </a>
                 ) : (
                   <strong>{skill.name}</strong>
@@ -420,7 +421,7 @@ function ServiceDetails({
               </ul>
               <a className={styles.textLink} href={caseStudyHref(project, lang)}>
                 <span>{words.caseStudy}</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
+
               </a>
             </div>
           ) : (
@@ -459,12 +460,12 @@ function ServiceDetails({
         <div className={styles.actions}>
           <a className={styles.primary} href={contactHref}>
             <span>{copy.action}</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
+
           </a>
           {projectHref && (
             <a className={styles.secondary} href={projectHref}>
               <span>{words.related}</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
+
             </a>
           )}
         </div>
@@ -483,7 +484,7 @@ function ServiceDetails({
                   onClick={() => onSelect(other.key)}
                 >
                   <span>{other[lang].label}</span>
-                  <ArrowUpRight size={13} aria-hidden="true" />
+
                 </button>
               ))}
           </div>
@@ -535,15 +536,7 @@ export default function EditorialServices({
         {/* Distinctive Services Metrics & Telemetry Counter */}
         <div className={styles.metricsBand} data-service-intro>
           <div className={styles.metricItem}>
-            <span className={styles.metricNum}>03</span>
-            <div className={styles.metricText}>
-              <strong className={styles.metricTitle}>
-                {lang === "fr" ? "Domaines d'Ingénierie" : "Engineering Disciplines"}
-              </strong>
-              <span className={styles.metricDesc}>
-                {lang === "fr" ? "Applications · Systèmes · Maintenance" : "Web Apps · Systems · Optimization"}
-              </span>
-            </div>
+            <SectionCounter count={entries.length} label="Services" />
           </div>
 
           <div className={styles.metricItem}>

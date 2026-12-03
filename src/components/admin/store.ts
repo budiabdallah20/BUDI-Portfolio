@@ -9,6 +9,7 @@
  * load/save internals for API calls and the whole dashboard keeps working.
  */
 
+import { isSampleCredential } from "@/data/certificate-archive";
 import { dictionaries } from "@/i18n/dictionaries";
 import { SKILLS as SITE_SKILLS } from "@/components/sections/Skills";
 
@@ -455,49 +456,6 @@ function seedServices(): AdminService[] {
   });
 }
 
-/** Real credentials — the exact six the Certificates section renders. */
-function seedCerts(): AdminCert[] {
-  const rows: Array<[string, string, string, string, string, number, string, string[]]> = [
-    ["AWS Solutions Architect", "AWS Solutions Architect", "Amazon Web Services", "Amazon Web Services", "2024", 6, "CERT-AWS-24", ["AWS", "EC2", "S3"]],
-    ["Meta Frontend Developer", "Meta Frontend Developer", "Meta", "Meta", "2023", 8, "CERT-META-23", ["React", "JavaScript"]],
-    ["Google UX Design", "Google UX Design", "Google", "Google", "2023", 6, "CERT-GOOGLE-23", ["Figma", "UX"]],
-    ["Full Stack Web Development", "Développement Web Full-Stack", "Coursera", "Coursera", "2023", 12, "CERT-COURSERA-23", ["MongoDB", "Express", "React", "Node.js"]],
-    ["Cybersecurity Fundamentals", "Fondamentaux Cybersécurité", "IBM", "IBM", "2024", 4, "CERT-IBM-24", ["Security", "Network"]],
-    ["DevOps Engineering", "Ingénierie DevOps", "Microsoft", "Microsoft", "2024", 5, "CERT-MS-24", ["Azure", "Docker"]],
-  ];
-  const images: Record<string, string> = {
-    "CERT-AWS-24": "/images/certificates/aws.svg",
-    "CERT-META-23": "/images/certificates/meta.svg",
-    "CERT-GOOGLE-23": "/images/certificates/google.svg",
-    "CERT-COURSERA-23": "/images/certificates/coursera.svg",
-    "CERT-IBM-24": "/images/certificates/ibm.svg",
-    "CERT-MS-24": "/images/certificates/ms.svg",
-  };
-  return rows.map(([titleEn, titleFr, issuerEn, issuerFr, year, months, code, skills]) => ({
-    id: `cert-${slug(code)}`,
-    titleEn,
-    titleFr,
-    issuerEn,
-    issuerFr,
-    year,
-    months,
-    code,
-    skills: [...skills],
-     image: images[code] ?? "",
-     verify: "",
-     verifyLogo: "",
-     visible: true,
-     expiry: "",
-     level: "intermediate",
-     hours: 0,
-     type: "certificate",
-     featured: false,
-     pdf: "",
-     issueDate: "",
-     linkedSkills: [...skills],
-   }));
-}
-
 function seed(): AdminDB {
   return {
     version: 3,
@@ -557,7 +515,7 @@ function seed(): AdminDB {
        seoSlug: "",
        seoDesc: "",
      })),
-    certs: seedCerts(),
+    certs: [],
     settings: {
       siteName: "BUDI",
       tagline: "I don't just build — I engineer systems.",
@@ -730,40 +688,39 @@ function migrateToV3(raw: Record<string, unknown>): AdminDB {
         : fresh.projects;
     const oldCerts = Array.isArray(raw.certs) ? (raw.certs as Array<Record<string, unknown>>) : [];
     const certs: AdminCert[] = oldCerts.length
-      ? oldCerts.map((c, i) => {
-          const fallback = fresh.certs[i % fresh.certs.length]!;
+      ? oldCerts.map((c, i): AdminCert => {
           return {
-            id: typeof c.id === "string" ? c.id : fallback.id,
-            titleEn: typeof c.titleEn === "string" ? c.titleEn : fallback.titleEn,
-            titleFr: typeof c.titleFr === "string" ? c.titleFr : fallback.titleFr,
-            issuerEn: typeof c.issuerEn === "string" ? c.issuerEn : fallback.issuerEn,
-            issuerFr: typeof c.issuerFr === "string" ? c.issuerFr : fallback.issuerFr,
-            year: typeof c.year === "string" ? c.year : fallback.year,
-            months: typeof c.months === "number" ? c.months : fallback.months,
-            code: typeof c.code === "string" ? c.code : fallback.code,
-            skills: Array.isArray(c.skills) ? (c.skills as string[]) : [...fallback.skills],
-            image: typeof c.image === "string" ? c.image : fallback.image,
-            verify: typeof c.verify === "string" ? c.verify : fallback.verify,
+            id: typeof c.id === "string" ? c.id : `credential-${i + 1}`,
+            titleEn: typeof c.titleEn === "string" ? c.titleEn : "",
+            titleFr: typeof c.titleFr === "string" ? c.titleFr : "",
+            issuerEn: typeof c.issuerEn === "string" ? c.issuerEn : "",
+            issuerFr: typeof c.issuerFr === "string" ? c.issuerFr : "",
+            year: typeof c.year === "string" ? c.year : "",
+            months: typeof c.months === "number" ? c.months : 0,
+            code: typeof c.code === "string" ? c.code : "",
+            skills: Array.isArray(c.skills) ? (c.skills as string[]) : [],
+            image: typeof c.image === "string" ? c.image : "",
+            verify: typeof c.verify === "string" ? c.verify : "",
             verifyLogo: typeof c.verifyLogo === "string" ? c.verifyLogo.slice(0, 1500000) : "",
             visible: typeof c.visible === "boolean" ? c.visible : true,
-            expiry: typeof c.expiry === "string" ? c.expiry : fallback.expiry,
+            expiry: typeof c.expiry === "string" ? c.expiry : "",
             level:
               c.level === "beginner" || c.level === "intermediate" || c.level === "advanced" || c.level === "expert"
                 ? c.level
-                : fallback.level,
-            hours: typeof c.hours === "number" ? c.hours : fallback.hours,
+                : "intermediate",
+            hours: typeof c.hours === "number" ? c.hours : 0,
             type:
               c.type === "certificate" || c.type === "badge" || c.type === "award" || c.type === "course"
                 ? c.type
-                : fallback.type,
-            featured: typeof c.featured === "boolean" ? c.featured : fallback.featured,
-            pdf: typeof c.pdf === "string" ? c.pdf.slice(0, 1500000) : fallback.pdf,
-            issueDate: typeof c.issueDate === "string" ? c.issueDate : fallback.issueDate,
+                : "certificate",
+            featured: typeof c.featured === "boolean" ? c.featured : false,
+            pdf: typeof c.pdf === "string" ? c.pdf.slice(0, 1500000) : "",
+            issueDate: typeof c.issueDate === "string" ? c.issueDate : "",
             linkedSkills: Array.isArray(c.linkedSkills)
               ? (c.linkedSkills as string[])
-              : [...fallback.linkedSkills],
+              : [],
           };
-        })
+        }).filter(cert => !isSampleCredential(cert))
       : fresh.certs;
     const settings = normalizeSettings(raw.settings);
     const next: AdminDB = {
@@ -908,6 +865,7 @@ export function loadDB(): AdminDB {
       if (parsed && parsed.version === 3 && Array.isArray(parsed.skills)) {
         const db = parsed as unknown as AdminDB;
         db.settings = normalizeSettings(db.settings);
+        db.certs = (db.certs ?? []).filter(cert => !isSampleCredential(cert));
         backfillMedia(db);
         return db;
       }
@@ -953,6 +911,7 @@ export function importJSON(text: string): AdminDB | null {
     if (parsed.version === 3 && Array.isArray(parsed.skills)) {
       const db = parsed as unknown as AdminDB;
       db.settings = normalizeSettings(db.settings);
+      db.certs = (db.certs ?? []).filter(cert => !isSampleCredential(cert));
       backfillMedia(db);
       return db;
     }

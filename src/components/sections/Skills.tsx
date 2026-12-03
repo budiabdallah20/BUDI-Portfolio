@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Check, Copy, Heart, Plus, Search } from "lucide-react";
+import { Check, Copy, Heart, Plus, Search } from "lucide-react";
 import GlassModal from "@/components/GlassModal";
 import TechnologyIcon from "@/components/TechnologyIcon";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -67,7 +67,7 @@ export default function Skills({ remote, projects }: { remote?: AdminSkill[]; pr
    const next = { ...liked, [name]: !liked[name] }; setLiked(next);
    try { localStorage.setItem(skillLikesKey(), JSON.stringify(next)); } catch { /* Session state remains usable. */ }
  };
- const projectLink = (name: string): React.JSX.Element => <a href={technologyHref(name)} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); setDetail(null); selectTechnology(name); }} className="evolution-action">{fr ? "Voir les projets" : "View projects"}<ArrowUpRight aria-hidden="true" className="h-4 w-4" /></a>;
+ const projectLink = (name: string): React.JSX.Element => <a href={technologyHref(name)} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); setDetail(null); selectTechnology(name); }} className="evolution-action">{fr ? "Voir les projets" : "View projects"}</a>;
  return <section id="skills" aria-labelledby="skills-heading" className="evolution-section border-t border-border">
   <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
    <div className="evolution-heading"><div><p className="eyebrow">04 / {fr ? "Technologies" : "The toolkit"}</p><h2 id="skills-heading" className="display mt-4 text-4xl font-bold sm:text-6xl">{fr ? "La pratique, en preuve." : "Craft, backed by work."}</h2></div><p className="max-w-sm text-muted">{fr ? "Explorez les technologies et les projets dans lesquels elles sont utilisées." : "Technical tools and everyday strengths, connected by practice. Explore the projects behind each technology."}</p></div>

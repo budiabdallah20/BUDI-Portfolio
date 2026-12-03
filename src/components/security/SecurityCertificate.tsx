@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Check,
   Copy,
   Database,
@@ -471,7 +470,7 @@ export default function SecurityCertificate(): React.JSX.Element {
           href="/"
           className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted uppercase transition-colors hover:text-accent"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+
           {L.back}
         </Link>
 

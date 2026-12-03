@@ -18,15 +18,34 @@ export default function SmoothScroll({ ready }: { ready: boolean }): null {
 
     const onScroll = (): void => ScrollTrigger.update();
     const tick = (time: number): void => lenis.raf(time * 1000);
+    const syncTicker = (): void => {
+      if (document.hidden) gsap.ticker.remove(tick);
+      else gsap.ticker.add(tick);
+    };
 
     lenis.on("scroll", onScroll);
-    gsap.ticker.add(tick);
+    syncTicker();
+    document.addEventListener("visibilitychange", syncTicker);
     gsap.ticker.lagSmoothing(0);
-    // Layout just changed (curtain gone) — remeasure every trigger.
-    const refresh = window.setTimeout(() => ScrollTrigger.refresh(), 250);
+    let refreshFrame = 0;
+    let disposed = false;
+    const scheduleRefresh = () => {
+      if (disposed || refreshFrame || !ScrollTrigger.getAll().length) return;
+      refreshFrame = requestAnimationFrame(() => {
+        refreshFrame = 0;
+        ScrollTrigger.refresh(true);
+      });
+    };
+    const layout = new ResizeObserver(scheduleRefresh);
+    layout.observe(document.body);
+    void document.fonts.ready.then(scheduleRefresh);
+    scheduleRefresh();
 
     return () => {
-      window.clearTimeout(refresh);
+      disposed = true;
+      cancelAnimationFrame(refreshFrame);
+      layout.disconnect();
+      document.removeEventListener("visibilitychange", syncTicker);
       gsap.ticker.remove(tick);
       lenis.off("scroll", onScroll);
       destroySmoothScroll();

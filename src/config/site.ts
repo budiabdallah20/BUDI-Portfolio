@@ -1,6 +1,6 @@
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://budi-portfolio.vercel.app";
+  "https://budi-portfolio-dev.vercel.app";
 
 export const siteConfig = {
   name: "Mohamed Abdallah",

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export default function FeaturedGallery({ names, label, render, peek, className, archive = false }: {
@@ -54,8 +53,8 @@ export default function FeaturedGallery({ names, label, render, peek, className,
       <span className="featured-position" aria-live="polite">{format.format(index + 1)} / {format.format(count)}<span className="sr-only"> · {names[index]}</span></span>
       <span className="featured-progress" aria-hidden="true"><span style={{ inlineSize: `${((index + 1) / count) * 100}%` }} /></span>
       {count > 1 && <div className="featured-arrows" ref={controls}>
-        <button type="button" onClick={() => move(-1)} aria-label={lang === "fr" ? "Précédent" : "Previous"}><ArrowLeft aria-hidden="true" /></button>
-        <button type="button" onClick={() => move(1)} aria-label={lang === "fr" ? "Suivant" : "Next"}><ArrowRight aria-hidden="true" /></button>
+        <button type="button" onClick={() => move(-1)} aria-label={lang === "fr" ? "Précédent" : "Previous"}>{lang === "fr" ? "Précédent" : "Previous"}</button>
+        <button type="button" onClick={() => move(1)} aria-label={lang === "fr" ? "Suivant" : "Next"}>{lang === "fr" ? "Suivant" : "Next"}</button>
       </div>}
     </div>
     <div className={`featured-stage${count > 1 ? " has-peek" : ""}`}

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import {
-  ArrowUpRight,
   Check,
   CheckCheck,
   Clock,
@@ -50,8 +49,8 @@ function yearProgress(birthdate: Date, now: Date) {
 
 const copy = {
   en: {
-    headlinePrefix: "I BUILD WHAT",
-    headlineAccent: "I WISH EXISTED",
+    headlinePrefix: "I build what",
+    headlineAccent: "I wish existed",
     story: "My story",
     storyTitle: "The story behind the code",
     chapters: ["The Builder", "The Engineer", "The Mission"],
@@ -82,8 +81,8 @@ const copy = {
     nextTransitionLabel: "Next Milestone",
   },
   fr: {
-    headlinePrefix: "JE CRÉE CE QUE",
-    headlineAccent: "J’AIMERAIS TROUVER",
+    headlinePrefix: "Je crée ce que",
+    headlineAccent: "j’aimerais trouver",
     story: "Mon histoire",
     storyTitle: "L’histoire derrière le code",
     chapters: ["Le bâtisseur", "L’ingénieur", "La mission"],
@@ -308,7 +307,7 @@ function Portrait({
             alt={t.about.photoAlt}
             fill
             sizes="(max-width: 540px) calc(100vw - 34px), (max-width: 767px) 440px, (max-width: 1200px) 39vw, 535px"
-            quality={85}
+            quality={90}
             className={styles.image}
           />
         </div>
@@ -346,7 +345,7 @@ function Portrait({
           </span>
           <span className={styles.availAction}>
             {words.contact}
-            <ArrowUpRight size={14} aria-hidden="true" />
+
           </span>
         </a>
       </figcaption>
@@ -675,7 +674,7 @@ export default function About({
                 href={projectsVisible ? "#projects" : "#services"}
               >
                 <span>{projectsVisible ? words.work : words.services}</span>
-                <ArrowUpRight size={19} aria-hidden="true" className={styles.ctaArrow} />
+
               </a>
 
               {/* Interactive Email Copy / Mailto Action */}

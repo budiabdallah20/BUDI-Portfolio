@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { scrollToId } from "@/lib/smooth-scroll";
 
@@ -64,13 +64,13 @@ export default function CinematicRail({ items }: { items: RailItem[] }): React.J
             >
               <span className="cine-rail-halo" aria-hidden="true" />
               <span className="cine-rail-index">{item.number}</span>
-              <span className="cine-rail-tooltip" aria-hidden="true"><span>{item.label}</span><ArrowUpRight size={12} /></span>
+              <span className="cine-rail-tooltip" aria-hidden="true"><span>{item.label}</span></span>
             </button>
           </li>
         ))}
       </ul>
       <button type="button" className="cine-rail-home" onClick={() => scrollToId("home")} aria-label={lang === "fr" ? "Accueil" : "Back to top"}>
-        <ArrowUpRight size={15} aria-hidden="true" />
+        {lang === "fr" ? "Haut" : "Top"}
       </button>
     </nav>
   );

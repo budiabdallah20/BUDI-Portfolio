@@ -67,6 +67,21 @@
   margin-inline: auto;
 }
 
+:global(.editorial-page) .atelier .sectionHeading {
+  font-family: var(--noir-display);
+  font-weight: 600;
+  text-transform: none;
+}
+
+:global(.editorial-page) .atelier .grid {
+  padding: clamp(.65rem, 2vw, 1.6rem);
+  border: 1px solid #8f7157;
+  background:
+    linear-gradient(#c9986e10 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, #c9986e10 1px, transparent 1px) 0 0 / 24px 24px,
+    #151011;
+}
+
 /* ==========================================================================
    SECTION HEADER
    ========================================================================== */
@@ -355,7 +370,8 @@
   transform-style: preserve-3d;
   transition: transform var(--dur-mid) var(--ease-spring),
     border-color var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease;
+    box-shadow var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
 }
 
 /* Custom visual atmospheric tuning per service identity */
@@ -541,13 +557,15 @@
 }
 
 .steps li + li::before {
-  content: "→";
+
+  content: none;
   margin-inline-end: 0.5rem;
   color: var(--service-highlight);
 }
 
 .steps:dir(rtl) li + li::before {
-  content: "←";
+
+  content: none;
 }
 
 .pills li,
@@ -1158,6 +1176,8 @@
 
 /* 3D card perspective & hover reaction on desktop fine pointer */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .grid:has(.card:hover):not(:has(.card :focus-visible)) .card:not(:hover) { opacity: .79; }
+
   .card:hover {
     transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-4px);
     border-color: var(--service-highlight);

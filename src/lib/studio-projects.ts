@@ -1,3 +1,6 @@
+import { isArchivedProject } from "@/data/project-archive";
+import { canonicalTechnology } from "./skill-usage";
+
 /** Exclude retired projects from public presentation while retaining CMS records. */
 export function isPublicStudioProject(project: {
   id?: string;
@@ -7,13 +10,44 @@ export function isPublicStudioProject(project: {
   demo?: string;
   visible?: boolean;
 }): boolean {
-  if (project.visible === false) return false;
+  if (project.visible === false || isArchivedProject(project)) return false;
   const retiredName = /(?:^|[^\p{L}\p{N}])(?:massar|مسار)(?=$|[^\p{L}\p{N}])/iu;
   return ![project.id, project.title, project.titleFr, project.github, project.demo].some(value => value && retiredName.test(value));
 }
 
 export function isRaqibProject(project: { key: string; github?: string; name: string }): boolean {
   return /(?:^|[\s/\-_])raqi(?:b|eeb)(?:$|[\s/\-_])/i.test([project.key, project.github, project.name].join(" "));
+}
+
+const documentedStacks = {
+  // Prisma uses SQLite for local development and PostgreSQL in production.
+  raqib: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Node.js", "Prisma", "SQLite", "PostgreSQL", "Neon",
+    "Framer Motion", "GSAP", "Lenis", "Zod", "npm", "GitHub Actions", "Vitest", "Playwright", "Vercel"],
+  // The showcase links this project to the current BUDI Portfolio repository.
+  "budi-s-": ["Next.js", "React", "TypeScript", "Tailwind CSS", "Node.js", "Supabase",
+    "Framer Motion", "GSAP", "Three.js", "Lenis", "Zod", "Sentry", "npm", "GitHub Actions", "Vitest", "Playwright", "Vercel"],
+  "dental-system": ["Next.js", "React", "TypeScript", "Tailwind CSS", "Node.js", "Supabase", "Prisma",
+    "PostgreSQL", "SQLite", "Framer Motion", "Zod", "Zustand", "shadcn/ui", "TanStack Query", "Upstash Redis", "npm", "Vercel"],
+} as const;
+
+export function studioProjectTechnologies(project: {
+  github?: string;
+  title: string;
+  tech: readonly string[];
+  raqib: boolean;
+  budi: boolean;
+}): string[] {
+  const repository = project.github?.split(/[/?#]/).filter(Boolean).at(-1)?.toLowerCase();
+  const stack = project.raqib ? documentedStacks.raqib :
+    project.budi ? documentedStacks["budi-s-"] :
+    repository === "dental-system" || /^budi\s+dental\b/i.test(project.title) ? documentedStacks["dental-system"] : [];
+
+  const names = new Map<string, string>();
+  for (const name of [...project.tech, ...stack]) {
+    const key = canonicalTechnology(name);
+    if (key && !names.has(key)) names.set(key, name.trim());
+  }
+  return [...names.values()];
 }
 
 const documentedHighlights = {

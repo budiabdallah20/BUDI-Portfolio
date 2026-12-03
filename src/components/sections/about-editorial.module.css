@@ -6,6 +6,42 @@
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF;
 }
 
+:global(.editorial-page) .section:global(#about) .headline {
+  max-inline-size: 15ch;
+  font-family: var(--noir-display);
+  font-weight: 600;
+  text-transform: none;
+  font-size: clamp(3rem, 7vw, 7rem);
+  line-height: .91;
+  letter-spacing: -.042em;
+}
+
+:global(.editorial-page) .section:global(#about) .orangeAccent {
+  color: #7d2846;
+  background: none;
+  -webkit-text-fill-color: #7d2846;
+  filter: none;
+  font-style: italic;
+}
+
+:global(.editorial-page) .section:global(#about) .intro::before {
+  background: linear-gradient(90deg, #731c3d 70%, #a85e79);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :global(.editorial-page) .lede {
+      background: linear-gradient(#dcc2987a, #dcc2987a) no-repeat 0 100% / 0 34%;
+      animation: dossier-highlight linear both;
+      animation-timeline: view();
+      animation-range: entry 14% cover 46%;
+    }
+    :global(.editorial-page) .lede:dir(rtl) { background-position: 100% 100%; }
+  }
+}
+
+@keyframes dossier-highlight { to { background-size: 100% 34%; } }
+
 /* ==========================================================================
    THREE-TIER DESIGN TOKENS ARCHITECTURE
    Tier 1: Raw Values | Tier 2: Semantic Roles | Tier 3: Component Mappings
@@ -1679,6 +1715,16 @@
   .emailPillWrap {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .emailCopyBtn {
+    min-inline-size: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .emailPillWrap svg {
+    flex: none;
   }
 }
 

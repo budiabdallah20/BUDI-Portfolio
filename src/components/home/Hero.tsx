@@ -5,9 +5,6 @@ import gsap from "gsap";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
   Code,
   Download,
   Moon,
@@ -309,10 +306,10 @@ export default function Hero({ start, image, visibility }: HeroProps): React.JSX
 
           <div data-hero-reveal className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <a href={homeSectionHref(heroCopy.primaryCta.href, visibility)} className="hero-glass-action hero-glass-hire">
-              <span>{t.hero.hireMe}</span><ArrowUpRight size={17} aria-hidden="true" />
+              <span>{t.hero.hireMe}</span>
             </a>
             <a href={homeSectionHref(heroCopy.secondaryCta.href, visibility)} className="hero-glass-action hero-glass-projects">
-              <span>{t.hero.explore}</span><ArrowRight size={17} aria-hidden="true" />
+              <span>{t.hero.explore}</span>
             </a>
             <a
               href={heroCopy.tertiaryCta.href}
@@ -433,7 +430,7 @@ export default function Hero({ start, image, visibility }: HeroProps): React.JSX
         <span className="flex h-10 w-6 justify-center border border-border pt-2">
           {!reduced && <span className="animate-scroll-wheel h-2 w-1 rounded-full bg-accent" />}
         </span>
-        <ArrowDown className="h-3.5 w-3.5 text-faint" />
+
       </a>
     </section>
   );

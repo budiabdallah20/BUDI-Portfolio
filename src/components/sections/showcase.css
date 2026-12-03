@@ -120,8 +120,7 @@
 .showcase-skill-close { position:absolute; inset-inline-end:.75rem; inset-block-start:.75rem; padding:.55rem; }
 
 .showcase-section :focus-visible { outline:2px solid #a13e10; outline-offset:4px; }
-.showcase-heading.showcase-arrived .showcase-index { animation:showcase-index-in .55s ease-out; }
-@keyframes showcase-index-in { from { transform:translateX(-6px); opacity:.6; } }
+@keyframes showcase-index-in { from { transform:translateY(6px); opacity:.6; } }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
   .showcase-laptop-screen::after {
     content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
@@ -136,9 +135,13 @@
 .showcase-raqib-mark { position:absolute; inset-block-start:clamp(.55rem,2.2vw,1.35rem); inset-inline-start:clamp(.75rem,2.4vw,1.5rem); width:clamp(13px,2.1vw,28px); height:auto; }
 .showcase-tech li[data-tech="Next.js"] img { filter:brightness(0); }
 .showcase-tech li[data-tech=Supabase]:hover img { filter:invert(55%) sepia(45%) saturate(782%) hue-rotate(97deg); }
-.showcase-heading.showcase-arrived::after {
+.showcase-heading[data-revealed]::after {
   content:""; position:absolute; width:5px; height:25px; inset-inline-start:calc(-.44 * var(--showcase-pad) - 2px);
-  border-radius:99px; background:#e47740; animation:showcase-spine 1s ease-out both;
+  border-radius:99px; background:#e47740;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-heading[data-revealed] .showcase-index { animation:showcase-index-in .55s ease-out; }
+  .showcase-heading[data-revealed]::after { animation:showcase-spine 1s ease-out; }
 }
 @keyframes showcase-spine { from { opacity:0; transform:translateY(-18px) scaleY(.2); } }
 

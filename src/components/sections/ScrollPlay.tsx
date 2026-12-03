@@ -3,9 +3,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
   Award,
   Boxes,
   BriefcaseBusiness,
@@ -49,12 +46,7 @@ const hallIcons: Record<ChapterId, typeof Gem> = {
   collection: Sparkles,
 };
 
-const studyFrames = [
-  { key: "english", image: "/images/certificates/study-english.svg", en: "English language · B2 theme", fr: "Anglais · thème B2", provider: "AUC School of Continuing Education" },
-  { key: "microsoft", image: "/images/certificates/study-microsoft.svg", en: "Technology learning paths", fr: "Parcours technologiques", provider: "Microsoft Learn" },
-  { key: "cyber", image: "/images/certificates/study-cyber.svg", en: "Introduction to Cybersecurity", fr: "Introduction à la cybersécurité", provider: "Cisco Networking Academy" },
-  { key: "network", image: "/images/certificates/study-network.svg", en: "Networking Basics", fr: "Fondamentaux des réseaux", provider: "Cisco Networking Academy" },
-];
+
 
 function countLabel(pair: readonly [string, string], value: number): string {
   return value === 1 ? pair[0] : pair[1];
@@ -136,13 +128,7 @@ export default function ScrollPlay({ content }: { content?: RemoteContent | null
         issuer: fr ? cert.issuerFr || cert.issuerEn : cert.issuerEn,
         image: cert.image,
       }));
-    const studies = studyFrames.map((study) => ({
-      key: study.key,
-      title: fr ? study.fr : study.en,
-      issuer: study.provider,
-      image: study.image,
-    }));
-    return { skills, projects, services, certs, studies };
+    return { skills, projects, services, certs };
   }, [content, fr, t]);
 
   const counts = {
@@ -150,10 +136,9 @@ export default function ScrollPlay({ content }: { content?: RemoteContent | null
     projects: data.projects.length,
     services: data.services.length,
     certificates: data.certs.length,
-    studies: data.studies.length,
   };
   const featured = data.projects[0];
-  const archiveFrames = (data.certs.length ? data.certs : data.studies).slice(0, 3);
+  const archiveFrames = data.certs.slice(0, 3);
   const archiveIsStudy = data.certs.length === 0;
   const email = content?.settings?.contactEmail || profile.email;
   const whatsapp = "https://wa.me/201065228072";
@@ -252,7 +237,7 @@ export default function ScrollPlay({ content }: { content?: RemoteContent | null
           skills: countLabel(t.play.counts.skills, counts.skills),
           projects: countLabel(t.play.counts.projects, counts.projects),
           services: countLabel(t.play.counts.services, counts.services),
-          certificates: counts.certificates ? countLabel(t.play.counts.certificates, counts.certificates) : countLabel(t.play.counts.certificates, counts.studies),
+          certificates: countLabel(t.play.counts.certificates, counts.certificates),
         }}
         fr={fr}
       />
@@ -286,7 +271,7 @@ export default function ScrollPlay({ content }: { content?: RemoteContent | null
           </p>
           <a className="tour-skip" href="#services" onClick={goToCollection}>
             {t.play.skip}
-            <ArrowRight size={15} aria-hidden="true" />
+
           </a>
         </header>
 
@@ -324,7 +309,7 @@ export default function ScrollPlay({ content }: { content?: RemoteContent | null
                       onClick={id === "collection" ? goToCollection : undefined}
                     >
                       {chapter.cta}
-                      <ArrowUpRight size={17} aria-hidden="true" />
+
                     </a>
                     <span className="tour-scene-number" aria-hidden="true">{chapterNumber(index)}</span>
                   </div>
@@ -355,7 +340,7 @@ export default function ScrollPlay({ content }: { content?: RemoteContent | null
         </nav>
 
         <footer className="tour-bottom">
-          <span className="tour-hint"><ArrowDown size={14} aria-hidden="true" /> {t.play.scrollHint}</span>
+          <span className="tour-hint"> {t.play.scrollHint}</span>
           <span className="tour-track" aria-hidden="true"><span ref={trackRef} /></span>
           <span className="tour-percent">{Math.round(((active + 1) / total) * 100)}%</span>
         </footer>
@@ -503,12 +488,12 @@ function CorridorArt({ email, whatsapp, emailLabel, whatsappLabel, fr }: { email
         <a className="corridor-plaque corridor-plaque--email" href={`mailto:${email}`}>
           <span className="corridor-plaque-icon" aria-hidden="true"><Mail size={19} /></span>
           <span><small>{emailLabel}</small><strong>{email}</strong></span>
-          <ArrowUpRight size={15} aria-hidden="true" />
+
         </a>
         <a className="corridor-plaque corridor-plaque--whatsapp" href={whatsapp} target="_blank" rel="noreferrer">
           <span className="corridor-plaque-icon" aria-hidden="true"><MessageCircle size={19} /></span>
           <span><small>{whatsappLabel}</small><strong>{fr ? "Discuter maintenant" : "Chat now"}</strong></span>
-          <ArrowUpRight size={15} aria-hidden="true" />
+
         </a>
       </div>
     </div>
@@ -521,7 +506,7 @@ function CollectionArt({
   stats,
   fr,
 }: {
-  counts: { skills: number; projects: number; services: number; certificates: number; studies: number };
+  counts: { skills: number; projects: number; services: number; certificates: number };
   labels: { skills: [string, string]; projects: [string, string]; services: [string, string]; certificates: [string, string] };
   stats: { skills: string; projects: string; services: string; certificates: string };
   fr: boolean;
@@ -530,7 +515,7 @@ function CollectionArt({
     { href: "#services", index: "01", label: labels.services, count: counts.services, icon: BriefcaseBusiness },
     { href: "#projects", index: "02", label: labels.projects, count: counts.projects, icon: Layers3 },
     { href: "#skills", index: "03", label: labels.skills, count: counts.skills, icon: Code2 },
-    { href: "#certificates", index: "04", label: labels.certificates, count: counts.certificates || counts.studies, icon: Award },
+    { href: "#certificates", index: "04", label: labels.certificates, count: counts.certificates, icon: Award },
   ];
   return (
     <div className="scene scene-collection">
@@ -551,7 +536,7 @@ function CollectionArt({
                 <b>{String(row.count).padStart(2, "0")}</b>
                 <small>{countLabel(row.label, row.count)}</small>
               </span>
-              <ArrowUpRight size={17} aria-hidden="true" />
+
             </a>
           );
         })}

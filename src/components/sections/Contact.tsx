@@ -1062,7 +1062,7 @@ export default function Contact({
               <div className="mt-4 flex flex-wrap gap-4">
                 <div className="flex flex-col items-center">
                   <Image
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "https://budi-portfolio.vercel.app")}`}
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "https://budi-portfolio-dev.vercel.app")}`}
                     alt="Portfolio QR"
                     width={96}
                     height={96}

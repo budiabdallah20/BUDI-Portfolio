@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, Briefcase, Cpu, FolderGit, PartyPopper, ArrowRight, Quote } from "lucide-react";
+import { Award, Briefcase, Cpu, FolderGit, PartyPopper, Quote } from "lucide-react";
 import Logo from "@/components/Logo";
 import SmartImage from "@/components/SmartImage";
 import { VERSES } from "@/data/verses";
@@ -134,7 +134,7 @@ export default function WorkspaceWelcome({
           style={{ backgroundColor: theme, color: "#0a0a0b", boxShadow: `0 18px 50px -14px ${theme}` }}
         >
           Enter console
-          <ArrowRight className="h-5 w-5" aria-hidden="true" />
+
         </button>
         <p className="relative mt-3 font-mono text-[9px] tracking-[0.2em] text-white/30 uppercase">
           BUDI OS · isolated dashboard

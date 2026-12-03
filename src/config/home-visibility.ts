@@ -3,18 +3,14 @@ type OptionalSection = (typeof optionalSections)[number];
 
 export type HomeVisibility = Record<OptionalSection, boolean>;
 
-export function getHomeVisibility(sections: string | string[] | undefined): HomeVisibility {
-  const requested = new Set([sections ?? []].flat().flatMap(value => value.split(",")));
-  const all = process.env.NODE_ENV !== "development" || requested.has("all");
-  return {
-    about: true,
-    projects: true,
-    skills: all || requested.has("skills"),
-    certificates: all || requested.has("certificates"),
-    contact: all || requested.has("contact"),
-    footer: all || requested.has("footer"),
-  };
-}
+export const completeHomeVisibility: HomeVisibility = {
+  about: true,
+  projects: true,
+  skills: true,
+  certificates: true,
+  contact: true,
+  footer: true,
+};
 
 export function homeSectionHref(
   href: string,

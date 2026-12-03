@@ -199,6 +199,8 @@
   background: currentColor;
 }
 .work-summary, .work-empty { color: var(--work-muted); font-size: .95rem; line-height: 1.62; }
+.work-stack-block { display: grid; gap: .55rem; min-width: 0; }
+.work-stack-block > p { color: #f0c491; font: 650 .69rem/1.2 var(--work-mono); letter-spacing: .055em; text-transform: uppercase; }
 .work-stack {
   display: flex;
   flex-wrap: wrap;
@@ -208,7 +210,7 @@
   color: #e3d5c6;
   font: 500 .68rem/1.3 var(--work-mono);
 }
-.work-stack li { border: 1px solid #dfae8330; padding: .32rem .45rem; }
+.work-stack li { border: 1px solid #dfae835e; padding: .32rem .45rem; max-width: 100%; overflow-wrap: anywhere; }
 .work-card-actions, .project-actions {
   display: flex;
   flex-wrap: wrap;

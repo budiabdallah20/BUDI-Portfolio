@@ -8,7 +8,7 @@ The personal portfolio of **Mohamed Abdallah (BUDI)**, a full-stack developer ba
 
 - **Services and skills** — illustrated exhibits and technology vitrines with keyboard-accessible details.
 - **Projects** — featured showcases with a preview of the next project and direct demo and repository links.
-- **Certificate gallery** — a document viewer with zoom and keyboard navigation. Unissued design studies carry a visible disclosure.
+- **Certificates** — a coming-soon section while issued credentials await review.
 - **Contact and support** — direct contact links, downloadable vCard, and configured payment instructions.
 - **BUDI OS** — private administration at `/admin`, with Supabase-backed portfolio content.
 

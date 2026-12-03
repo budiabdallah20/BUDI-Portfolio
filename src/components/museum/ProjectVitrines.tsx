@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
-import { ArrowDownRight, ArrowUpRight, GitFork, Layers3, Sparkles } from "lucide-react";
+import { GitFork, Layers3, Sparkles } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -109,7 +109,7 @@ export default function ProjectVitrines<T extends Project>({ items, onOpen, labe
           </div>
           <div className="cine-heading-aside">
             <p>{fr ? "Des plateformes et applications à explorer, avec les choix techniques qui leur donnent forme." : "Explore the platforms and apps I’ve built, and the technical decisions behind them."}
-              <ArrowDownRight size={22} aria-hidden="true" /></p>
+              </p>
             <span className="cine-counter" role="status">
               <CountUp end={items.length} />
               <strong>{fr ? "Systèmes phares" : "Flagship systems"}</strong>
@@ -142,7 +142,7 @@ export default function ProjectVitrines<T extends Project>({ items, onOpen, labe
                     <span className="cine-media-top">
                       {raqib && <img className="cine-raqib-badge" src="/images/projects/raqib-official-mark.svg" alt="" width={26} height={28} />}
                       <span className="cine-status-badge"><i aria-hidden="true" />{statusLabel(item.status)}</span>
-                      <ArrowUpRight size={16} className="cine-media-arrow" aria-hidden="true" />
+
                     </span>
                     <span className="cine-media-frame">
                       {preview && <img src={preview} alt="" loading="lazy" decoding="async" width={960} height={600}
@@ -185,11 +185,11 @@ export default function ProjectVitrines<T extends Project>({ items, onOpen, labe
 
                       <div className="cine-actionbar">
                         <Magnetic className="cine-btn cine-btn--primary" onClick={() => onOpen(item)}>
-                          {fr ? "Étude de cas" : "Case study"}<ArrowUpRight size={16} aria-hidden="true" />
+                          {fr ? "Étude de cas" : "Case study"}
                         </Magnetic>
                         {external(item.demo) && (
                           <Magnetic className="cine-btn cine-btn--live" href={external(item.demo)} ariaLabel={`${fr ? "Démo en direct" : "Live demo"} · ${item.name}`}>
-                            {fr ? "Démo live" : "Live demo"}<ArrowUpRight size={15} aria-hidden="true" />
+                            {fr ? "Démo live" : "Live demo"}
                           </Magnetic>
                         )}
                         {external(item.github) && (
@@ -208,7 +208,7 @@ export default function ProjectVitrines<T extends Project>({ items, onOpen, labe
         </div>
 
         <a className="p1-close cine-close" href="#contact">
-          {fr ? "Parlons de votre projet" : "Let’s talk about your project"}<ArrowUpRight size={20} aria-hidden="true" />
+          {fr ? "Parlons de votre projet" : "Let’s talk about your project"}
         </a>
       </div>
     </section>

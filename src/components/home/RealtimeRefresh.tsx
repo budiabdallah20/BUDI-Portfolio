@@ -25,7 +25,7 @@ export default function RealtimeRefresh(): null {
   document.addEventListener("visibilitychange",onFocus);window.addEventListener("focus",onFocus);void check();
   try{
    const sb=supabaseBrowser();let channel=sb.channel("site-content");
-   for(const table of ["services","skills","projects","certs","settings","likes"]){channel=channel.on("postgres_changes",{event:"*",schema:"public",table},()=>void check());}
+   for(const table of ["services","skills","projects","settings","likes"]){channel=channel.on("postgres_changes",{event:"*",schema:"public",table},()=>void check());}
    channel.subscribe();unsubscribe=()=>{void sb.removeChannel(channel);};
   }catch{/* The independent poller continues. */}
   return()=>{stopped=true;controller.abort();window.clearInterval(poller);window.clearTimeout(timer);document.removeEventListener("visibilitychange",onFocus);window.removeEventListener("focus",onFocus);unsubscribe?.();};

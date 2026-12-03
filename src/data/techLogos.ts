@@ -1,7 +1,22 @@
+import { canonicalTechnology } from "@/lib/skill-usage";
+
 /** Shared tech-logo map — Services tags, Hero marquee and anywhere a skill
  *  should show its mark instead of its name. Returns null when unknown. */
 
 const TECH_LOGOS: Record<string, string> = {
+  microsoftexcel: "/icons/tech/excel.svg",
+  excel: "/icons/tech/excel.svg",
+  microsoftpowerpoint: "/icons/tech/powerpoint.svg",
+  powerpoint: "/icons/tech/powerpoint.svg",
+  reactnative: "/icons/tech/react.svg",
+  expo: "/icons/tech/expo.svg",
+  metro: "/icons/tech/metro.svg",
+  hermes: "/icons/tech/hermes.svg",
+  prisma: "/icons/tech/prisma.svg",
+  supabase: "/icons/tech/supabase-color.svg",
+  postgresql: "/icons/tech/postgresql.svg",
+  motion: "/icons/tech/framer.svg",
+  "git-github": "/icons/tech/git.svg",
   react: "/icons/tech/react.svg",
   "next.js": "/icons/tech/nextjs.svg",
   nextjs: "/icons/tech/nextjs.svg",
@@ -30,7 +45,7 @@ const TECH_LOGOS: Record<string, string> = {
 
 export function techLogo(tag: string): string | null {
   const key = tag.trim().toLowerCase();
-  return TECH_LOGOS[key] ?? null;
+  return TECH_LOGOS[key] ?? TECH_LOGOS[canonicalTechnology(key)] ?? null;
 }
 
 /** The full 12-skill arsenal — Services strip, showcases, anywhere. */

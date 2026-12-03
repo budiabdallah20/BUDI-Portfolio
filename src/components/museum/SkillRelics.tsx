@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import TechnologyIcon from "@/components/TechnologyIcon";
-import { ArrowUpRight } from "lucide-react";
+
 import EngravedPath from "./EngravedPath";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
@@ -43,7 +43,7 @@ export default function SkillRelics<T extends Relic>({ items, label, onOpen, col
         onPointerEnter={() => setHovered(item.key)} onPointerLeave={() => setHovered(null)} onFocus={() => setHovered(item.key)} onBlur={() => setHovered(null)} onClick={() => { setSelected(item.key); onOpen(item); }}>
         <span className="relic-spotlight" aria-hidden="true" />
         <span className="relic-stage"><RelicObject variant={i % 4}/><span className="relic-brand"><TechnologyIcon name={item.name} src={item.logo}/></span></span>
-        <span className="relic-label"><small>{String(i + 1).padStart(2, "0")} / {item.category}</small><strong>{item.name}</strong><span>{label}<ArrowUpRight size={13}/></span></span>
+        <span className="relic-label"><small>{String(i + 1).padStart(2, "0")} / {item.category}</small><strong>{item.name}</strong><span>{label}</span></span>
       </button>
     </article>)}
   </EngravedPath></>;

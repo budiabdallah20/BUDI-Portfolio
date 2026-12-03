@@ -1,3 +1,4 @@
+import { isArchivedProject } from "@/data/project-archive";
 import { canonicalTechnology } from "./skill-usage";
 
 /** Exclude retired projects from public presentation while retaining CMS records. */
@@ -9,7 +10,7 @@ export function isPublicStudioProject(project: {
   demo?: string;
   visible?: boolean;
 }): boolean {
-  if (project.visible === false) return false;
+  if (project.visible === false || isArchivedProject(project)) return false;
   const retiredName = /(?:^|[^\p{L}\p{N}])(?:massar|مسار)(?=$|[^\p{L}\p{N}])/iu;
   return ![project.id, project.title, project.titleFr, project.github, project.demo].some(value => value && retiredName.test(value));
 }

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import {
-  ArrowUpRight,
   Check,
   CheckCheck,
   Clock,
@@ -346,7 +345,7 @@ function Portrait({
           </span>
           <span className={styles.availAction}>
             {words.contact}
-            <ArrowUpRight size={14} aria-hidden="true" />
+
           </span>
         </a>
       </figcaption>
@@ -675,7 +674,7 @@ export default function About({
                 href={projectsVisible ? "#projects" : "#services"}
               >
                 <span>{projectsVisible ? words.work : words.services}</span>
-                <ArrowUpRight size={19} aria-hidden="true" className={styles.ctaArrow} />
+
               </a>
 
               {/* Interactive Email Copy / Mailto Action */}

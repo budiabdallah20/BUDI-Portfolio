@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Activity, ArrowLeft, Check, Lock, ShieldCheck, Sparkles } from "lucide-react";
+import { Activity, Check, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import Logo from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import { storeSecret } from "./remote";
@@ -270,7 +270,7 @@ export default function Login({
         href="/"
         className="absolute top-5 left-5 z-10 flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 py-2 font-mono text-[11px] tracking-[0.2em] text-white/70 uppercase backdrop-blur-md transition-colors hover:border-[#ff3d00]/60 hover:text-[#ff3d00] sm:top-7 sm:left-8"
       >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+
         Site
       </a>
       <p className="absolute top-5 right-5 z-10 hidden items-center gap-1.5 rounded-full border border-[#bef264]/30 bg-[#bef264]/10 px-4 py-2 font-mono text-[10px] tracking-[0.2em] text-[#bef264] uppercase sm:top-7 sm:right-8 md:flex">

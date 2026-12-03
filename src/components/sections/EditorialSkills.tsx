@@ -1,124 +1,120 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight, Search, X } from "lucide-react";
-import { Dialog } from "radix-ui";
+import { useEffect, useMemo, useRef, useState } from "react";
+import SectionIndexBackdrop from "@/components/home/SectionIndexBackdrop";
+import { flushSync } from "react-dom";
+import { Search, X } from "lucide-react";
 import TechnologyIcon from "@/components/TechnologyIcon";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { homeSectionHref, type HomeVisibility } from "@/config/home-visibility";
-import { canonicalTechnology, skillMatchesTech } from "@/lib/skill-usage";
+import { useCinematicDialog } from "@/components/home/useCinematicDialog";
+import { useCinematicReveals } from "@/components/home/useCinematicReveals";
+import { skillMatchesTech } from "@/lib/skill-usage";
 import { editorialSkills } from "@/data/editorial-skills";
-import { projectAnchor, showcaseProjects } from "@/data/showcase-projects";
+import Image from "next/image";
+import Link from "next/link";
+import { lamma } from "@/data/lamma-project";
+import { projectCoverFor } from "@/data/project-covers";
+import { skillContribution } from "@/data/skill-contributions";
+import { projectSlug, showcaseProjects } from "@/data/showcase-projects";
 import type { RemoteContent } from "@/lib/content";
-import ShowcaseSection from "./ShowcaseSection";
-import { useSkillGalleryMotion } from "./skill-gallery-motion";
-import "./dark-studio.css";
-import "./skill-dossier.css";
+import ProofHeading from "./ProofHeading";
+import "./proof-archive.css";
 
-const copy = {
-  en: {
-    label: "Skills",
-    search: "Search technologies", clear: "Clear search", noResults: "No matching technologies.",
-    count: "Used in projects", one: "project", many: "projects", details:"What I work on",
-    proof:"Used in these projects", empty:"This technology is not listed in a published project yet.", close:"Close skill details",
-    years:"Years of practice", frontend:"Front-end", backend:"Back-end & data", tools:"Design & tools", life:"Other",
-  },
-  fr: {
-    label: "Compétences",
-    search: "Rechercher une technologie", clear: "Effacer la recherche", noResults: "Aucune technologie correspondante.",
-    count:"Utilisée dans les projets", one: "projet", many: "projets", details:"Ma pratique",
-    proof:"Utilisée dans ces projets", empty:"Aucun projet publié ne mentionne encore cette compétence.", close:"Fermer la fiche",
-    years:"Années de pratique", frontend:"Front-end", backend:"Back-end et données", tools:"Design et outils", life:"Autres",
-  },
-} as const;
-
-export default function EditorialSkills({ content, visibility }: { content: RemoteContent | null; visibility?: HomeVisibility }) {
+export default function EditorialSkills({ content }: { content: RemoteContent | null }) {
   const { lang } = useLanguage();
-  const words = copy[lang];
-  const projects = showcaseProjects(content, lang);
-  const skills = editorialSkills(content, lang);
-  const number = new Intl.NumberFormat(lang);
+  const fr = lang === "fr";
+  const entries = useMemo(() => {
+    const projects = showcaseProjects(content, lang);
+    return editorialSkills(content, lang).map(skill => ({
+      ...skill,
+      projects: projects.filter(project => project.tech.some(tag => skillMatchesTech(skill.name, tag))),
+    }));
+  }, [content, lang]);
+  const section = useRef<HTMLElement>(null);
   const [query, setQuery] = useState("");
-  const grid = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const [activeKey, setActiveKey] = useState<string>();
+  const modal = useCinematicDialog();
+  const active = entries.find(entry => entry.anchor === activeKey);
   const term = query.trim().toLocaleLowerCase(lang);
-  const normalized = canonicalTechnology(term);
-  const matches = (skill: (typeof skills)[number]) => !term ||
-    [skill.name, words[skill.cat]].some(value => value.toLocaleLowerCase(lang).includes(term)) ||
-    !!normalized && skill.technology.includes(normalized);
-  const visible = skills.filter(matches);
-  useSkillGalleryMotion(grid, JSON.stringify(skills.map(skill => skill.anchor)));
+  const label = fr ? "Compétences" : "Skills";
+  const closeLabel = fr ? "Fermer la fiche" : "Close skill details";
+  const searchLabel = fr ? "Rechercher une technologie" : "Search technologies";
+  const projectMetric = (value: number) => `${String(value).padStart(2, "0")} ${fr ? (value === 1 ? "projet" : "projets") : (value === 1 ? "project" : "projects")}`;
+  const matches = (entry: typeof entries[number]) => entry.name.toLocaleLowerCase(lang).includes(term);
+  useCinematicReveals(section);
+
   useEffect(() => {
-    const revealTarget = () => {
+    const reveal = () => {
       const target = document.getElementById(location.hash.slice(1));
       if (target?.closest("#skills") && target.closest("[hidden]")) setQuery("");
     };
-    window.addEventListener("hashchange", revealTarget);
-    return () => window.removeEventListener("hashchange", revealTarget);
+    window.addEventListener("hashchange", reveal);
+    return () => window.removeEventListener("hashchange", reveal);
   }, []);
+
   useEffect(() => {
     if (query) return;
     const target = document.getElementById(location.hash.slice(1));
-    if (target && grid.current?.contains(target) && target.getBoundingClientRect().top < 0) {
+    if (target?.closest("#skills") && !target.closest("[hidden]") && target.getBoundingClientRect().top < 0) {
       target.scrollIntoView({ behavior: "instant" });
     }
   }, [query]);
-  return <ShowcaseSection id="skills" number="05" count={skills.length} label={words.label}
-    title={lang === "fr" ? "Laboratoire d’ingénierie" : "Engineering lab"}>
-    <div className="noir-skill-search" role="search" aria-label={words.search}>
-      <Search size={18} aria-hidden="true" />
-      <input ref={input} type="search" aria-label={words.search} placeholder={words.search}
-        value={query} onChange={event => setQuery(event.target.value)} />
-      {query && <button type="button" aria-label={words.clear} onClick={() => { setQuery(""); input.current?.focus(); }}>
-        <X size={18} aria-hidden="true" />
-      </button>}
-    </div>
-    <p className="sr-only" role="status">{visible.length} {words.label}</p>
-    <div ref={grid} className="showcase-skill-grid obsidian-skills skills-glass-grid">
-        {skills.map(skill => {
-          const related = projects.filter(project => project.tech.some(tag => skillMatchesTech(skill.name, tag)));
-          const usage = `${number.format(related.length)} ${related.length === 1 ? words.one : words.many}`;
-          return <Dialog.Root key={skill.anchor}>
-            <Dialog.Trigger asChild>
-              <button type="button" id={skill.anchor} hidden={!matches(skill)} data-skill-card
-                aria-labelledby={skill.anchor + "-name"} aria-describedby={skill.anchor + "-usage"}
-                style={{ "--skill-accent": skill.accent } as CSSProperties}>
-                <span className="noir-skill-glass">
-                  <span className="showcase-skill-mark" data-tech={skill.name}><TechnologyIcon name={skill.name} src={skill.logo} /></span>
-                  <span className="noir-skill-name" id={skill.anchor + "-name"}>{skill.name}</span>
-                  <span className="noir-skill-usage" id={skill.anchor + "-usage"} data-in-use={related.length > 0}>{usage}</span>
-                </span>
-              </button>
-            </Dialog.Trigger>
-            <Dialog.Portal>
-              <Dialog.Overlay className="skills-dossier-overlay" />
-              <Dialog.Content className="skills-dossier" aria-describedby={undefined}>
-                <header className="skills-dossier-header">
-                  <div className="skills-mark" data-technology={skill.technology}><TechnologyIcon name={skill.name} src={skill.logo} /></div>
-                  <div><Dialog.Title>{skill.name}</Dialog.Title></div>
-                  <Dialog.Close asChild><button type="button" className="skills-close" aria-label={words.close}><X size={21} aria-hidden="true" /></button></Dialog.Close>
-                </header>
-                <div className="skills-dossier-body">
-                  <div className="skills-dossier-metrics">
-                    <div><span>{words.count}</span><strong>{number.format(related.length)}</strong></div>
-                    {skill.years !== undefined && <div><span>{words.years}</span><strong>{number.format(skill.years)}</strong></div>}
-                  </div>
-                  {skill.detail && <div className="skills-dossier-story"><h3>{words.details}</h3><p>{skill.detail}</p></div>}
-                  <div className="skills-dossier-projects">
-                    <h3>{words.proof}</h3>
-                    {related.length ? <ul>{related.map(project => <li key={project.key}>
-                      <Dialog.Close asChild><a href={homeSectionHref("#"+projectAnchor(project.key), visibility, "projects")}>
-                        <span><strong>{project.title}</strong><small>{project.category}{project.year ? " · " + project.year : ""}</small></span>
-                        <ArrowUpRight size={17} aria-hidden="true" />
-                      </a></Dialog.Close>
-                    </li>)}</ul> : <p>{words.empty}</p>}
-                  </div>
-                </div>
-              </Dialog.Content>
-            </Dialog.Portal>
-          </Dialog.Root>;
+
+  return <section ref={section} id="skills" className="cinema-section proof-section" aria-labelledby="skills-heading">
+    <SectionIndexBackdrop section="skills" />
+    <div className="cinema-section-inner">
+      <ProofHeading id="skills-heading" eyebrow={`${label}`} lines={fr ? ["Mes outils", "de travail"] : ["Tools of", "the trade"]}
+        count={entries.length} countLabel={label} />
+      {entries.length >= 10 && <label className="proof-search">
+        <Search size={19} aria-hidden="true" /><span className="sr-only">{searchLabel}</span>
+        <input type="search" placeholder={searchLabel} value={query} onChange={event => setQuery(event.target.value)} />
+      </label>}
+      <span className="sr-only" role="status">{entries.filter(matches).length} {label}</span>
+      <ul className="proof-skill-grid">
+        {entries.map((skill, index) => {
+          return <li key={skill.anchor} hidden={!matches(skill)} data-cinema-reveal="service"
+            style={{ "--section-delay": `${(index % 4) * 75}ms`, "--skill-brand": skill.accent } as React.CSSProperties}>
+            <button type="button" id={skill.anchor} className="proof-skill-card" data-skill-card aria-haspopup="dialog"
+              onClick={event => { flushSync(() => setActiveKey(skill.anchor)); modal.show(event.currentTarget); }}>
+              <span className="proof-skill-logo" data-tech={skill.technology}><TechnologyIcon name={skill.name} src={skill.logo} /></span>
+              <strong>{skill.name}</strong>
+              <span className="proof-skill-use">{projectMetric(skill.projects.length)}</span>
+            </button>
+          </li>;
         })}
+      </ul>
+      {!entries.some(matches) && <p className="proof-empty">{fr ? "Aucune technologie correspondante." : "No matching technologies."}</p>}
+      <dialog className="cinema-dialog proof-skill-dialog" aria-labelledby="proof-skill-title" data-lenis-prevent ref={modal.dialog}
+        onClose={modal.restore} onPointerDown={modal.backdropStart} onClick={modal.backdropClick}>
+        <div className="cinema-dialog-inner">
+          <div className="cinema-dialog-bar">
+            <div className="proof-skill-title">
+              {active && <TechnologyIcon name={active.name} src={active.logo} size={36} />}
+              <h3 id="proof-skill-title">{active?.name}</h3>
+            </div>
+            <button type="button" data-dialog-focus aria-label={closeLabel} onClick={() => modal.close()}><X size={21} aria-hidden="true" /></button>
+          </div>
+          {active && <div className="proof-skill-dialog-body">
+            <p>{active.detail || (fr ? "Aucune description publiée pour cette compétence." : "A description has yet to be published for this skill.")}</p>
+            <h4>{fr ? "Projets associés" : "Related work"} <span className="proof-skill-use">{projectMetric(active.projects.length)}</span></h4>
+            {active.projects.length ? <ul className="proof-related">{active.projects.map(project => {
+              const logo = project.lamma ? lamma.icon : project.raqib ? "/images/projects/raqib-wordmark.svg" : project.budi ? "/brand/budi-light.svg" : project.repo && projectCoverFor(project.repo);
+              const contribution = skillContribution(project, active.name, lang);
+              return <li key={project.key}>
+                <div className="proof-related-mark" aria-hidden="true">
+                  {logo ? <Image src={logo} alt="" width={44} height={44} /> : <span>{project.title.slice(0, 2).toUpperCase()}</span>}
+                </div>
+                <div>
+                  <strong>{project.title}</strong>
+                  <p><b>{fr ? "Contribution" : "How I used this skill"}</b> {contribution || (fr ? "Les détails de cette contribution seront ajoutés prochainement." : "Contribution details coming soon.")}</p>
+                  <Link href={`/${lang}/projects/${encodeURIComponent(projectSlug(project))}`}
+                    onClick={() => modal.close({ restoreFocus: false })}>{fr ? "Lire l’étude de cas" : "Read case study"}</Link>
+                </div>
+              </li>;
+            })}</ul> : <p>{fr ? "Aucun projet documenté pour cette compétence." : "No documented projects for this skill."}</p>}
+          </div>}
+        </div>
+      </dialog>
     </div>
-    {!visible.length && <p className="noir-skills-empty">{words.noResults}</p>}
-  </ShowcaseSection>;
+  </section>;
 }

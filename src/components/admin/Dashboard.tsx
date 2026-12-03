@@ -16,7 +16,6 @@ import {
   Cpu,
   Database,
   Download,
-  ExternalLink,
   Eye,
   EyeOff,
   Flame,
@@ -2145,10 +2144,7 @@ export default function Dashboard({
             />
             <Globe className="relative h-4 w-4" aria-hidden="true" />
             <span className="relative">View site</span>
-            <ExternalLink
-              className="relative h-3.5 w-3.5 opacity-70 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
+
           </a>
           <button
             type="button"
@@ -2229,7 +2225,7 @@ export default function Dashboard({
       </aside>
 
       {/* Main */}
-      <main className="w-full px-4 pt-32 pb-10 sm:px-6 lg:pt-8 lg:pl-64"><header className="studio-topbar"><div><p className="studio-kicker">BUDI / CONTENT STUDIO</p><h1>{TABS.find(item=>item.id===tab)?.label ?? "Overview"}</h1><p>Shape your portfolio. Keep every detail connected.</p></div><a href="/" target="_blank" rel="noreferrer">Preview website <ExternalLink className="h-4 w-4" /></a></header>
+      <main className="w-full px-4 pt-32 pb-10 sm:px-6 lg:pt-8 lg:pl-64"><header className="studio-topbar"><div><p className="studio-kicker">BUDI / CONTENT STUDIO</p><h1>{TABS.find(item=>item.id===tab)?.label ?? "Overview"}</h1><p>Shape your portfolio. Keep every detail connected.</p></div><a href="/" target="_blank" rel="noreferrer">Preview website </a></header>
         <div className="mx-auto max-w-5xl">
           {tab === "home" && (
             <HomeTab
@@ -5011,7 +5007,7 @@ function ProjectsTab({
                 <p className="mt-2 flex flex-wrap gap-2">
                   {p.github && (
                     <a href={p.github} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 font-mono text-[10px] text-white/55 transition-colors hover:border-[#ff3d00] hover:text-[#ff3d00]">
-                      <ExternalLink className="h-3 w-3" />
+
                       Code
                     </a>
                   )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { Activity, ArrowUpRight, Check, ExternalLink, Layers, Sparkles, Workflow } from "lucide-react";
+import { Activity, Check, ExternalLink, Layers, Sparkles, Workflow } from "lucide-react";
 import gsap from "gsap";
 import TechnologyIcon from "@/components/TechnologyIcon";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -270,7 +270,7 @@ function ServiceCard({
           onClick={(event) => onExplore(event.currentTarget)}
         >
           <span>{words.explore}</span>
-          <ArrowUpRight size={15} aria-hidden="true" className={styles.btnArrow} />
+
         </button>
 
         {projectHref && (
@@ -280,7 +280,7 @@ function ServiceCard({
             aria-label={words.related + " — " + item.project?.title}
           >
             <span>{words.related}</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
+
           </a>
         )}
       </div>
@@ -372,7 +372,7 @@ function ServiceDetails({
                 const name = visibility.skills ? (
                   <a href={"#" + skill.anchor} className={styles.skillAnchorLink}>
                     <span>{skill.name}</span>
-                    <ArrowUpRight size={13} aria-hidden="true" />
+
                   </a>
                 ) : (
                   <strong>{skill.name}</strong>
@@ -421,7 +421,7 @@ function ServiceDetails({
               </ul>
               <a className={styles.textLink} href={caseStudyHref(project, lang)}>
                 <span>{words.caseStudy}</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
+
               </a>
             </div>
           ) : (
@@ -460,12 +460,12 @@ function ServiceDetails({
         <div className={styles.actions}>
           <a className={styles.primary} href={contactHref}>
             <span>{copy.action}</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
+
           </a>
           {projectHref && (
             <a className={styles.secondary} href={projectHref}>
               <span>{words.related}</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
+
             </a>
           )}
         </div>
@@ -484,7 +484,7 @@ function ServiceDetails({
                   onClick={() => onSelect(other.key)}
                 >
                   <span>{other[lang].label}</span>
-                  <ArrowUpRight size={13} aria-hidden="true" />
+
                 </button>
               ))}
           </div>

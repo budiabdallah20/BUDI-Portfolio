@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, Menu, Search, X } from "lucide-react";
+import { Home, Menu, Search, X } from "lucide-react";
 import { isHomeAnchorVisible, type HomeVisibility } from "@/config/home-visibility";
 import { navLinks, profile } from "@/data/portfolio";
 import { workDeadlineSuffix, workLabel, type SiteAvailability } from "@/components/WorkStatus";
@@ -405,7 +405,7 @@ export default function Navbar({ visible, availability, visibility }: NavbarProp
             transition={{ duration: 0.25 }}
             className="glass fixed right-5 bottom-5 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-accent/40 text-foreground shadow-[0_0_24px_rgba(255,61,0,0.25)] transition-colors duration-200 hover:text-accent sm:right-8 sm:bottom-8"
           >
-            <ArrowUp className="h-5 w-5" aria-hidden="true" />
+            <Home className="h-5 w-5" aria-hidden="true" />
           </motion.button>
         )}
       </AnimatePresence>

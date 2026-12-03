@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
-import { ArrowUpRight, Check, ChevronDown, Download, Expand, ExternalLink, FolderGit, Heart, Link2, Plus, Search } from "lucide-react";
+import { Check, ChevronDown, Download, Expand, FolderGit, Heart, Link2, Plus, Search } from "lucide-react";
 import CountUp from "@/components/CountUp";
 import GlassModal from "@/components/GlassModal";
 import { SponsoredBadge } from "@/components/Badges";
@@ -685,12 +685,12 @@ export default function Projects({
                       rel="noreferrer"
                       className="flex items-center gap-2 bg-accent px-5 py-2.5 text-[13px] font-bold text-accent-foreground transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_36px_-10px_var(--accent)]"
                     >
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+
                       {t.projects.demo}
                     </a>
                   ) : (
                     <span title={demoSoon} className="flex cursor-not-allowed items-center gap-2 border border-dashed border-border-strong px-5 py-2.5 text-[13px] font-bold text-faint">
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+
                       {demoSoon}
                     </span>
                   )}
@@ -729,7 +729,7 @@ export default function Projects({
                   >
                     {copiedKey === key ? <Check className="h-4 w-4 text-accent" aria-hidden="true" /> : <Link2 className="h-4 w-4" aria-hidden="true" />}
                   </button>
-                  <button type="button" className="evolution-action mt-4" onClick={()=>setDetailKey(key)} aria-haspopup="dialog">{fr ? "Détails du projet" : "Project details"}<ExternalLink className="h-3.5 w-3.5"/></button>
+                  <button type="button" className="evolution-action mt-4" onClick={()=>setDetailKey(key)} aria-haspopup="dialog">{fr ? "Détails du projet" : "Project details"}</button>
                         {extra && extra.brief[fr ? "fr" : "en"].length > 0 && (
                     <button
                       type="button"
@@ -958,12 +958,12 @@ export default function Projects({
                               aria-label={`${t.projects.demo} — ${item.title}`}
                               className="flex h-9 flex-1 items-center justify-center gap-1.5 bg-accent text-xs font-bold text-accent-foreground transition-all duration-200 hover:-translate-y-0.5"
                             >
-                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+
                               {t.projects.demo}
                             </a>
                           ) : (
                             <span title={demoSoon} className="flex h-9 flex-1 cursor-not-allowed items-center justify-center gap-1.5 border border-dashed border-border-strong text-xs font-bold text-faint">
-                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+
                               {demoSoon}
                             </span>
                           )}
@@ -1093,7 +1093,7 @@ export default function Projects({
             className="group inline-flex items-center gap-2 bg-accent px-7 py-3.5 text-sm font-bold text-accent-foreground transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_50px_-12px_var(--accent)]"
           >
             {t.projects.cta}
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+
           </a>
         </div>
       </div>
@@ -1239,7 +1239,7 @@ export default function Projects({
                     >
                       <FolderGit className="h-4 w-4" aria-hidden="true" />
                       {t.projects.code}
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+
                     </a>
                     <button
                       type="button"
@@ -1254,7 +1254,7 @@ export default function Projects({
                 {/* Demo box — full URL + open */}
                 <div className="mt-2.5 rounded-2xl border border-white/10 bg-black/40 p-3.5 backdrop-blur-xl">
                   <p className="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.22em] text-white/40 uppercase">
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+
                     Live demo
                   </p>
                   {dExtra?.demo ? (
@@ -1266,14 +1266,14 @@ export default function Projects({
                         rel="noreferrer"
                         className="mt-2.5 flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-[13px] font-bold text-accent-foreground transition-transform duration-200 hover:-translate-y-0.5"
                       >
-                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
+
                         {t.projects.demo}
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+
                       </a>
                     </>
                   ) : (
                     <p className="mt-2 flex items-center gap-2 border border-dashed border-white/20 px-4 py-2.5 text-[13px] font-bold text-white/40">
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+
                       {demoSoon}
                     </p>
                   )}
@@ -1299,7 +1299,7 @@ export default function Projects({
                       onClick={() => dPrev && setDetailKey(dPrev.github || dPrev.title)}
                       className="flex cursor-pointer items-center gap-1 rounded-xl border border-white/15 px-3.5 py-2.5 font-mono text-[11px] tracking-[0.14em] text-white/60 uppercase transition-colors hover:border-accent/60 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      ← {fr ? "Préc" : "Prev"}
+                      {fr ? "Préc" : "Prev"}
                     </button>
                     <button
                       type="button"
@@ -1307,7 +1307,7 @@ export default function Projects({
                       onClick={() => dNext && setDetailKey(dNext.github || dNext.title)}
                       className="flex cursor-pointer items-center gap-1 rounded-xl border border-white/15 px-3.5 py-2.5 font-mono text-[11px] tracking-[0.14em] text-white/60 uppercase transition-colors hover:border-accent/60 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      {fr ? "Suiv" : "Next"} →
+                      {fr ? "Suiv" : "Next"}
                     </button>
                   </span>
                 </div>

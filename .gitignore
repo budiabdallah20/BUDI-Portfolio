@@ -74,3 +74,12 @@ Desktop.ini
 # Machine-local artifacts
 certs/
 claude-skills-*/
+
+# Release-only capture scratch and machine-local IDE files
+.release-captures/
+playwright/.cache/
+playwright/.auth/
+*.local.code-workspace
+.netrc
+.npmrc.local
+.vercelignore.local

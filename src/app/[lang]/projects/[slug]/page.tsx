@@ -1,10 +1,14 @@
 import { cache } from "react";
+import { Anton, Onest } from "next/font/google";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDownRight, ArrowLeft, ArrowUpRight } from "lucide-react";
+
 import { siteConfig } from "@/config/site";
-import { studioServices } from "@/data/studio-services";
+import { LammaDetails, LammaMedia } from "@/components/sections/LammaProject";
+import "@/components/sections/proof-archive.css";
+import CaseGallery from "@/components/sections/CaseGallery";
+import { studioServiceContactAnchor, studioServices } from "@/data/studio-services";
 import { editorialSkills } from "@/data/editorial-skills";
 import { fetchContent } from "@/lib/content";
 import { canonicalTechnology } from "@/lib/skill-usage";
@@ -18,6 +22,8 @@ import { ProjectVisual } from "@/components/sections/ProjectVisual";
 import "@/components/sections/project-gallery.css";
 import "./case-study.css";
 
+const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--cinema-anton" });
+const onest = Onest({ subsets: ["latin"], variable: "--cinema-onest" });
 type Props = { params: Promise<{ lang: string; slug: string }> };
 export const dynamic = "force-dynamic";
 
@@ -48,18 +54,32 @@ export default async function CaseStudy({ params }: Props) {
   const route = await params;
   const { lang, content, project, next } = await resolve(route.lang, route.slug);
   const fr = lang === "fr";
+  if (project.lamma) {
+    const info = { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "LAMMA", alternateName: "لَمّة",
+      applicationCategory: "GameApplication", operatingSystem: "Android", description: project.summary,
+      url: `${siteConfig.url}/${lang}/projects/lamma` };
+    return <main className={`project-case proof-case ${anton.variable} ${onest.variable}`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(info).replace(/</g, "\u003c") }} />
+      <div className="case-shell">
+        <header className="case-utility">
+          <Link href={`/${lang}#projects`}>{fr ? "Retour aux projets" : "Back to projects"}</Link>
+          <Link href={`/${fr ? "en" : "fr"}/projects/lamma`} hrefLang={fr ? "en" : "fr"}>{fr ? "English" : "Français"}</Link>
+        </header>
+        <h1 className="lamma-case-heading">LAMMA · <bdi lang="ar">لَمّة</bdi></h1>
+        <LammaMedia lang={lang} />
+        <LammaDetails project={project} lang={lang} />
+      </div>
+    </main>;
+  }
   const story = storyFor(project, lang);
   const hero = projectMedia(project);
   const features = project.budi ? portfolioFeatures[lang] : project.points;
-  const gallery = [...new Set([...(project.raqib ? [raqibPhone] : []), ...project.gallery])]
-    .filter(src => src !== hero && isProjectMedia(src));
+  const gallery = [...new Set([hero, ...(project.raqib ? [raqibPhone] : []), ...project.gallery])].filter(isProjectMedia);
   const service = studioServices.find(item => item.projectId === projectSlug(project));
   const stack = new Set(project.tech.map(canonicalTechnology));
-  const relatedSkill = content && editorialSkills(content, lang).find(skill => stack.has(skill.technology));
+  const relatedSkills = editorialSkills(content, lang).filter(skill => stack.has(skill.technology));
   const caseHref = (slug: string, target = lang) => "/" + target + "/projects/" + encodeURIComponent(slug);
-  const homeHref = (section: string, anchor = section) => "/" + lang +
-    (process.env.NODE_ENV === "development" && ["skills", "contact"].includes(section) ? "?sections=" + section : "") +
-    "#" + anchor;
+  const homeHref = (section: string, anchor = section) => `/${lang}#${anchor}`;
   const labels = fr ? {
     back: "Retour aux projets", case: "Étude de cas", preview: "Aperçu du projet", chapters: "Sommaire",
     category: "Catégorie", role: "Contribution", year: "Année", time: "Calendrier", deadline: "Date prévue", status: "État actuel",
@@ -84,16 +104,16 @@ export default async function CaseStudy({ params }: Props) {
     ["features", labels.features, Boolean(features?.length)],
     ["architecture", labels.architecture, hasArchitecture],
     ["decisions", labels.decisions, Boolean(story)],
-    ["gallery", labels.gallery, Boolean(gallery.length)],
+    ["gallery", labels.gallery, gallery.length > 1],
     ["status", labels.status, true],
   ] as const;
 
   return (
-    <main className="project-case">
-      <div className="case-reading-line" aria-hidden="true" />
+    <main className={`project-case proof-case ${anton.variable} ${onest.variable}`}>
+
       <div className="case-shell">
         <header className="case-utility">
-          <Link href={homeHref("projects")}><ArrowLeft size={17} aria-hidden="true" />{labels.back}</Link>
+          <Link href={homeHref("projects")}>{labels.back}</Link>
           <div className="project-actions">
             {(["en", "fr"] as const).filter(target => target !== lang).map(target =>
               <Link key={target} href={caseHref(projectSlug(project), target)} hrefLang={target}>
@@ -121,7 +141,7 @@ export default async function CaseStudy({ params }: Props) {
         </div>
         <nav className="case-chapters" aria-label={labels.chapters}>
           {chapters.map(([id, label, available]) => available &&
-            <a key={id} href={"#" + id}>{label}<ArrowDownRight size={13} aria-hidden="true" /></a>)}
+            <a key={id} href={"#" + id}>{label}</a>)}
         </nav>
 
         <div className="case-content">
@@ -142,40 +162,31 @@ export default async function CaseStudy({ params }: Props) {
             <h2>{labels.architecture}</h2>
             {story && <p>{story[2]}</p>}
             <Technologies project={project} />
-            {stack.size > 0 && <a className="project-text-action" href={homeHref("skills", relatedSkill?.anchor)}>
-              {labels.skills}<ArrowUpRight size={15} aria-hidden="true" />
-            </a>}
+            {!!relatedSkills.length && <nav className="case-related-skills" aria-label={labels.skills}>
+              {relatedSkills.map(skill => <Link key={skill.anchor} href={homeHref("skills", skill.anchor)}>{skill.name}</Link>)}
+            </nav>}
           </section>}
           {story && <section id="decisions"><h2>{labels.decisions}</h2><p>{story[3]}</p></section>}
-          {!!gallery.length && <section id="gallery">
-            <h2>{labels.gallery}</h2>
-            <div className="case-media-grid">
-              {gallery.map((src, index) => (
-                <a key={src} href={src} target="_blank" rel="noopener noreferrer" aria-label={`${labels.image} ${index + 1}`}>
-                  <ProjectVisual source={src} title={project.title} caption={`${labels.preview} · ${project.title} · ${index + 1}`} />
-                </a>
-              ))}
-            </div>
-          </section>}
+          {gallery.length > 1 && <CaseGallery images={gallery} title={project.title} fr={fr} />}
           <section id="status">
             <h2>{labels.status}</h2>
             <p>{projectStatus}</p>
             {project.impact && <p>{project.impact}</p>}
-            {service && <a className="project-text-action" href={homeHref("services", "explore-" + service.key)}>
-              {labels.services} · {service[lang].name}<ArrowUpRight size={15} aria-hidden="true" />
-            </a>}
+            {service && <Link className="project-text-action" href={homeHref("services", "explore-" + service.key)}>
+              {labels.services} · {service[lang].name}
+            </Link>}
           </section>
         </div>
         <footer className="case-final">
           <div className="case-footer-brand"><ProjectLogo project={project} />
-            <Button asChild className="work-primary"><Link href={homeHref("contact")}>{labels.contact}<ArrowUpRight aria-hidden="true" /></Link></Button>
+            <Button asChild className="work-primary"><Link href={homeHref("contact", service ? studioServiceContactAnchor(service.key) : "contact")}>{labels.contact}</Link></Button>
           </div>
           <div className="project-actions">
             <ProjectLinks project={project} lang={lang} />
             <Link className="project-text-action" href={homeHref("projects")}>{labels.back}</Link>
           </div>
           {next && <Link className="case-next" href={caseHref(projectSlug(next))}>
-            <span className="case-label">{labels.next}</span><strong>{next.title}</strong><ArrowUpRight aria-hidden="true" />
+            <span className="case-label">{labels.next}</span><strong>{next.title}</strong>
           </Link>}
         </footer>
       </div>

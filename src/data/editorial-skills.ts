@@ -7,6 +7,10 @@ import { canonicalTechnology } from "@/lib/skill-usage";
 export const editorialSkillAnchor = (id: string) => "work-skill-" + encodeURIComponent(id).replaceAll("%", "_");
 
 const additions = [
+  { name: "React Native", technology: "reactnative", cat: "frontend", logo: "/icons/tech/react.svg",
+    detail: { en: "Mobile interfaces and game screens in LAMMA.", fr: "Interfaces mobiles et écrans de jeu dans LAMMA." } },
+  { name: "Expo", technology: "expo", cat: "tools", logo: "/icons/tech/expo.svg",
+    detail: { en: "Application routing and the Android development workflow for LAMMA.", fr: "Navigation et développement Android pour LAMMA." } },
   {
     name: "Supabase", technology: "supabase", cat: "backend", logo: "/icons/tech/supabase-color.svg",
     detail: { en: "PostgreSQL data modeling, authentication and access policies.", fr: "Modélisation PostgreSQL, authentification et règles d’accès." },

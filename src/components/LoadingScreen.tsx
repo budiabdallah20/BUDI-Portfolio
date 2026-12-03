@@ -92,7 +92,7 @@ export default function LoadingScreen({ onComplete, onExit }: { onComplete: () =
         onClick={finish}
         className="egypt-gate-skip"
       >
-        {t.loader.skip} ↗
+        {t.loader.skip}
       </button>
     </div>
   );

@@ -123,39 +123,3 @@ export function useEditorialHero(ref: RefObject<HTMLElement | null>, ready: bool
     return () => media.revert();
   }, [ready, ref]);
 }
-
-export function useEditorialWorkAnchor(enabled: boolean) {
-  useEffect(() => {
-    if (!enabled) return;
-    let frame = 0;
-    let previous: HTMLElement | null = null;
-
-    const focusProof = (smooth: boolean) => {
-      cancelAnimationFrame(frame);
-      previous?.removeAttribute("data-atelier-target");
-      previous = null;
-      if (!location.hash.startsWith("#work-")) return;
-      frame = requestAnimationFrame(() => {
-        const target = document.getElementById(location.hash.slice(1));
-        if (!target?.closest("#projects, #skills")) return;
-        target.setAttribute("data-atelier-target", "");
-        previous = target;
-        const top = target.getBoundingClientRect().top;
-        if (top < 72 || top >= window.innerHeight - 32) {
-          const noMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-          window.scrollTo({ top: window.scrollY + top - 96, behavior: smooth && !noMotion ? "smooth" : "instant" });
-        }
-        target.focus({ preventScroll: true });
-      });
-    };
-
-    const onHash = () => focusProof(true);
-    focusProof(false);
-    window.addEventListener("hashchange", onHash);
-    return () => {
-      cancelAnimationFrame(frame);
-      previous?.removeAttribute("data-atelier-target");
-      window.removeEventListener("hashchange", onHash);
-    };
-  }, [enabled]);
-}

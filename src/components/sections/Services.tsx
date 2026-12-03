@@ -6,7 +6,6 @@ import { museumServiceAllowed } from "@/lib/museum-content";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import {
-  ArrowUpRight,
   Boxes,
   Briefcase,
   Check,
@@ -594,7 +593,7 @@ export default function Services({ remote }: { remote?: AdminService[] }): React
                     )}
                   </div>
 
-                  <div className="service-primary-actions"><button type="button" onClick={() => setDetailTitle(item.title)} aria-haspopup="dialog" className="service-explore">{fr ? "Découvrir le service" : "Explore service"}<ArrowUpRight className="h-4 w-4" aria-hidden="true"/></button><a href="#contact" className="service-talk">{fr ? "Parlons de votre projet" : "Let's talk about your project"}</a></div>
+                  <div className="service-primary-actions"><button type="button" onClick={() => setDetailTitle(item.title)} aria-haspopup="dialog" className="service-explore">{fr ? "Découvrir le service" : "Explore service"}</button><a href="#contact" className="service-talk">{fr ? "Parlons de votre projet" : "Let's talk about your project"}</a></div>
                   {/* Engagement facts — one compact line each */}
                   <div className="relative mt-3 space-y-1.5">
                     <p className="flex items-center gap-1.5 truncate text-xs font-semibold text-foreground">
@@ -631,7 +630,7 @@ export default function Services({ remote }: { remote?: AdminService[] }): React
                       className="flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-200 hover:-translate-y-0.5"
                       style={{ backgroundColor: cat.bg, color: cat.fg }}
                     >
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+
                     </a>
                     <button
                       type="button"
@@ -706,7 +705,7 @@ export default function Services({ remote }: { remote?: AdminService[] }): React
                             />
                             <MessageCircle className="relative h-3.5 w-3.5" aria-hidden="true" />
                             <span className="relative">{t.services.ctaButton}</span>
-                            <ArrowUpRight className="relative h-3.5 w-3.5" aria-hidden="true" />
+
                           </a>
                           <a
                             href="#projects"
@@ -797,7 +796,7 @@ export default function Services({ remote }: { remote?: AdminService[] }): React
               className="group/link mt-1 inline-flex items-center gap-1 text-xs font-semibold text-muted transition-colors duration-200 hover:text-accent"
             >
               {lang === "fr" ? "Voir la maîtrise" : "View mastery"}
-              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+
             </a>
           </div>
           <div
@@ -876,7 +875,6 @@ export default function Services({ remote }: { remote?: AdminService[] }): React
             aria-hidden="true"
             className="display pointer-events-none absolute -top-4 right-4 text-7xl font-bold text-foreground/[0.05] select-none sm:text-8xl"
           >
-            →
           </span>
           <h3 className="display relative text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
             {t.services.ctaTitle}
@@ -890,7 +888,7 @@ export default function Services({ remote }: { remote?: AdminService[] }): React
                 className="absolute inset-y-0 left-0 w-1/2 -skew-x-12 -translate-x-[180%] bg-black/25 blur-md transition-transform duration-700 group-hover:translate-x-[380%]"
               />
             <span className="relative">{t.services.ctaButton}</span>
-            <ArrowUpRight className="relative h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+
           </a>
           </div>
         </motion.div>
@@ -969,7 +967,7 @@ export default function Services({ remote }: { remote?: AdminService[] }): React
                     style={{ backgroundColor: cat.bg, color: cat.fg }}
                   >
                     {t.services.ctaButton}
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+
                   </a>
                   <a
                     href="#contact"

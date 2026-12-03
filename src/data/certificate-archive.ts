@@ -2,18 +2,40 @@ import type { AdminCert } from "@/components/admin/store";
 
 export type Credential = Pick<AdminCert, "id" | "titleEn" | "titleFr" | "image"> & Partial<AdminCert>;
 
-const offlineStudies: Credential[] = [
-  { id: "study-english", titleEn: "English language · B2 theme", titleFr: "Anglais · thème B2", image: "/images/certificates/study-english.svg" },
-  { id: "study-microsoft", titleEn: "Technology learning paths", titleFr: "Parcours technologiques", image: "/images/certificates/study-microsoft.svg" },
-  { id: "study-cyber", titleEn: "Introduction to Cybersecurity", titleFr: "Introduction à la cybersécurité", image: "/images/certificates/study-cyber.svg" },
-  { id: "study-network", titleEn: "Networking Basics", titleFr: "Fondamentaux des réseaux", image: "/images/certificates/study-network.svg" },
-];
+// Public release is intentionally held pending owner confirmation. CMS records
+// are kept in the private dashboard and can be reviewed without public exposure.
+export const publishedCredentials: readonly AdminCert[] = [];
 
-export function certificateArchive(remote?: AdminCert[]) {
-  const published = (remote ?? []).filter(cert => cert.visible !== false);
-  const isStudy = (cert: Credential) => /^study-/i.test(cert.id);
-  const credentials = published.filter(cert => !isStudy(cert) && Boolean(cert.titleEn?.trim() || cert.titleFr?.trim()))
-    .sort((a, b) => Number(b.featured) - Number(a.featured) || (b.issueDate || b.year || "").localeCompare(a.issueDate || a.year || ""));
-  const studies = remote ? published.filter(isStudy) : offlineStudies;
-  return { credentials, studies, total: credentials.length + studies.length, offline: !remote };
+export function isSampleCredential(item: Pick<Credential, "id" | "code" | "image">) {
+  const seededCode = /^(?:cert-)?cert-(?:aws-24|meta-23|google-23|coursera-23|ibm-24|ms-24)$/i;
+  return /^study-/i.test(item.id) || seededCode.test(item.id) || seededCode.test(item.code ?? "") ||
+    /^\/images\/certificates\/(?:study-[^/]+|cert-[123]|aws|meta|google|coursera|ibm|ms)\.svg$/i.test(item.image);
+}
+
+function normalized(value?: string) {
+  return (value ?? "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+export function eligibleIssuedCredentials(credentials: Credential[]) {
+
+  const ids = new Set<string>();
+  const records = new Set<string>();
+  const issued: Credential[] = [];
+  for (const item of credentials) {
+    const id = normalized(item.id);
+    const title = normalized(item.titleEn || item.titleFr);
+    if (item.visible === false || isSampleCredential(item) || !title) continue;
+    const evidence = [item.image, item.pdf, item.verify].some(value => value?.match(/^(?:\/(?![\/\\])|https:\/\/|data:(?:image\/|application\/pdf))/i));
+    if (!evidence && !(item.code?.trim() && (item.issuerEn?.trim() || item.issuerFr?.trim()))) continue;
+    const issuer = normalized(item.issuerEn || item.issuerFr);
+    const date = normalized(item.issueDate || item.year);
+    const fingerprints = [JSON.stringify([issuer, title, date])];
+    if (item.code?.trim()) fingerprints.push(JSON.stringify([issuer, normalized(item.code)]));
+
+    const duplicate = ids.has(id) || fingerprints.some(record => records.has(record));
+    ids.add(id);
+    for (const record of fingerprints) records.add(record);
+    if (!duplicate) issued.push(item);
+  }
+  return issued;
 }

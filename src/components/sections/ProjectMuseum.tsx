@@ -4,7 +4,7 @@ import { Component, useCallback, useEffect, useState, type ReactNode } from "rea
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Box, X } from "lucide-react";
+import { Box, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { projectSlug } from "@/data/showcase-projects";
 import type { Lang } from "@/i18n/dictionaries";
@@ -38,11 +38,11 @@ function MuseumTour({ images, projects, lang }: { images: string[]; projects: Pr
       </SceneBoundary>}
     </div>
     <div className="noir-tour-navigation">
-      <button type="button" disabled={!selected} onClick={() => setCurrent(selected - 1)}><ArrowLeft aria-hidden="true" />{fr ? "Précédent" : "Previous"}</button>
+      <button type="button" disabled={!selected} onClick={() => setCurrent(selected - 1)}>{fr ? "Précédent" : "Previous"}</button>
       <label><span className="sr-only">{fr ? "Parcourir les projets" : "Tour projects"}</span>
         <input type="range" min={0} max={projects.length - 1} value={selected} aria-valuetext={project.title} onChange={event => setCurrent(Number(event.target.value))} />
       </label>
-      <button type="button" disabled={selected === projects.length - 1} onClick={() => setCurrent(selected + 1)}>{fr ? "Suivant" : "Next"}<ArrowRight aria-hidden="true" /></button>
+      <button type="button" disabled={selected === projects.length - 1} onClick={() => setCurrent(selected + 1)}>{fr ? "Suivant" : "Next"}</button>
     </div>
     <div className="noir-tour-caption">
       <div><h3 aria-live="polite">{project.title}</h3><p>{project.summary}</p></div>

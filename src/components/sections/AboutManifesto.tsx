@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight, Crown, Trophy } from "lucide-react";
+import { Crown, Trophy } from "lucide-react";
 import Image from "next/image";
 import CountUp from "@/components/CountUp";
 import { BritainFlag, EgyptFlag, FranceFlag } from "@/components/Flags";
@@ -244,7 +244,7 @@ export default function AboutManifesto(): React.JSX.Element {
                 </span>
               </span>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-border text-muted transition-all duration-300 group-hover:border-accent group-hover:text-accent">
-                <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+
               </span>
             </a>
           ))}

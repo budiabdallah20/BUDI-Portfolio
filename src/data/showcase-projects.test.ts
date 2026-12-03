@@ -4,10 +4,27 @@ import { studioProjectTechnologies } from "@/lib/studio-projects";
 import { showcaseProjects } from "./showcase-projects";
 
 describe("showcase project technologies", () => {
-  it.each(["en", "fr"] as const)("links Vercel to all three published projects in %s", lang => {
+  it.each(["en", "fr"] as const)("publishes current galleries and links in %s", lang => {
+    const entries = showcaseProjects(null, lang);
+    const portfolio = entries.find(project => project.budi);
+    const game = entries.find(project => project.lamma);
+    expect(portfolio).toMatchObject({
+      title: "BUDI Portfolio", status: "available", demo: "https://budi-portfolio-dev.vercel.app",
+      repo: "https://github.com/budiabdallah20/BUDI-Portfolio",
+    });
+    expect(portfolio?.gallery).toHaveLength(4);
+    expect(game?.status).toBe("in-progress");
+    expect(game?.gallery).toHaveLength(9);
+    expect(game?.tech).toContain("AsyncStorage");
+    expect(game?.demo).toBeUndefined();
+  });
+
+  it.each(["en", "fr"] as const)("keeps LAMMA active and Dental archived in %s", lang => {
     const projects = showcaseProjects(null, lang);
     expect(projects).toHaveLength(3);
-    expect(projects.filter(project => project.tech.some(name => skillMatchesTech("Vercel", name)))).toHaveLength(3);
+    expect(projects.filter(project => project.tech.some(name => skillMatchesTech("Vercel", name)))).toHaveLength(2);
+    expect(projects.find(project => project.lamma)?.tech).toContain("Expo");
+    expect(projects.some(project => /dental/i.test(project.title))).toBe(false);
     expect(projects.every(project => new Set(project.tech.map(canonicalTechnology)).size === project.tech.length)).toBe(true);
   });
 

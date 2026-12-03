@@ -16,6 +16,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     localized("/en", "weekly", 1),
     localized("/fr", "weekly", 0.95),
+    ...(["en", "fr"] as const).map(lang => ({
+      url: `${base}/${lang}/projects/lamma`, changeFrequency: "monthly" as const, priority: 0.75,
+      alternates: { languages: { en: `${base}/en/projects/lamma`, fr: `${base}/fr/projects/lamma` } },
+    })),
     localized("/en#projects", "weekly", 0.9),
     localized("/en#services", "weekly", 0.85),
     localized("/en#skills", "monthly", 0.8),

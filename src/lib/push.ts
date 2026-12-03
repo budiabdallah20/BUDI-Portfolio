@@ -18,7 +18,7 @@ async function webpush(): Promise<typeof import("web-push") | null> {
     const mod = await import("web-push");
     if (!configured) {
       mod.setVapidDetails(
-        (process.env.VAPID_SUBJECT ?? "https://budi-portfolio.vercel.app").trim(),
+        (process.env.VAPID_SUBJECT ?? "https://budi-portfolio-dev.vercel.app").trim(),
         pub,
         priv,
       );

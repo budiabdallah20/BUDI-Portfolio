@@ -2,9 +2,6 @@
 
 import { useMemo, useRef, useState } from "react";
 import {
-  ArrowRight,
-  ArrowUpRight,
-  ExternalLink,
   LayoutGrid,
   Pencil,
   Plus,
@@ -305,7 +302,7 @@ export default function WorkspaceHub({
                             title={ws.dashboardUrl}
                             className="flex max-w-full items-center gap-1 truncate font-mono text-[9px] text-white/35"
                           >
-                            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+
                             <span className="truncate" dir="ltr">
                               {ws.dashboardUrl.replace(/^https?:\/\//, "").slice(0, 28)}
                             </span>
@@ -326,7 +323,7 @@ export default function WorkspaceHub({
                       style={{ backgroundColor: ws.theme, color: "#0a0a0b" }}
                     >
                       Enter
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+
                     </button>
                     <button
                       type="button"
@@ -589,7 +586,7 @@ export default function WorkspaceHub({
               </div>
               <p className="flex items-center justify-center gap-1 text-center font-mono text-[9px] text-white/30">
                 Opens in a new tab for linked URLs
-                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+
               </p>
             </div>
           </div>

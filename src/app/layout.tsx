@@ -161,18 +161,7 @@ const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var l=null;v
   * and restores scrolling. Normal flow finishes in ~3s; this fires at 9s
   * only when everything else already died.
   */
- const FAILSAFE_SCRIPT = `window.setTimeout(function(){try{var l=document.querySelector('[data-loader-root]');if(l&&!l.getAttribute('data-loader-released')){l.style.cssText+=';opacity:0!important;visibility:hidden!important;pointer-events:none!important';l.setAttribute('data-loader-released','1');}document.body.style.overflow='';}catch(e){}},9000);`;
-
- /**
-  * If a Next.js chunk or stylesheet 404s (stale cached HTML after a redeploy)
-  * or a chunk throws on execute, reload exactly once to fetch fresh assets —
-  * the self-healing counterpart to the no-cache header in next.config.
-  *
-  * PRODUCTION ONLY. In dev the build is re-hashed on every recompile, so a
-  * transient chunk error would trigger a reload that races the current compile
-  * and loops; Next's own error overlay is the right tool there.
-  */
-  const RECOVERY_SCRIPT = `(function(){try{window.addEventListener('error',function(e){try{var t=e&&e.target;var res=t&&t!==window&&(t.tagName==='SCRIPT'||t.tagName==='LINK');if(res){var u=t.src||t.href||'';if(u.indexOf('/_next/')<0)return}else{var m=(e&&e.message)||'';if(!/chunk|stylesheet/i.test(m))return}var l=document.querySelector('[data-loader-root]');if(l){l.style.cssText+=';opacity:0!important;visibility:hidden!important';l.setAttribute('data-loader-released','1')}document.body.style.overflow='';if(sessionStorage.getItem('budi-recovered'))return;sessionStorage.setItem('budi-recovered','1');window.location.reload()}catch(_){}} ,true);setTimeout(function(){try{sessionStorage.removeItem('budi-recovered')}catch(_){}},60000)}catch(e){}})();`;
+ const FAILSAFE_SCRIPT = `window.setTimeout(function(){try{var l=document.querySelector('[data-loader-root]');if(l&&!l.getAttribute('data-loader-released')){l.style.cssText+=';opacity:0!important;visibility:hidden!important;pointer-events:none!important';l.setAttribute('data-loader-released','1');document.body.style.overflow='';}}catch(e){}},9000);`;
 
 export default function RootLayout({
   children,
@@ -190,9 +179,6 @@ export default function RootLayout({
       <body className="bg-background font-sans text-foreground antialiased">
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: FAILSAFE_SCRIPT }} />
-        {process.env.NODE_ENV === "production" && (
-          <script dangerouslySetInnerHTML={{ __html: RECOVERY_SCRIPT }} />
-        )}
         <AppProviders>{children}</AppProviders>
         <PwaRegister />
         <script

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Check, Copy, Quote } from "lucide-react";
+import { Check, Copy, Quote } from "lucide-react";
 import type { Lang } from "@/i18n/dictionaries";
 import { railDateSuffix, type SitePayments } from "@/components/WorkStatus";
 import { socialLinks } from "@/data/portfolio";
@@ -14,13 +14,13 @@ const contact = {
     label:"Contact", hero:"Make the first move",
     slogan:"No risk. No story.",
     voice:"Mohamed Abdallah", email:"Email me", whatsapp:"Chat on WhatsApp", copy:"Copy email",
-    copied:"Email copied.", failed:"Copy unavailable.", selected:"Selected service",
+    copied:"Email copied.", failed:"Copy unavailable.", selected:"Selected service", support:"Support the work",
   },
   fr: {
     label:"Contact", hero:"Faisons le premier pas",
     slogan:"Sans risque, pas d’histoire.",
     voice:"Mohamed Abdallah", email:"M’écrire", whatsapp:"Écrire sur WhatsApp", copy:"Copier l’adresse",
-    copied:"Adresse copiée.", failed:"Copie indisponible.", selected:"Service sélectionné",
+    copied:"Adresse copiée.", failed:"Copie indisponible.", selected:"Service sélectionné", support:"Soutenir le travail",
   },
 } as const;
 
@@ -59,7 +59,7 @@ export function ContactStudio({ locale, email, emailHref, whatsappHref, topic }:
 
   return <>
     <header className="creative-masthead">
-      <div className="creative-kicker">{text.label}<ArrowUpRight size={18} aria-hidden="true" /></div>
+      <div className="creative-kicker">{text.label}</div>
       <div className="creative-masthead-row"><h2 id="contact-heading">{text.hero}</h2></div>
     </header>
     <div className="creative-exhibition creative-frame contact-letter">
@@ -72,21 +72,22 @@ export function ContactStudio({ locale, email, emailHref, whatsappHref, topic }:
         {topic && <p className="creative-kicker">{text.selected} · {topic}</p>}
         <a className="contact-channel-card" href={whatsappHref} target="_blank" rel="noopener noreferrer">
           <span><Image src="/icons/whatsapp.svg" width={26} height={26} alt="" /></span>
-          <strong>{text.whatsapp}</strong><ArrowUpRight size={18} aria-hidden="true" />
+          <strong>{text.whatsapp}</strong>
         </a>
         <div className="contact-email-card">
           <a className="contact-channel-card" href={emailHref}>
             <span><Image src="/icons/gmail.svg" width={26} height={26} alt="" /></span>
-            <div><strong>{text.email}</strong><small dir="ltr">{email}</small></div><ArrowUpRight size={18} aria-hidden="true" />
+            <div><strong>{text.email}</strong><small dir="ltr">{email}</small></div>
           </a>
           <button type="button" aria-label={text.copy} title={text.copy} onClick={() => void copyEmail()}><Copy size={18} aria-hidden="true" /></button>
         </div>
         <div className="contact-priority-socials">
           {contactSocials.map(link => <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
             {link.image && <Image src={link.image} alt="" width={20} height={20} />}
-            <span>{link.label}</span><ArrowUpRight size={14} aria-hidden="true" />
+            <span>{link.label}</span>
           </a>)}
         </div>
+        <a href="#support" className="contact-support-link">{text.support} </a>
         <p className="contact-clipboard" role="status">{status}</p>
       </div>
     </div>
@@ -158,7 +159,7 @@ export function EditorialSupport({ locale, payments, instaPayHref }: {
             <span className="support-method-name"><strong>{option.name}</strong>
               <small data-state={payments[option.id].state}>{text[payments[option.id].state]}</small>
             </span>
-            <ArrowUpRight size={17} aria-hidden="true" />
+
           </button>)}
         </div>
         <article className="support-transfer" id="support-transfer-details" aria-labelledby="support-transfer-title" data-payment={item.id}>
@@ -186,7 +187,7 @@ export function EditorialSupport({ locale, payments, instaPayHref }: {
             </div>}
             {(donate || instaPay) && <a className={donate ? "support-donate" : "support-provider-link"} href={href}
               target="_blank" rel="noopener noreferrer" aria-label={donate ? `${text.donate} · ${item.name}` : undefined}>
-              {donate ? text.donate : text.visit}<ArrowUpRight size={17} aria-hidden="true" />
+              {donate ? text.donate : text.visit}
             </a>}
           </div>
         </article>

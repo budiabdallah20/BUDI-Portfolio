@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
-import { ArrowUpRight, Sparkles, X } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { profile } from "@/data/portfolio";
@@ -172,7 +172,7 @@ export default function WelcomeToast(): React.JSX.Element {
                 className="group/cta relative flex flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-lg bg-accent px-3.5 py-2 text-[12px] font-bold text-accent-foreground transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <span className="relative">{t.hire}</span>
-                <ArrowUpRight className="relative h-3 w-3" aria-hidden="true" />
+
               </a>
               <a
                 href="#projects"

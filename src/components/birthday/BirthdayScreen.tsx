@@ -1309,7 +1309,7 @@ export function BirthdayOpen({ preview }: { preview: boolean }): React.JSX.Eleme
             href="/"
             className="font-mono text-[11px] tracking-[0.3em] text-faint uppercase transition-colors hover:text-accent"
           >
-            ← Back to the portfolio
+            Back to the portfolio
           </a>
         </div>
       </div>
@@ -1447,7 +1447,7 @@ export function BirthdayLocked({ preview }: { preview: boolean }): React.JSX.Ele
             href="/"
             className="inline-flex items-center justify-center gap-2 rounded-full bg-white/5 px-5 py-2.5 font-mono text-[11px] tracking-[0.2em] text-faint uppercase transition-colors hover:text-accent"
           >
-            ← Back to the portfolio
+            Back to the portfolio
           </a>
         </div>
       </div>

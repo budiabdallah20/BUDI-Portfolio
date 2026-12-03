@@ -3,8 +3,10 @@ import { notFound, redirect } from "next/navigation";
 import dynamicComponent from "next/dynamic";
 import EditorialLanding from "@/components/home/EditorialLanding";
 import { siteConfig } from "@/config/site";
-import { getHomeVisibility } from "@/config/home-visibility";
+import { completeHomeVisibility } from "@/config/home-visibility";
 import { fetchContent } from "@/lib/content";
+import { approvedInstaPayLink } from "@/data/support-methods";
+import { getAcademicStatus } from "@/lib/education";
 import { isLang } from "@/i18n/dictionaries";
 
 const LegacyHome = dynamicComponent(() => import("@/components/home/HomeShell"));
@@ -51,22 +53,16 @@ export async function generateMetadata({
 
 export default async function HomePage({
   params,
-  searchParams,
 }: {
   params: Promise<LangRouteParams>;
-  searchParams: Promise<{ sections?: string | string[] }>;
 }): Promise<React.JSX.Element> {
   const { lang } = await params;
   if (lang === "ar") redirect("/en");
   if (!isLang(lang)) notFound();
-  const [content, { sections }] = await Promise.all([fetchContent(), searchParams]);
-  const visibility = getHomeVisibility(sections);
-  const instaPayLink = URL.parse(process.env.BUDI_INSTAPAY_LINK?.trim() ?? "");
-  const instaPayHref = instaPayLink?.origin === "https://ipn.eg" &&
-    !instaPayLink.username && !instaPayLink.password && instaPayLink.pathname.startsWith("/S/")
-    ? instaPayLink.href
-    : undefined;
+  const content = await fetchContent();
+  const visibility = completeHomeVisibility;
+  const instaPayHref = approvedInstaPayLink(process.env.BUDI_INSTAPAY_LINK);
   return process.env.BUDI_PORTFOLIO_LAYOUT === "legacy"
     ? <LegacyHome content={content} visibility={visibility} />
-    : <EditorialLanding content={content} visibility={visibility} instaPayHref={instaPayHref} />;
+    : <EditorialLanding content={content} visibility={visibility} instaPayHref={instaPayHref} academic={getAcademicStatus()} year={new Intl.DateTimeFormat("en", { timeZone: "Africa/Cairo", year: "numeric" }).format()} />;
 }

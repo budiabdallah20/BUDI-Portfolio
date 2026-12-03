@@ -1,3 +1,5 @@
+import { isPublicStudioProject } from "@/lib/studio-projects";
+import { publishedCredentials } from "@/data/certificate-archive";
 import { previewRows } from "./preview-content";
 import { museumServiceAllowed, museumSkillAllowed } from "./museum-content";
 import type {
@@ -30,11 +32,10 @@ export async function fetchContent(): Promise<RemoteContent | null> {
     const key = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
     if (!url || !key) return null;
     const sb = supabaseAnon();
-    const [services, skills, projects, certs, settings, visits, likes] = await Promise.all([
+    const [services, skills, projects, settings, visits, likes] = await Promise.all([
       sb.from("services").select("*").order("title"),
       sb.from("skills").select("*"),
       sb.from("projects").select("*"),
-      sb.from("certs").select("*"),
       sb.from("settings").select("*").eq("id", "site").maybeSingle(),
       sb.from("visits").select("count"),
       sb.from("likes").select("id,count"),
@@ -43,7 +44,6 @@ export async function fetchContent(): Promise<RemoteContent | null> {
       services.error ||
       skills.error ||
       projects.error ||
-      certs.error ||
       settings.error ||
       visits.error ||
       likes.error
@@ -55,8 +55,8 @@ export async function fetchContent(): Promise<RemoteContent | null> {
     return {
       services: onlyLive(await previewRows("services", (services.data ?? []) as AdminService[])).filter(museumServiceAllowed),
       skills: onlyLive(await previewRows("skills", (skills.data ?? []) as AdminSkill[])).filter(museumSkillAllowed),
-      projects: onlyLive(await previewRows("projects", (projects.data ?? []) as AdminProject[])),
-      certs: onlyLive(await previewRows("certs", (certs.data ?? []) as AdminCert[])),
+      projects: onlyLive(await previewRows("projects", (projects.data ?? []) as AdminProject[])).filter(isPublicStudioProject),
+      certs: [...publishedCredentials],
       settings: (await previewRows("settings", settings.data ? [settings.data as AdminSettings] : []))[0] ?? null,
       visitsTotal: (visits.data ?? []).reduce((n, r) => n + (r.count ?? 0), 0),
       likes: Object.fromEntries((likes.data ?? []).map((r) => [r.id, r.count ?? 0])),

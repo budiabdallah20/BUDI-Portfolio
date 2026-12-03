@@ -557,13 +557,15 @@
 }
 
 .steps li + li::before {
-  content: "→";
+
+  content: none;
   margin-inline-end: 0.5rem;
   color: var(--service-highlight);
 }
 
 .steps:dir(rtl) li + li::before {
-  content: "←";
+
+  content: none;
 }
 
 .pills li,

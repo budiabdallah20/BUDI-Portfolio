@@ -6,8 +6,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import Image from "next/image";
 import {
-  ArrowUp,
-  ArrowUpRight,
   Check,
   Copy,
   Heart,
@@ -294,7 +292,7 @@ export default function Footer({
                 className="absolute inset-y-0 left-0 w-1/2 -skew-x-12 -translate-x-[180%] bg-black/25 blur-md transition-transform duration-700 group-hover:translate-x-[380%]"
               />
               <span className="relative">{c.cta}</span>
-              <ArrowUpRight className="relative h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+
             </a>
           </span>
           </div>
@@ -619,9 +617,9 @@ export default function Footer({
               href="#home"
               aria-label={c.top}
               title={c.top}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center border border-border text-muted transition-all duration-200 hover:border-accent hover:text-accent"
+              className="flex h-10 cursor-pointer items-center justify-center border border-border px-3 text-xs text-muted transition-all duration-200 hover:border-accent hover:text-accent"
             >
-              <ArrowUp className="h-4 w-4" aria-hidden="true" />
+              {c.top}
             </a>
             {/* Admin entry — separate password from the dashboard PIN. */}
             <button

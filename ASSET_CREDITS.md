@@ -29,3 +29,7 @@ Displayed alongside the existing education record. Marks belong to their respect
 - Systems — [Dawit](https://unsplash.com/photos/turned-on-laptop-with-computer-programming-codes-display-2b_CoiuZCKI).
 
 Photography used under the [Unsplash License](https://unsplash.com/license) as illustrative imagery.
+
+## Current project captures
+
+The LAMMA gallery shows the running development build with synthetic player names. Its app icon and wordmark are copied from the LAMMA brand originals. The BUDI Portfolio gallery shows the local production build. Both galleries use compressed WebP captures.

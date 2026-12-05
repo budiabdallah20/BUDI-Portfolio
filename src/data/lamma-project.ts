@@ -20,9 +20,9 @@ export const lamma = {
   ],
   download: { apkUrl: undefined as string | undefined },
   games: [
-    { ar: "مين المندس؟", en: "Spy", fr: "Espion", modeEn: "Free-for-all", modeFr: "Chacun pour soi" },
-    { ar: "الهبّاد الكبير", en: "Hint Guessing", fr: "Devinettes", modeEn: "Free-for-all or two teams", modeFr: "En solo ou à deux équipes" },
-    { ar: "أفلام ومسلسلات", en: "Films & Series", fr: "Films et séries", modeEn: "Two teams", modeFr: "Deux équipes" },
+    { ar: "جاسوس", en: "Spy", fr: "Espion", modeEn: "Free-for-all", modeFr: "Chacun pour soi" },
+    { ar: "تخمين", en: "Hint Guessing", fr: "Devinettes", modeEn: "Free-for-all or two teams", modeFr: "En solo ou à deux équipes" },
+    { ar: "أفلام", en: "Films & Series", fr: "Films et séries", modeEn: "Two teams", modeFr: "Deux équipes" },
   ],
 } as const;
 

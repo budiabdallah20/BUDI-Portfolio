@@ -22,7 +22,7 @@ export const alSheikh = {
     description: "I designed and developed the platform for a local Egyptian business, bringing its identity into a digital menu, checkout and restaurant operations. The goal is to carry each order from the customer’s first choice to delivery in one connected system.",
     role: "Full-stack design and engineering · Restaurant management and digital commerce",
     groups: [
-      ["Customer experience", ["Restaurant homepage, browsable menu, product variants and offers", "Shopping cart, multi-step checkout and order confirmation", "QR access and an order status page"]],
+      ["Customer experience", ["Restaurant homepage, browsable menu, product variants and offers", "Shopping cart, multi-step checkout, invoice view and order confirmation", "QR access and an order status page"]],
       ["Restaurant management", ["Admin workspace for the catalog, categories, pricing and offers", "Restaurant availability, order operations and daily stock", "Recorded expenses and financial reporting"]],
       ["Delivery operations", ["Courier workspace, assignment and delivery status updates", "Delivery workflow and customer ratings"]],
       ["Backend & security", ["PostgreSQL and Supabase with authentication, roles and row-level policies", "Server-side validation and realtime delivery updates"]],
@@ -35,7 +35,7 @@ export const alSheikh = {
     description: "J’ai conçu et développé la plateforme pour une entreprise égyptienne locale, en transposant son identité dans le menu numérique, la commande et les outils de gestion. L’objectif est de suivre chaque commande, du premier choix à la livraison, dans un système unifié.",
     role: "Conception et développement full-stack · Gestion de restaurant et commerce numérique",
     groups: [
-      ["Expérience client", ["Accueil, menu numérique, variantes et offres", "Panier, commande en plusieurs étapes et confirmation", "Accès par QR code et suivi du statut de commande"]],
+      ["Expérience client", ["Accueil, menu numérique, variantes et offres", "Panier, commande en plusieurs étapes, aperçu de la facture et confirmation", "Accès par QR code et suivi du statut de commande"]],
       ["Gestion du restaurant", ["Administration du catalogue, des catégories, des prix et des offres", "Disponibilité, gestion des commandes et stock quotidien", "Saisie des dépenses et rapports financiers"]],
       ["Livraison", ["Espace livreur, affectation et mise à jour des statuts", "Parcours de livraison et évaluations des clients"]],
       ["Infrastructure et sécurité", ["PostgreSQL et Supabase avec authentification, rôles et politiques par ligne", "Validation côté serveur et mises à jour de livraison en temps réel"]],
@@ -47,7 +47,7 @@ export const alSheikh = {
     summary: "الشيخ هو مشروع رقمي متكامل لإدارة المطاعم والطلبات الإلكترونية، يربط بين العميل وإدارة المطعم ومندوب التوصيل داخل منظومة تقنية موحدة.",
     description: "استُلهم المشروع من تاريخ مطعم الشيخ في السويس منذ عام 2001. صممت وطورت المشروع باهتمام بتجربة المستخدم وسلامة البيانات، لتحويل تجربة المطعم التقليدية إلى تجربة رقمية متكاملة.",
     groups: [
-      ["تجربة العميل", ["قائمة رقمية وعروض وسلة مشتريات", "إتمام الطلب على مراحل وتأكيده", "رمز QR ومتابعة حالة الطلب"]],
+      ["تجربة العميل", ["قائمة رقمية وعروض وسلة مشتريات", "إتمام الطلب على مراحل وعرض الفاتورة وتأكيد الطلب", "رمز QR ومتابعة حالة الطلب"]],
       ["إدارة المطعم", ["إدارة الأصناف والتصنيفات والأسعار والعروض", "إدارة الطلبات وتوفر المطعم والمخزون اليومي", "تسجيل المصروفات والتقارير المالية"]],
       ["التوصيل", ["لوحة المندوب وإسناد الطلبات وتحديث حالتها", "إدارة مراحل التوصيل وتقييمات العملاء"]],
       ["البنية الخلفية والأمان", ["مصادقة وصلاحيات حسب الدور وسياسات وصول على مستوى الصفوف", "تحقق على الخادم وتحديثات فورية لحالات التوصيل"]],

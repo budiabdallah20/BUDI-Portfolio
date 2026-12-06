@@ -35,16 +35,35 @@ test("the document stays stable during modal use, scrolling and an idle period",
   expect(await page.evaluate(() => sessionStorage.getItem("budi-test-documents"))).toBe("2");
 });
 
-test("LAMMA replaces Dental in the public project data and is responsive", async ({ page, request }) => {
+test("LAMMA and AL SHEIKH have responsive cards and case studies with upcoming demos", async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto("/fr");
   await expect(page.locator("#projects article[data-featured=true]")).toContainText("LAMMA");
   await expect(page.locator("#projects article").filter({ hasText: /Budi Dental/ })).toHaveCount(0);
-  await expect(page.locator("#projects article")).toHaveCount(3);
+  await expect(page.locator("#projects article")).toHaveCount(4);
+  for (const [key, repository] of [["lamma", "lamma"], ["al-sheikh", "al-sheikh-restaurant"]]) {
+    const card = page.locator(`#work-proj-${key}`);
+    await expect(card.getByRole("link", { name: /Voir le code/ })).toHaveAttribute("href", `https://github.com/budiabdallah20/${repository}`);
+    await expect(card.getByRole("button", { name: /Bientôt disponible/ })).toBeDisabled();
+    expect((await request.get(`/fr/projects/${key}`)).status()).toBe(200);
+  }
   await page.getByRole("button", { name: "Découvrir LAMMA" }).click();
   await expect(page.getByRole("button", { name: "Télécharger l’application" })).toBeDisabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect((await request.get("/en/projects/proj-budi-dental")).status()).toBe(404);
   expect((await request.get("/en/projects/lamma")).status()).toBe(200);
+});
+
+test("the editorial welcome is keyboard dismissible and appears once in a tab", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en");
+  const close = page.getByRole("button", { name: "Dismiss welcome message" });
+  await expect(close).toBeVisible();
+  await close.focus();
+  await page.keyboard.press("Enter");
+  await expect(close).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true");
+  await expect(close).toHaveCount(0);
 });

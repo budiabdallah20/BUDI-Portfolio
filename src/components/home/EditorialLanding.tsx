@@ -18,6 +18,7 @@ import type { RemoteContent } from "@/lib/content";
 import type { AcademicStatus } from "@/lib/education";
 import { getLenis } from "@/lib/smooth-scroll";
 import EditorialLoader from "./EditorialLoader";
+import WelcomeToast from "./WelcomeToast";
 import CinematicNavbar from "./CinematicNavbar";
 import CinematicHero from "./CinematicHero";
 import CinematicAbout from "./CinematicAbout";
@@ -119,6 +120,7 @@ export default function EditorialLanding({ content, visibility, instaPayHref, ac
       <ErrorReporter />
       {entered && !reducedMotion && <SmoothScroll ready />}
       {!entered && <EditorialLoader onReady={complete} />}
+      {entered && <WelcomeToast />}
       <noscript><style>{".cinema-loader{display:none!important}.cinema-burger{display:none!important}.cinema-header{position:relative!important}.cinema-header-inner{display:flex!important;flex-wrap:wrap}.cinema-desktop{display:flex!important;flex-wrap:wrap}.cinema-scene{padding-block-start:1rem!important}"}</style></noscript>
       <div data-cinematic-page-content>
         <a className="cinema-skip" href="#content">{fr ? "Aller au contenu" : "Skip to content"}</a>

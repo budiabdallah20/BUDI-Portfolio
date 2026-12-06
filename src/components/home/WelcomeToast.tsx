@@ -51,7 +51,8 @@ export default function WelcomeToast() {
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      if (shownInDocument || window.location.hash || window.scrollY > window.innerHeight / 2) return;
+      const hash = window.location.hash;
+      if (shownInDocument || (hash && hash !== "#home") || window.scrollY > window.innerHeight / 2) return;
       try {
         if (sessionStorage.getItem(sessionKey)) return;
         sessionStorage.setItem(sessionKey, "1");

@@ -21,7 +21,8 @@ test("the document stays stable during modal use, scrolling and an idle period",
   const dialog = page.getByRole("dialog", { name: /LAMMA/ });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Download App" })).toBeDisabled();
-  await expect(dialog.getByText("Coming Soon", { exact:true })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Live Demo · Coming Soon" })).toBeDisabled();
+  await expect(dialog.locator(".lamma-release-state")).toHaveText("Coming Soon");
   await expect(dialog.getByText("Two teams", { exact: true })).toBeVisible();
   await expect(dialog.locator(".lamma-gallery img")).toHaveCount(9);
   await page.keyboard.press("Escape");

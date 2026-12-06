@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LockKeyhole } from "lucide-react";
 
 import { budiPortfolio } from "@/data/budi-portfolio";
 import Logo from "@/components/Logo";
@@ -49,17 +50,24 @@ function getDemo(project: Project, lang: "en" | "fr") {
 }
 
 export function statusFor(project: Project, fr: boolean) {
-  if (project.lamma) return fr ? "En développement" : "Under Development";
+  if (project.demoComingSoon) return fr ? "En développement" : "Under Development";
   return project.status === "available" ? (getDemo(project, fr ? "fr" : "en") ? (fr ? "En ligne" : "Live") : (fr ? "Terminé" : "Completed")) :
     project.status === "maintenance" ? "Maintenance" : (fr ? "En développement" : "In development");
+}
+
+export function ProjectStatusBadge({ project, lang }: { project: Project; lang: "en" | "fr" | "ar" }) {
+  return <span className="proof-status" data-state={project.status}
+    data-development={project.demoComingSoon || undefined}>
+    {lang === "ar" ? "قيد التطوير" : statusFor(project, lang === "fr")}
+  </span>;
 }
 
 function Badge({ children, brand }: { children: ReactNode; brand?: string }) {
   return <span className="studio-badge" data-brand={brand}>{children}</span>;
 }
 
-export function Technologies({ project }: { project: Project }) {
-  return <ul className="studio-badges" aria-label="Technologies">{project.tech.map(name => {
+export function Technologies({ project, names = project.tech }: { project: Project; names?: readonly string[] }) {
+  return <ul className="studio-badges" aria-label="Technologies">{names.map(name => {
     const mark = techLogo(name) || extraMarks[name];
     return <li key={name}><Badge brand={name}>{mark && <img src={mark} alt="" width={16} height={16} loading="lazy" />}{name}</Badge></li>;
   })}</ul>;
@@ -77,7 +85,12 @@ export function ProjectLinks({ project, lang }: { project: Project; lang: "en" |
   const repo = project.budi ? "https://github.com/budiabdallah20/BUDI-Portfolio" : project.repo;
   return (
     <div className="project-actions-cluster" role="group" aria-label={lang === "fr" ? "Actions du projet" : "Project actions"}>
-      {demo && /^https?:\/\//i.test(demo) && (
+      {project.demoComingSoon && <button type="button" className="project-action-pending" disabled
+        aria-label={lang === "fr" ? "Démo en direct · Bientôt disponible" : "Live Demo · Coming Soon"}>
+        <LockKeyhole size={15} aria-hidden="true" />
+        {lang === "fr" ? "Bientôt disponible" : "Coming Soon"}
+      </button>}
+      {!project.demoComingSoon && demo && /^https?:\/\//i.test(demo) && (
         <a
           className="project-action-demo"
           href={demo}
@@ -100,7 +113,7 @@ export function ProjectLinks({ project, lang }: { project: Project; lang: "en" |
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="project-repo-glyph">
             <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
           </svg>
-          <span>{lang === "fr" ? "Voir le code" : "View Repository"}</span>
+          <span>{project.demoComingSoon ? (lang === "fr" ? "Dépôt GitHub" : "GitHub Repository") : (lang === "fr" ? "Voir le code" : "View Repository")}</span>
 
         </a>
       )}

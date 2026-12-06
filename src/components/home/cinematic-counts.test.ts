@@ -41,7 +41,7 @@ describe("cinematic hero statistics", () => {
       ],
       likes: {}, settings: null, certs: [], services: [], skills: [], visitsTotal: 0,
     };
-    expect(publishedProjectCount(content, "en")).toBe(3);
+    expect(publishedProjectCount(content, "en")).toBe(4);
     expect(publishedProjectCount(null, "fr")).toBe(showcaseProjects(null, "fr").length);
   });
 });

@@ -2,7 +2,7 @@ import Image from "next/image";
 import { LockKeyhole } from "lucide-react";
 import { lamma, lammaApkUrl } from "@/data/lamma-project";
 import type { Lang } from "@/i18n/dictionaries";
-import { Technologies, type Project } from "./ProjectPresentation";
+import { ProjectLinks, ProjectStatusBadge, Technologies, type Project } from "./ProjectPresentation";
 import "./lamma-project.css";
 
 export function LammaMedia({ lang }: { lang: Lang }) {
@@ -25,7 +25,7 @@ const copy = {
     games: "Game experiences", implemented: "Implemented in development", planned: "Planned", contribution: "My technical contribution",
     work: "Built three local game engines, a shared scoring and replay model, private handoffs and the Egyptian Arabic mobile interface.",
     current: ["Spy supports secret roles, private ballots and a runoff for tied suspects.", "Guessing offers individual and team matches with ten hints per question, private answer locks and scores from 100 to 10.", "Films & Series alternates acting turns, with a private ticket and 30 seconds to prepare before the acting timer starts.", "Bundled content, preferences, setup drafts, resumable matches and results history are stored on the device."],
-    next: ["Verify performance and offline play on Android devices.", "Publish the Android download after signing and installation checks."],
+    next: ["Password remains outside the current playable lineup.", "Verify performance and offline play on Android devices, then publish the signed and tested APK."],
     roadmap: "Roadmap", route: "Game flows are playable in development. Android device testing and public packaging are pending.",
     gallery: "Development previews", stack: "Technology stack", release: "Android™ availability",
     soon: "Coming Soon", download: "Download App", notice: "LAMMA is under development. A public APK will be available after the Android release is ready.",
@@ -35,7 +35,7 @@ const copy = {
     games: "Modes de jeu", implemented: "Déjà intégré en développement", planned: "Prévu", contribution: "Ma contribution technique",
     work: "Trois moteurs de jeu locaux, un modèle commun de scores et de reprise, des passages d’écran confidentiels et une interface mobile en arabe égyptien.",
     current: ["Espion propose des rôles secrets, des votes privés et un second tour en cas d’égalité.", "Devinettes se joue en solo ou en équipes avec dix indices par question, des réponses privées et un barème de 100 à 10 points.", "Films et séries alterne les tours de mime, avec un billet privé et 30 secondes de préparation avant le début du chronomètre.", "Le contenu embarqué, les préférences, les brouillons, les parties et l’historique restent sur l’appareil."],
-    next: ["Vérifier les performances et le jeu hors connexion sur des appareils Android.", "Publier le téléchargement Android après les vérifications de signature et d’installation."],
+    next: ["Le jeu du mot de passe reste hors de la sélection jouable actuelle.", "Vérifier les performances et le jeu hors connexion sur Android, puis publier l’APK signé et testé."],
     roadmap: "Feuille de route", route: "Les parties sont jouables en développement. Les essais sur Android et la distribution publique restent à faire.",
     gallery: "Aperçus de développement", stack: "Technologies", release: "Disponibilité Android™",
     soon: "Bientôt disponible", download: "Télécharger l’application", notice: "LAMMA est en développement. Un APK public sera proposé lorsque la version Android sera prête.",
@@ -49,8 +49,16 @@ export function LammaDetails({ project, lang }: { project: Project; lang: Lang }
   return <div className="lamma-details">
     <div className="lamma-detail-overview">
       <Image src={lamma.icon} alt="" width={64} height={64} />
-      <div><span className="proof-status lamma-status">{lang === "fr" ? "En développement" : "Under Development"}</span><p>{project.summary}</p></div>
+      <div><ProjectStatusBadge project={project} lang={lang} /><p>{project.summary}</p></div>
     </div>
+    <ProjectLinks project={project} lang={lang} />
+    <details className="signature-arabic" lang="ar" dir="rtl">
+      <summary>عن لَمّة</summary>
+      <ProjectStatusBadge project={project} lang="ar" />
+      <p>{lamma.summaryAr}</p><p>{lamma.descriptionAr}</p>
+      <p>الألعاب المتاحة أثناء التطوير هي جاسوس وتخمين وأفلام ومسلسلات. تدعم اللعبة اللعب على جهاز واحد دون اتصال، مع حفظ المباريات والنتائج محليًا.</p>
+      <p>متاح قريبًا · الإصدار العام بعد التحقق من التوقيع والتثبيت على أندرويد.</p>
+    </details>
     <section><h3>{t.objective}</h3><p>{t.goal}</p></section>
     <section><h3>{t.games}</h3><ul className="lamma-game-list">{lamma.games.map(game =>
       <li key={game.ar}><strong lang="ar" dir="rtl">{game.ar}</strong><span>{game[lang]}</span><small>{lang === "fr" ? game.modeFr : game.modeEn}</small></li>,

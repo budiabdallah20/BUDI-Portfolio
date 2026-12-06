@@ -24,7 +24,7 @@ export function ProjectVisual({ source, title, category, caption, phone, eager, 
   title: string;
   category?: string;
   caption: string;
-  phone?: boolean;
+  phone?: boolean | string;
   eager?: boolean;
   wide?: boolean;
 }) {
@@ -43,7 +43,7 @@ export function ProjectVisual({ source, title, category, caption, phone, eager, 
         </div>
         {phone && (
           <div className="project-visual-phone">
-            <ProjectImage src={raqibPhone} alt="" sizes="(max-width: 760px) 16vw, 155px" eager={eager} />
+            <ProjectImage src={typeof phone === "string" ? phone : raqibPhone} alt="" sizes="(max-width: 760px) 16vw, 155px" eager={eager} />
           </div>
         )}
       </div>

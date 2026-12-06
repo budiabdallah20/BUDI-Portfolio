@@ -10,13 +10,14 @@ import "@/components/sections/proof-archive.css";
 import CaseGallery from "@/components/sections/CaseGallery";
 import { studioServiceContactAnchor, studioServices } from "@/data/studio-services";
 import { editorialSkills } from "@/data/editorial-skills";
+import { alSheikh } from "@/data/al-sheikh-project";
 import { fetchContent } from "@/lib/content";
 import { canonicalTechnology } from "@/lib/skill-usage";
 import { isLang } from "@/i18n/dictionaries";
 import { projectSlug, showcaseProjects } from "@/data/showcase-projects";
 import { Button } from "@/components/ui/button";
 import {
-  isProjectMedia, portfolioFeatures, projectMedia, ProjectLinks, ProjectLogo, raqibPhone, Technologies, statusFor, storyFor,
+  isProjectMedia, portfolioFeatures, projectMedia, ProjectLinks, ProjectLogo, ProjectStatusBadge, raqibPhone, Technologies, statusFor, storyFor,
 } from "@/components/sections/ProjectPresentation";
 import { ProjectVisual } from "@/components/sections/ProjectVisual";
 import "@/components/sections/project-gallery.css";
@@ -72,6 +73,7 @@ export default async function CaseStudy({ params }: Props) {
     </main>;
   }
   const story = storyFor(project, lang);
+  const restaurant = project.sheikh ? alSheikh[lang] : undefined;
   const hero = projectMedia(project);
   const features = project.budi ? portfolioFeatures[lang] : project.points;
   const gallery = [...new Set([hero, ...(project.raqib ? [raqibPhone] : []), ...project.gallery])].filter(isProjectMedia);
@@ -101,7 +103,7 @@ export default async function CaseStudy({ params }: Props) {
   const hasArchitecture = Boolean(story || project.tech.length || project.budi);
   const chapters = [
     ["overview", labels.overview, true],
-    ["features", labels.features, Boolean(features?.length)],
+    ["features", labels.features, Boolean(restaurant || features?.length)],
     ["architecture", labels.architecture, hasArchitecture],
     ["decisions", labels.decisions, Boolean(story)],
     ["gallery", labels.gallery, gallery.length > 1],
@@ -126,18 +128,18 @@ export default async function CaseStudy({ params }: Props) {
         <header className="case-intro">
           <div className="case-identity">
             <p className="case-label">{labels.case}</p>
-            <h1>{project.title}</h1>
+            <h1>{project.title}{restaurant && <> · <bdi lang="ar">{alSheikh.arabicName}</bdi></>}</h1>
             <p className="case-lead">{project.summary}</p>
             <div className="project-actions"><ProjectLinks project={project} lang={lang} /></div>
           </div>
           <dl className="case-facts">
-            {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{restaurant && label === labels.status ? <ProjectStatusBadge project={project} lang={lang} /> : value}</dd></div>)}
           </dl>
         </header>
 
         <div className="case-hero-frame">
           <ProjectVisual source={hero} title={project.title} category={project.category}
-            caption={`${labels.preview} · ${project.title}`} phone={project.raqib} eager wide />
+            caption={`${labels.preview} · ${project.title}`} phone={project.phone ?? project.raqib} eager wide />
         </div>
         <nav className="case-chapters" aria-label={labels.chapters}>
           {chapters.map(([id, label, available]) => available &&
@@ -150,8 +152,24 @@ export default async function CaseStudy({ params }: Props) {
             {story ? <dl className="case-story">
               <div><dt>{labels.challenge}</dt><dd>{story[0]}</dd></div>
               <div><dt>{labels.solution}</dt><dd>{story[1]}</dd></div>
-            </dl> : <p>{project.summary}</p>}
+            </dl> : <p>{restaurant?.description ?? project.summary}</p>}
           </section>
+          {restaurant && <section id="features">
+            <h2>{fr ? "Fonctionnalités intégrées en développement" : "Capabilities implemented in development"}</h2>
+            <dl className="case-story">{restaurant.groups.map(([group, items]) =>
+              <div key={group}><dt>{group}</dt><dd><ul>{items.map(item => <li key={item}>{item}</li>)}</ul></dd></div>
+            )}</dl>
+            <details className="signature-arabic" lang="ar" dir="rtl">
+              <summary>عن مشروع الشيخ</summary>
+              <ProjectStatusBadge project={project} lang="ar" />
+              <p>{alSheikh.ar.category} · متاح قريبًا</p>
+              <p>{alSheikh.ar.summary}</p><p>{alSheikh.ar.description}</p>
+              <dl className="case-story">{alSheikh.ar.groups.map(([group, items]) =>
+                <div key={group}><dt>{group}</dt><dd><ul>{items.map(item => <li key={item}>{item}</li>)}</ul></dd></div>
+              )}</dl>
+              <p>{alSheikh.ar.pending}</p>
+            </details>
+          </section>}
           {!!features?.length && <section id="features">
             <h2>{labels.features}</h2>
             <ul className="case-feature-grid">{features.map((feature, index) => <li key={feature}>
@@ -161,7 +179,11 @@ export default async function CaseStudy({ params }: Props) {
           {hasArchitecture && <section id="architecture">
             <h2>{labels.architecture}</h2>
             {story && <p>{story[2]}</p>}
-            <Technologies project={project} />
+            {restaurant ? <dl className="signature-stack">{Object.values(alSheikh.stack).map((names, index) =>
+              <div key={names[0]}><dt>{(fr ? ["Langages", "Frameworks et interface", "Données", "Bibliothèques", "Outils"] :
+                ["Languages", "Frameworks & interface", "Data", "Libraries", "Development tools"])[index]}</dt>
+                <dd><Technologies project={project} names={names} /></dd></div>
+            )}</dl> : <Technologies project={project} />}
             {!!relatedSkills.length && <nav className="case-related-skills" aria-label={labels.skills}>
               {relatedSkills.map(skill => <Link key={skill.anchor} href={homeHref("skills", skill.anchor)}>{skill.name}</Link>)}
             </nav>}
@@ -171,6 +193,7 @@ export default async function CaseStudy({ params }: Props) {
           <section id="status">
             <h2>{labels.status}</h2>
             <p>{projectStatus}</p>
+            {restaurant && <p>{restaurant.pending}</p>}
             {project.impact && <p>{project.impact}</p>}
             {service && <Link className="project-text-action" href={homeHref("services", "explore-" + service.key)}>
               {labels.services} · {service[lang].name}

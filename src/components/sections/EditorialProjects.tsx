@@ -12,7 +12,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { showcaseProjects, projectAnchor, projectSlug } from "@/data/showcase-projects";
 import type { Lang } from "@/i18n/dictionaries";
 import type { RemoteContent } from "@/lib/content";
-import { projectMedia, ProjectLinks, statusFor, type Project } from "./ProjectPresentation";
+import { projectMedia, ProjectLinks, ProjectStatusBadge, type Project } from "./ProjectPresentation";
 import { ProjectVisual } from "./ProjectVisual";
 import { useCinematicReveals } from "@/components/home/useCinematicReveals";
 import { techLogo } from "@/data/techLogos";
@@ -72,16 +72,16 @@ function ProjectCard({ project, featured, lang, hidden, ordinal }: {
       className="work-card proof-project" data-featured={featured} data-cinema-reveal="service" style={{ "--section-delay": `${Math.min(Math.max(ordinal - 1, 0), 3) * 120}ms` } as CSSProperties}>
       <div className="proof-project-media">
         {project.lamma ? <LammaMedia lang={lang} /> : <ProjectVisual source={projectMedia(project)} title={project.title} category={project.category}
-          caption={`${words.preview} · ${project.title}`} wide={featured} />}
+          caption={`${words.preview} · ${project.title}`} phone={project.phone} wide={featured} />}
       </div>
       <div className="work-card-body proof-project-body">
         <div className="proof-project-meta">
           <span aria-hidden="true">{String(ordinal).padStart(2,"0")}</span>
           <span>{project.category}</span>
           {project.year && <span>{project.year}</span>}
-          <span className={project.lamma ? "proof-status lamma-status" : "proof-status"} data-state={project.status}>{statusFor(project, fr)}</span>
+          <ProjectStatusBadge project={project} lang={lang} />
         </div>
-        <h3 id={anchor + "-title"}>{project.title}{project.lamma && <> · <bdi lang="ar">لَمّة</bdi></>}</h3>
+        <h3 id={anchor + "-title"}>{project.title}{project.lamma && <> · <bdi lang="ar">لَمّة</bdi></>}{project.sheikh && <> · <bdi lang="ar">الشيخ</bdi></>}</h3>
         <p className="work-summary">{project.summary}</p>
         {!!project.tech.length && <div className="work-stack-block">
           <p>{words.stack}</p>
@@ -90,14 +90,13 @@ function ProjectCard({ project, featured, lang, hidden, ordinal }: {
           </ul>
         </div>}
         <div className="work-card-actions">
-          {project.lamma ? <LammaActions project={project} lang={lang} /> : <>
+          {project.lamma ? <LammaActions project={project} lang={lang} /> :
           <Button asChild className="proof-primary">
             <Link href={href} aria-label={`${words.study} · ${project.title}`}>
               {words.study}
             </Link>
-          </Button>
+          </Button>}
           <ProjectLinks project={project} lang={lang} />
-          </>}
         </div>
       </div>
     </article>

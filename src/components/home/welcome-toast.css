@@ -1,0 +1,53 @@
+.signature-welcome {
+  position: fixed;
+  z-index: 90;
+  inset-inline-end: clamp(.65rem, 2.5vw, 2rem);
+  inset-block-end: max(.65rem, env(safe-area-inset-bottom));
+  width: min(25rem, calc(100vw - 1.3rem));
+  border: 1px solid #d48b5355;
+  border-radius: 1.15rem;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 0 0, #f4994729, transparent 65%), #16110ff2;
+  box-shadow: 0 18px 48px #0009, inset 0 1px #ffd19b35;
+  color: #f0dfd4;
+}
+.signature-welcome[dir="rtl"] { right: clamp(.65rem, 2.5vw, 2rem); left: auto; }
+.signature-welcome-copy { display:grid; gap:.38rem; padding: .75rem .95rem .85rem; font-size:clamp(.76rem, 2.2vw, .86rem); line-height:1.38; }
+.signature-welcome-title {
+  padding-inline-end: 2.7rem;
+  font-weight: 800;
+  font-size: clamp(1.02rem, 3vw, 1.38rem);
+  text-transform:uppercase;
+  line-height:1.12;
+  color:#ffe6c1;
+  background:linear-gradient(105deg,#ffd7a2 38%,#fff6e4 48%,#ffd7a2 58%) 100% 0/260% 100%;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:signature-welcome-sweep 1.15s ease-out .16s both;
+}
+@keyframes signature-welcome-sweep { to { background-position:0 0; } }
+.signature-welcome-lines { font-weight:600; color:#ffc992; }
+.signature-welcome-lines span { display:inline-block; margin-inline-end:.38rem; }
+.signature-welcome-name { display:grid; gap:.08rem; color:#ffe6c1; }
+.signature-welcome-name span { color:#e1c5b3; }
+.signature-welcome-close {
+  pointer-events:auto;
+  display:grid;
+  place-items:center;
+  position:absolute;
+  z-index:1;
+  inset-block-start:.3rem;
+  inset-inline-end:.3rem;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  color:#ffe6c1;
+  cursor:pointer;
+}
+.signature-welcome-close:is(:hover,:focus-visible) { background:#ffc99224; }
+.signature-welcome-track { height:2px; background:#ffb57930; }
+.signature-welcome-track span { display:block; height:100%; background:linear-gradient(90deg,#e98749,#ffe2a8); transform-origin:left; }
+.signature-welcome[dir="rtl"] .signature-welcome-track span { transform-origin:right; }
+@media (prefers-reduced-motion: reduce) { .signature-welcome-title { animation:none; } }
+@media (forced-colors: active) { .signature-welcome-title { -webkit-text-fill-color:CanvasText; } }

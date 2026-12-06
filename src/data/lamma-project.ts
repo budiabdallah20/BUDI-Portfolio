@@ -4,6 +4,8 @@ const base = "/images/projects/lamma";
 
 export const lamma = {
   id: "proj-lamma",
+  summaryAr: "لَمّة هي لعبة اجتماعية مصرية تفاعلية، صُممت لتجمع الأصدقاء والعائلات في تجربة مليئة بالتحديات والمنافسة والضحك، من خلال مجموعة متنوعة من الألعاب التي تجمع بين الهوية المصرية والتصميم العصري.",
+  descriptionAr: "طوّرت هذا المشروع بشغف وحب لصناعة الألعاب، واهتمام كبير بتجربة المستخدم والتفاعل والتفاصيل البصرية.",
   icon: base + "/icon.png",
   wordmark: base + "/wordmark.png",
   cover: base + "/catalog.webp",
@@ -28,14 +30,14 @@ export const lamma = {
 
 export const lammaProject: AdminProject = {
   id: lamma.id, title: "LAMMA", titleFr: "LAMMA",
-  desc: "An offline-first party game collection for friends and families sharing one device. Three playable games use Egyptian Arabic, right-to-left layouts and a local match engine.",
-  descFr: "Une collection de jeux de groupe hors connexion pour jouer à plusieurs sur un seul appareil. Trois jeux jouables avec une interface de droite à gauche en arabe égyptien et un moteur de partie local.",
-  category: "Mobile App / Social Gaming", status: "in-progress", visible: true, featured: true,
-  tech: ["React Native", "Expo", "Expo Router", "TypeScript", "Hermes", "Metro", "AsyncStorage", "Zustand", "Zod", "React Native Reanimated", "Jest"],
+  desc: "An Egyptian social party game built to bring friends and families together through challenges and local competition. Three playable games combine Egyptian Arabic, expressive visuals and modern game mechanics on a shared device.",
+  descFr: "Un jeu de groupe égyptien conçu pour réunir proches et amis autour de défis et de compétitions locales. Trois jeux jouables mêlent arabe égyptien, univers visuel et mécaniques modernes sur un seul appareil.",
+  category: "Social Party Game", status: "in-progress", visible: true, featured: true,
+  tech: ["TypeScript", "React Native", "Expo", "Hermes", "Metro", "AsyncStorage", "Zustand", "Zod", "Git", "GitHub"],
   image: lamma.cover, gallery: lamma.gallery.map(item => item.src),
   roleEn: "Mobile UX, Arabic RTL interface, game state machines, offline content and session recovery.",
   roleFr: "UX mobile, interface arabe de droite à gauche, moteurs de jeu, contenu hors connexion et reprise de partie.",
-  year: "2026", github: "", demo: "", period: "", opensource: false, timelineEn: "", timelineFr: "",
+  year: "2026", github: "https://github.com/budiabdallah20/lamma", demo: "", period: "", opensource: true, timelineEn: "", timelineFr: "",
   briefEn: [], briefFr: [], sponsored: false, demoEmbed: "", impactEn: "", impactFr: "", clientName: "", clientLogo: "",
   teamSize: 1, tags: [], progress: 0, version: "", changelog: [], seoSlug: "lamma", seoDesc: "",
 };

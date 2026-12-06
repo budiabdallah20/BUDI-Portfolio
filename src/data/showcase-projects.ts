@@ -1,5 +1,6 @@
 import { budiPortfolio } from "@/data/budi-portfolio";
 import { lamma, lammaProject } from "@/data/lamma-project";
+import { alSheikh } from "@/data/al-sheikh-project";
 import { projectCoverFor } from "@/data/project-covers";
 import { getProjectAvailability } from "@/lib/project-availability";
 import { isPublicStudioProject, isRaqibProject, studioProjectHighlights, studioProjectLink, studioProjectTechnologies } from "@/lib/studio-projects";
@@ -23,7 +24,11 @@ export function showcaseProjects(content: RemoteContent | null, lang: Lang) {
     (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || Number(b.featured) - Number(a.featured))
     : dictionaries[lang].projects.items.filter(isPublicStudioProject);
   const fallbackPortfolio = dictionaries[lang].projects.items.find(isBudiPortfolio);
-  const rows = [...existing.filter(project => !("id" in project) || project.id !== lamma.id)];
+  const signature = [lammaProject.github, alSheikh.repository].map(url => url.toLowerCase());
+  const rows = existing.filter(project => !(
+    ("id" in project && (project.id === lamma.id || project.id === alSheikh.id)) ||
+    signature.includes(project.github.replace(/(?:\.git)?\/?$/, "").toLowerCase())
+  ));
   if (fallbackPortfolio && !rows.some(isBudiPortfolio)) rows.push(fallbackPortfolio);
   rows.push(lammaProject);
   const projects = rows.map(project => {
@@ -34,14 +39,16 @@ export function showcaseProjects(content: RemoteContent | null, lang: Lang) {
     const raqib = isRaqibProject({ key, github:project.github, name:title });
     const rawDemo = budi ? budiPortfolio.url : studioProjectLink(remote?.demo) || (raqib ? "https://raqibdev.vercel.app/" : undefined);
     const legacyLikeId = project.github || project.title;
-    const likeId = content && Object.hasOwn(content.likes, key) && !Object.hasOwn(content.likes, legacyLikeId)
+    const isLamma = key === lamma.id;
+    const likeId = isLamma ? key : content && Object.hasOwn(content.likes, key) && !Object.hasOwn(content.likes, legacyLikeId)
       ? key : (project.github || remote?.id || project.title);
     const availability = remote ? getProjectAvailability(remote) : { state:project.status === "completed" ? "available" : "in-progress", deadline:undefined };
     return {
       key, likeId, title, raqib, budi, lamma: key === lamma.id, featured:remote?.featured === true,
-      category: key === lamma.id && fr ? "Application mobile / Jeux de groupe" : fr ? frenchCategories.get(project.category) ?? project.category : project.category, year:project.year,
+      sheikh: false, demoComingSoon: isLamma, phone: undefined as string | undefined,
+      category: isLamma && fr ? "Jeu de groupe" : fr ? frenchCategories.get(project.category) ?? project.category : project.category, year:project.year,
       summary:budi ? budiPortfolio[lang].summary : fr && remote?.descFr ? remote.descFr : project.desc,
-      tech:studioProjectTechnologies({ github: project.github, title, tech: budi ? [] : project.tech, raqib, budi }),
+      tech:isLamma ? lammaProject.tech : studioProjectTechnologies({ github: project.github, title, tech: budi ? [] : project.tech, raqib, budi }),
       points:(fr && remote?.briefFr?.length ? remote.briefFr : remote?.briefEn)?.length
         ? (fr && remote?.briefFr?.length ? remote.briefFr : remote?.briefEn) : studioProjectHighlights(project.github,lang),
       role:budi ? budiPortfolio[lang].contribution : fr ? remote?.roleFr || remote?.roleEn : remote?.roleEn,
@@ -49,10 +56,20 @@ export function showcaseProjects(content: RemoteContent | null, lang: Lang) {
       impact:budi ? budiPortfolio[lang].stack : fr ? remote?.impactFr || remote?.impactEn : remote?.impactEn,
       gallery:budi ? budiPortfolio.gallery : remote?.gallery ?? [],
       cover:budi ? budiPortfolio.gallery[0] : remote?.image || projectCoverFor(project.github),
-      repo:budi ? budiPortfolio.repository : studioProjectLink(project.github), demo:rawDemo,
+      repo:budi ? budiPortfolio.repository : studioProjectLink(project.github), demo:isLamma ? undefined : rawDemo,
       status:budi ? "available" as const : availability.state, deadline:budi ? undefined : availability.deadline,
       likes:content && remote ? content.likes[likeId] ?? content.likes[key] ?? 0 : undefined,
     };
+  });
+  projects.push({
+    key: alSheikh.id, likeId: alSheikh.id, title: alSheikh.title,
+    lamma: false, sheikh: true, raqib: false, budi: false, featured: false, demoComingSoon: true,
+    category: alSheikh[lang].category, summary: alSheikh[lang].summary, year: "2026",
+    tech: Object.values(alSheikh.stack).flatMap(group => [...group]), points: [],
+    role: alSheikh[lang].role, timeline: undefined, impact: undefined,
+    gallery: alSheikh.gallery, cover: alSheikh.cover, phone: alSheikh.phone,
+    repo: alSheikh.repository, demo: undefined, status: "in-progress", deadline: undefined,
+    likes: content?.likes[alSheikh.id],
   });
   const seen = new Set<string>();
   return projects.filter(project => {
@@ -69,6 +86,7 @@ export const projectAnchor = (key: string) => "work-" + encodeURIComponent(key).
 
 export function projectSlug(project: ReturnType<typeof showcaseProjects>[number]): string {
   if (project.lamma) return "lamma";
+  if (project.sheikh) return alSheikh.slug;
   if (project.budi) return "budi-portfolio";
   if (project.raqib) return "raqib";
   const match = /^https?:\/\/[^/]+\/(?:[^/]+\/)*([^/?#]+)\/?$/i.exec(project.key);

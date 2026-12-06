@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { canonicalTechnology, skillMatchesTech } from "@/lib/skill-usage";
 import { studioProjectTechnologies } from "@/lib/studio-projects";
-import { showcaseProjects } from "./showcase-projects";
+import { projectSlug, showcaseProjects } from "./showcase-projects";
+import { techLogo } from "./techLogos";
 
 describe("showcase project technologies", () => {
   it.each(["en", "fr"] as const)("publishes current galleries and links in %s", lang => {
@@ -17,11 +18,19 @@ describe("showcase project technologies", () => {
     expect(game?.gallery).toHaveLength(9);
     expect(game?.tech).toContain("AsyncStorage");
     expect(game?.demo).toBeUndefined();
+    expect(game).toMatchObject({ repo: "https://github.com/budiabdallah20/lamma", demoComingSoon: true });
+    const restaurant = entries.find(project => project.sheikh);
+    expect(restaurant).toMatchObject({ repo: "https://github.com/budiabdallah20/al-sheikh-restaurant", demoComingSoon: true, status: "in-progress" });
+    expect(restaurant?.demo).toBeUndefined();
+    expect(restaurant && projectSlug(restaurant)).toBe("al-sheikh");
+    expect(restaurant?.gallery).toHaveLength(6);
+    expect(entries.filter(project => project.demoComingSoon)).toHaveLength(2);
+    expect([...(game?.tech ?? []), ...(restaurant?.tech ?? [])].every(name => techLogo(name))).toBe(true);
   });
 
   it.each(["en", "fr"] as const)("keeps LAMMA active and Dental archived in %s", lang => {
     const projects = showcaseProjects(null, lang);
-    expect(projects).toHaveLength(3);
+    expect(projects).toHaveLength(4);
     expect(projects.filter(project => project.tech.some(name => skillMatchesTech("Vercel", name)))).toHaveLength(2);
     expect(projects.find(project => project.lamma)?.tech).toContain("Expo");
     expect(projects.some(project => /dental/i.test(project.title))).toBe(false);

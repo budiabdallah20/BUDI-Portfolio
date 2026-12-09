@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { dictionaries, isLang, type Dictionary, type Lang } from "@/i18n/dictionaries";
 
 interface LanguageValue {
@@ -17,8 +17,7 @@ interface LanguageValue {
   t: Dictionary;
   setLang: (lang: Lang) => void;
   toggle: () => void;
-  /** Keep the cinematic homepage in the current document when requested. */
-  switchLanguage: (next: Lang, preserveAnchor?: boolean, clientNavigation?: boolean) => void;
+  switchLanguage: (next: Lang, preserveAnchor?: boolean) => void;
 }
 
 const LanguageContext = createContext<LanguageValue | null>(null);
@@ -32,13 +31,10 @@ function initialLang(): Lang {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }): React.JSX.Element {
-  const [lang, setLangState] = useState<Lang>(initialLang);
-  const router = useRouter();
+  const [preference, setLangState] = useState<Lang>(initialLang);
   const pathname = usePathname();
-  useEffect(() => {
-    const next = pathname?.split("/")[1];
-    if (isLang(next)) setLangState(next);
-  }, [pathname]);
+  const routeLang = pathname?.split("/")[1];
+  const lang = isLang(routeLang) ? routeLang : preference;
 
   // 1) Adopt the boot script's pre-paint choice ONCE after mount.
   //    Boot already resolved localStorage → <html lang>, so DOM is source of truth.
@@ -106,7 +102,7 @@ export function LanguageProvider({ children }: { children: ReactNode }): React.J
 
 
 
-  const switchLanguage = useCallback((next: Lang, preserveAnchor = false, clientNavigation = false): void => {
+  const switchLanguage = useCallback((next: Lang, preserveAnchor = false): void => {
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
@@ -121,9 +117,8 @@ export function LanguageProvider({ children }: { children: ReactNode }): React.J
     try { window.sessionStorage.removeItem("budi-seen"); } catch { /* Navigation still works without storage. */ }
     const previewQuery = isLang(window.location.pathname.slice(1)) ? window.location.search : "";
     const href = `/${next}${previewQuery}${preserveAnchor ? window.location.hash : ""}`;
-    if (clientNavigation) router.push(href, { scroll: !preserveAnchor || !location.hash });
-    else window.location.assign(href);
-  }, [router]);
+    window.location.assign(href);
+  }, []);
 
   const setLang = switchLanguage;
 

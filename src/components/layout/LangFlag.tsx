@@ -4,7 +4,17 @@ import type { Lang } from "@/i18n/dictionaries";
  * Crisp inline-SVG flags — no image assets, correct at any size/DPR.
  * EN uses the UK flag (locale is en-GB), FR uses the French tricolour.
  */
-export default function LangFlag({ lang }: { lang: Lang }): React.JSX.Element {
+export default function LangFlag({ lang }: { lang: Lang | "ar" }): React.JSX.Element {
+  if (lang === "ar") {
+    return (
+      <svg width="20" height="14" viewBox="0 0 60 42" role="presentation" aria-hidden="true" className="flag">
+        <path fill="#CE1126" d="M0 0h60v14H0z" />
+        <path fill="#FFF" d="M0 14h60v14H0z" />
+        <path fill="#000" d="M0 28h60v14H0z" />
+        <path fill="#C09300" d="M28 18l2-1 2 1v2l4-2v6l-4 1-2 2-2-2-4-1v-6l4 2z" />
+      </svg>
+    );
+  }
   if (lang === "fr") {
     return (
       <svg

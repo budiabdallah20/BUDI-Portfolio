@@ -10,6 +10,7 @@ import { personal, profile } from "@/data/portfolio";
 import type { AcademicStatus } from "@/lib/education";
 import { useCinematicDepth } from "./useCinematicDepth";
 import { useCinematicReveals } from "./useCinematicReveals";
+import { AboutClubs, AboutCounters } from "./AboutPersonalDetails";
 
 const copy = {
   en: {
@@ -93,6 +94,7 @@ export default function CinematicAbout({ image, academic, email, contactHref, pr
           <span className="cinema-portrait-frame" aria-hidden="true" />
           <figcaption><span>{profile.name}</span><span>{lang === "fr" ? "Suez, Égypte" : "Suez, Egypt"}</span></figcaption>
         </figure>
+        <AboutClubs />
       </div>
 
       <div className="cinema-about-approach">
@@ -147,10 +149,13 @@ export default function CinematicAbout({ image, academic, email, contactHref, pr
         </ol>
       </div>
 
-      <figure className="cinema-golden-rule" data-cinema-reveal="body">
-        <figcaption>{text.golden}</figcaption>
-        <blockquote>“{text.quote}”</blockquote>
-      </figure>
+      <div className="cinema-about-facts">
+        <figure className="cinema-golden-rule" data-cinema-reveal="body">
+          <figcaption>{text.golden}</figcaption>
+          <blockquote>“{text.quote}”</blockquote>
+        </figure>
+        <AboutCounters />
+      </div>
 
       <div className="cinema-about-links">
         <a className="cinema-about-action" href={projectsVisible ? "#projects" : "#services"}><FolderOpen size={21} aria-hidden="true" /><span>{projectsVisible ? text.work : t.nav.services}</span></a>

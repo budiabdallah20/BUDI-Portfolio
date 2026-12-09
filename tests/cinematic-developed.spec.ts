@@ -144,7 +144,8 @@ test("seven desktop links, dark preferences, locale, all socials, paired QR and 
   await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true", { timeout: 20000 });
   await expect(page.getByRole("link", { name: "Explorer les projets" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentStart);
+  expect(await page.evaluate(() => performance.timeOrigin)).toBeGreaterThan(documentStart);
+  await expect(page.locator(".cinema-about-counters")).toContainText("Jours vécus");
   await expect(page.locator("[data-cinematic-loader]")).toHaveCount(0);
   await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true", { timeout: 22000 });
   await expect(page.locator(".cinema-hero")).toHaveCSS("background-color", "rgb(8, 8, 10)");

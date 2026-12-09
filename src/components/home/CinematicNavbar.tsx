@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type MouseEvent, type RefObject } from "react";
 import Image from "next/image";
-import { QrCode, X } from "lucide-react";
-import Logo from "@/components/Logo";
+import { ChevronDown, QrCode, X } from "lucide-react";
+import BrandSignature from "@/components/BrandSignature";
 import LangFlag from "@/components/layout/LangFlag";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { homeSectionHref, type HomeVisibility } from "@/config/home-visibility";
@@ -26,6 +26,7 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
   const menuDialog = menu.dialog;
   const trigger = useRef<HTMLButtonElement>(null);
   const language = useRef<HTMLDetailsElement>(null);
+  const signature = useRef<HTMLDetailsElement>(null);
   const [open, setOpen] = useState(false);
   const navLabel = fr ? "Navigation principale" : "Primary navigation";
   const labelOpen = fr ? "Ouvrir le menu" : "Open menu";
@@ -36,14 +37,17 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
   useEffect(() => {
     const desktop = matchMedia("(min-width: 1200px)");
     const closeOnDesktop = () => { if (desktop.matches) menuDialog.current?.close(); };
-    const closeLanguage = (event: PointerEvent) => {
-      if (event.target instanceof Node && language.current?.open && !language.current.contains(event.target)) language.current.open = false;
+    const closeDisclosures = (event: PointerEvent) => {
+      if (!(event.target instanceof Node)) return;
+      for (const details of [language.current, signature.current]) {
+        if (details?.open && !details.contains(event.target)) details.open = false;
+      }
     };
     desktop.addEventListener("change", closeOnDesktop);
-    document.addEventListener("pointerdown", closeLanguage);
+    document.addEventListener("pointerdown", closeDisclosures);
     return () => {
       desktop.removeEventListener("change", closeOnDesktop);
-      document.removeEventListener("pointerdown", closeLanguage);
+      document.removeEventListener("pointerdown", closeDisclosures);
     };
   }, [menuDialog]);
 
@@ -71,7 +75,18 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
 
   return <header className="cinema-header" ref={header} data-floating={floating}>
     <nav className="cinema-header-inner" aria-label={navLabel} onClick={onAnchor}>
-      <a className="cinema-brand" href="#home" aria-label={fr ? "BUDI, accueil" : "BUDI, home"}><Logo variant="full" /></a>
+      <div className="cinema-brand-group budi-brand">
+        <a className="cinema-brand" href="#home" aria-label={fr ? "BUDI, accueil" : "BUDI, home"}><BrandSignature variant="mark" /></a>
+        <details className="cinema-brand-disclosure" ref={signature} onKeyDown={event => {
+          if (event.key !== "Escape" || !event.currentTarget.open) return;
+          event.preventDefault();
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
+        }}>
+          <summary aria-label={fr ? "Signification de BUDI" : "What BUDI stands for"}><ChevronDown size={15} aria-hidden="true" /></summary>
+          <div className="cinema-brand-popover"><BrandSignature /></div>
+        </details>
+      </div>
       <div className="cinema-desktop">
         {links.map((link, index) => <a key={link.id} href={link.href} aria-current={anchor === `#${link.id}` ? "location" : undefined}
           style={{ animationDelay: `${index * 70}ms` }}>{link.label}</a>)}
@@ -89,7 +104,7 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
           <div className="cinema-popover">
             {languages.map(option => <button key={option} type="button" lang={option} aria-current={lang === option ? "true" : undefined} onClick={() => {
               if (language.current) language.current.open = false;
-              if (option !== lang) switchLanguage(option, true, true);
+              if (option !== lang) switchLanguage(option, true);
               else language.current?.querySelector("summary")?.focus();
             }}><LangFlag lang={option} />{option === "fr" ? "Français" : "English"}</button>)}
           </div>
@@ -104,7 +119,7 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
     <dialog id="cinema-mobile-menu" className="cinema-menu" ref={menu.dialog} aria-label={navLabel}
       data-lenis-prevent onClose={closeMenu} onPointerDown={menu.backdropStart} onClick={menu.backdropClick}>
       <div className="cinema-menu-bar">
-        <a href="#home" className="cinema-brand" aria-label={fr ? "BUDI, accueil" : "BUDI, home"} onClick={followMobileLink}><Logo variant="full" /></a>
+        <a href="#home" className="cinema-brand" aria-label={fr ? "BUDI, accueil" : "BUDI, home"} onClick={followMobileLink}><BrandSignature variant="mark" /></a>
         <button type="button" className="cinema-burger cinema-menu-close" data-dialog-focus aria-label={labelClose} onClick={() => menu.close()}>
           <span /><span /><span />
         </button>
@@ -116,7 +131,7 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
       <div className="cinema-menu-tools">
         {languages.map(option => <button type="button" key={option} lang={option}
           aria-current={lang === option ? "true" : undefined} onClick={() => {
-            if (option !== lang) switchLanguage(option, true, true);
+            if (option !== lang) switchLanguage(option, true);
           }}>{option === "fr" ? "Français" : "English"}</button>)}
         {cvQr(true)}
       </div>

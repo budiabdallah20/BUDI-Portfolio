@@ -1,4 +1,5 @@
 import { budiPortfolio } from "@/data/budi-portfolio";
+import { raqibProject } from "@/data/raqib-project";
 import { lamma, lammaProject } from "@/data/lamma-project";
 import { alSheikh } from "@/data/al-sheikh-project";
 import { projectCoverFor } from "@/data/project-covers";
@@ -37,7 +38,7 @@ export function showcaseProjects(content: RemoteContent | null, lang: Lang) {
     const budi = isBudiPortfolio(project);
     const title = budi ? "BUDI Portfolio" : fr && remote?.titleFr ? remote.titleFr : project.title;
     const raqib = isRaqibProject({ key, github:project.github, name:title });
-    const rawDemo = budi ? budiPortfolio.url : studioProjectLink(remote?.demo) || (raqib ? "https://raqibdev.vercel.app/" : undefined);
+    const demoComingSoon = raqib || key === lamma.id;
     const legacyLikeId = project.github || project.title;
     const isLamma = key === lamma.id;
     const likeId = isLamma ? key : content && Object.hasOwn(content.likes, key) && !Object.hasOwn(content.likes, legacyLikeId)
@@ -45,19 +46,21 @@ export function showcaseProjects(content: RemoteContent | null, lang: Lang) {
     const availability = remote ? getProjectAvailability(remote) : { state:project.status === "completed" ? "available" : "in-progress", deadline:undefined };
     return {
       key, likeId, title, raqib, budi, lamma: key === lamma.id, featured:remote?.featured === true,
-      sheikh: false, demoComingSoon: isLamma, phone: undefined as string | undefined,
+      sheikh: false, demoComingSoon, phone: undefined as string | undefined,
       category: isLamma && fr ? "Jeu de groupe" : fr ? frenchCategories.get(project.category) ?? project.category : project.category, year:project.year,
-      summary:budi ? budiPortfolio[lang].summary : fr && remote?.descFr ? remote.descFr : project.desc,
+      summary:budi ? budiPortfolio[lang].summary : raqib ? raqibProject[lang].summary : fr && remote?.descFr ? remote.descFr : project.desc,
       tech:isLamma ? lammaProject.tech : studioProjectTechnologies({ github: project.github, title, tech: budi ? [] : project.tech, raqib, budi }),
-      points:(fr && remote?.briefFr?.length ? remote.briefFr : remote?.briefEn)?.length
+      points:raqib ? raqibProject[lang].features : (fr && remote?.briefFr?.length ? remote.briefFr : remote?.briefEn)?.length
         ? (fr && remote?.briefFr?.length ? remote.briefFr : remote?.briefEn) : studioProjectHighlights(project.github,lang),
-      role:budi ? budiPortfolio[lang].contribution : fr ? remote?.roleFr || remote?.roleEn : remote?.roleEn,
-      timeline:budi ? undefined : fr ? remote?.timelineFr || remote?.timelineEn : remote?.timelineEn,
-      impact:budi ? budiPortfolio[lang].stack : fr ? remote?.impactFr || remote?.impactEn : remote?.impactEn,
+      role:budi ? budiPortfolio[lang].contribution : raqib ? undefined : fr ? remote?.roleFr || remote?.roleEn : remote?.roleEn,
+      timeline:raqib ? raqibProject[lang].progress : budi ? undefined : fr ? remote?.timelineFr || remote?.timelineEn : remote?.timelineEn,
+      impact:budi ? budiPortfolio[lang].stack : raqib ? undefined : fr ? remote?.impactFr || remote?.impactEn : remote?.impactEn,
       gallery:budi ? budiPortfolio.gallery : remote?.gallery ?? [],
       cover:budi ? budiPortfolio.gallery[0] : remote?.image || projectCoverFor(project.github),
-      repo:budi ? budiPortfolio.repository : studioProjectLink(project.github), demo:isLamma ? undefined : rawDemo,
-      status:budi ? "available" as const : availability.state, deadline:budi ? undefined : availability.deadline,
+      repo:budi ? budiPortfolio.repository : raqib ? raqibProject.repository : studioProjectLink(project.github),
+      demo:budi ? budiPortfolio.url : demoComingSoon ? undefined : studioProjectLink(remote?.demo),
+      status:budi ? "available" as const : raqib ? "in-progress" as const : availability.state,
+      deadline:budi || raqib ? undefined : availability.deadline,
       likes:content && remote ? content.likes[likeId] ?? content.likes[key] ?? 0 : undefined,
     };
   });

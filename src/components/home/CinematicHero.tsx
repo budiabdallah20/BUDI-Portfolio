@@ -48,6 +48,8 @@ export default function CinematicHero({ entered, visibility, email, availability
   const [photo, setPhoto] = useState<string | null>(portraitPath);
   const section = useRef<HTMLElement>(null);
   const art = useRef<HTMLDivElement>(null);
+  const actionRegion = useRef<HTMLDivElement>(null);
+  const primaryAction = useRef<HTMLAnchorElement>(null);
   const role = t.hero.roles[1];
   const roleLines = fr ? ["Développeur", "Frontend"] : role.title.split(" ");
   const links = socialLinks.filter(link => /^(https:\/\/|mailto:)/i.test(link.href))
@@ -101,6 +103,7 @@ export default function CinematicHero({ entered, visibility, email, availability
   }, [entered]);
 
   useCinematicDepth(section, art, 8);
+  useCinematicDepth(actionRegion, primaryAction, 4);
 
   function social(link: (typeof links)[number]) {
     if (!link.image) return <a key={link.label} href={link.href} aria-label={link.label} data-tooltip={link.label}
@@ -152,8 +155,8 @@ export default function CinematicHero({ entered, visibility, email, availability
         </div>
 
         <div className="cinema-actions">
-          <div className="cinema-action-links cinema-rise" style={delay(550)}>
-            <a className="cinema-primary" href={homeSectionHref(heroCopy.secondaryCta.href, visibility)}>
+          <div ref={actionRegion} className="cinema-action-links cinema-rise" style={delay(550)}>
+            <a ref={primaryAction} className="cinema-primary" href={homeSectionHref(heroCopy.secondaryCta.href, visibility)}>
               {fr ? "Explorer les projets" : "Explore projects"}
             </a>
           </div>

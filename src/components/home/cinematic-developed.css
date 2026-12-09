@@ -86,6 +86,12 @@
 .cinema-action-links .cinema-primary:is(:hover,:focus-visible) { transform: translateY(-2px); }
 .cinema-action-links .cinema-primary:is(:hover,:focus-visible)::before { transform: translateX(68%); opacity: 1; }
 .cinema-action-links .cinema-primary:active { transform: translateY(0) scale(.98); }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cinema-action-links .cinema-primary {
+    translate: var(--depth-x, 0px) var(--depth-y, 0px);
+    transition: background var(--cinema-hover), transform var(--cinema-hover), translate 200ms ease-out;
+  }
+}
 
 .cinema-stats {
   gap: .5rem; background: transparent; border: 0; inline-size: min(100%, 15.5rem); overflow: visible;
@@ -238,10 +244,31 @@
 .cinema-timeline-card strong { font-size: clamp(.95rem,1.45vw,1.22rem); }
 .cinema-timeline-period { font-size: .78rem; }
 
+.cinema-about-clubs { margin-block-start: 1rem; }
+.cinema-about-clubs h3 { margin-block-end: .55rem; color: var(--cinema-muted); font-size: .78rem; font-weight: 650; }
+.cinema-about-clubs ul, .cinema-about-counters { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .55rem; }
+.cinema-about-clubs li {
+  --club-color: #ee4556;
+  --about-card-light: var(--club-color);
+  display: flex; align-items: center; gap: .65rem; min-inline-size: 0;
+  padding: .6rem; border: 1px solid var(--cinema-line); border-radius: 10px;
+  background: linear-gradient(132deg, color-mix(in srgb,var(--club-color) 15%,#101014), #101014 72%);
+  box-shadow: inset 0 1px color-mix(in srgb,var(--club-color) 52%,transparent);
+}
+.cinema-about-clubs li[data-club="barca"] { --club-color: #626ffc; }
+.cinema-about-clubs img { flex: none; inline-size: clamp(1.35rem,3.2vw,2.125rem); block-size: 2.375rem; object-fit: contain; }
+.cinema-about-clubs :is(strong,span) { display: block; overflow-wrap: anywhere; }
+.cinema-about-clubs strong { font-size: clamp(.78rem,1.45vw,.95rem); line-height: 1.2; }
+.cinema-about-clubs span { margin-block-start: .24rem; color: var(--cinema-muted); font-size: .69rem; line-height: 1.25; }
+
+.cinema-about-facts {
+  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr);
+  gap: clamp(.65rem,2vw,1.35rem); align-items: stretch;
+}
 .cinema-golden-rule {
-  grid-column: 1 / -1; position: relative; isolation: isolate; overflow: hidden; margin: 0;
+  display: grid; align-content: center; position: relative; isolation: isolate; overflow: hidden; margin: 0;
   border-radius: 14px; border: 1px solid #dbff62; color: #0b1000; background: #c6ff00;
-  padding: clamp(1.5rem,4.3vw,3.65rem);
+  padding: clamp(1.05rem,2.45vw,1.9rem);
 }
 .cinema-golden-rule::before { content: ""; position: absolute; inset: 7px; z-index: -1; border: 1px solid #222a0080; border-radius: 9px; }
 .cinema-golden-rule::after {
@@ -249,7 +276,73 @@
   background: linear-gradient(112deg, transparent 29%, #fbffd46c 48%, transparent 64%);
 }
 .cinema-golden-rule figcaption { margin-block-end: .65rem; color: #2c3806; font-size: .76rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
-.cinema-golden-rule blockquote { max-inline-size: 25ch; font: 400 clamp(1.8rem,4.8vw,4.9rem)/1.02 var(--cinema-display); }
+.cinema-golden-rule blockquote { max-inline-size: 25ch; font: 400 clamp(1.55rem,2.8vw,2.7rem)/1.08 var(--cinema-display); }
+.cinema-about-counter {
+  --about-card-light: var(--cinema-lime);
+  position: relative; display: grid; align-content: start; min-inline-size: 0; gap: .28rem;
+  padding: clamp(.65rem,1.4vw,1rem); border: 1px solid var(--cinema-line); border-radius: 10px;
+  background: radial-gradient(ellipse at 92% 0%, #c6ff0012, transparent 70%), #111115;
+}
+.cinema-about-counter dt { color: var(--cinema-muted); font-size: .74rem; line-height: 1.25; }
+.cinema-about-counter dd {
+  color: var(--cinema-lime); font: 400 clamp(1.6rem,2.9vw,2.55rem)/1 var(--cinema-display);
+  font-variant-numeric: tabular-nums;
+}
+.cinema-about-counter dd:not(.cinema-about-flags) { text-shadow: 0 0 12px #c6ff0045; }
+.cinema-about-counter .cinema-about-flags { display: flex; flex-wrap: wrap; gap: .3rem; }
+.cinema-about-flags svg { display: block; inline-size: 17px; block-size: 12px; border-radius: 2px; }
+
+:is(.cinema-about-counter, .cinema-about-clubs li) {
+  position: relative; isolation: isolate; overflow: clip;
+  --about-card-delay: 0ms;
+}
+:is(.cinema-about-counter, .cinema-about-clubs li):nth-child(2) { --about-card-delay: 80ms; }
+.cinema-about-counter:nth-child(3) { --about-card-delay: 160ms; }
+.cinema-about-counter:nth-child(4) { --about-card-delay: 240ms; }
+
+:is(.cinema-about-counter, .cinema-about-clubs li)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+  background: linear-gradient(112deg, transparent 25%, color-mix(in srgb, var(--about-card-light) 22%, transparent) 52%, transparent 76%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cinema-about :is(.cinema-about-clubs, .cinema-about-counters)[data-in-view] {
+    animation: none;
+  }
+  :is(.cinema-about-clubs[data-in-view] li, .cinema-about-counters[data-in-view] .cinema-about-counter) {
+    animation: cinema-about-card-in 510ms var(--cinema-ease) var(--about-card-delay) backwards;
+  }
+  :is(.cinema-about-clubs[data-in-view] li, .cinema-about-counters[data-in-view] .cinema-about-counter)::before {
+    animation: budi-card-shine 930ms var(--cinema-ease) calc(140ms + var(--about-card-delay)) backwards;
+  }
+  .cinema-about-clubs[data-in-view] img {
+    animation: cinema-club-crest-in 580ms var(--cinema-ease) calc(90ms + var(--about-card-delay)) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  :is(.cinema-about-counter, .cinema-about-clubs li) {
+    transition: translate 210ms var(--cinema-ease), border-color 210ms ease-out;
+  }
+  :is(.cinema-about-counter, .cinema-about-clubs li)::before { transition: opacity 220ms ease-out; }
+  :is(.cinema-about-counter, .cinema-about-clubs li):hover {
+    translate: 0 -3px;
+    border-color: color-mix(in srgb, var(--about-card-light) 54%, var(--cinema-line));
+  }
+  :is(.cinema-about-counter, .cinema-about-clubs li):hover::before { opacity: .65; }
+  .cinema-about-clubs img { transition: transform 240ms var(--cinema-ease); }
+  .cinema-about-clubs li:hover img { transform: rotate(-7deg) scale(1.1); }
+}
+
+@keyframes cinema-about-card-in {
+  from { transform: translateY(8px); opacity: .45; }
+}
+@keyframes cinema-club-crest-in {
+  from { transform: translateY(4px) rotate(-11deg) scale(.88); opacity: .5; }
+}
+@media (max-width: 620px) {
+  .cinema-about-facts { grid-template-columns: minmax(0,1fr); }
+}
 
 .cinema-about-links { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .65rem; margin: 0; }
 .cinema-about-links .cinema-about-action {

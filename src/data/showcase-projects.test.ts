@@ -24,7 +24,13 @@ describe("showcase project technologies", () => {
     expect(restaurant?.demo).toBeUndefined();
     expect(restaurant && projectSlug(restaurant)).toBe("al-sheikh");
     expect(restaurant?.gallery).toHaveLength(6);
-    expect(entries.filter(project => project.demoComingSoon)).toHaveLength(2);
+    const academic = entries.find(project => project.raqib);
+    expect(academic).toMatchObject({
+      repo: "https://github.com/budiabdallah20/raqib", demoComingSoon: true, status: "in-progress",
+    });
+    expect(academic?.demo).toBeUndefined();
+    expect(academic?.timeline).toMatch(lang === "en" ? /Phase 4 has not started/ : /phase 4 n’a pas commencé/);
+    expect(entries.filter(project => project.demoComingSoon).map(projectSlug).sort()).toEqual(["al-sheikh", "lamma", "raqib"]);
     expect([...(game?.tech ?? []), ...(restaurant?.tech ?? [])].every(name => techLogo(name))).toBe(true);
   });
 

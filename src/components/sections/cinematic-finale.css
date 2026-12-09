@@ -40,9 +40,8 @@
   background:radial-gradient(ellipse at 31% 80%,#29160766,transparent 64%);
 }
 .finale-signature-brand { position:relative; min-width:0; overflow:clip; }
-.finale-signature-mask { display:grid; overflow:clip; }
-.finale-budi-mark { width:100%; color:#ff6a00; }
-.finale-signature-brand p { display:flex; justify-content:space-between; gap:.55rem 1rem; flex-wrap:wrap; padding-block:1.15rem .5rem; border-block-start:1px solid var(--cinema-line); font-weight:600; }
+.finale-signature-brand > .budi-signature { margin-block-end:clamp(1rem,2.4vw,1.9rem); }
+.finale-signature-brand p { display:flex; justify-content:space-between; gap:.55rem 1rem; flex-wrap:wrap; padding-block:.9rem .35rem; border-block-start:1px solid var(--cinema-line); font-weight:600; }
 .finale-signature-brand p span { color:#a3a29b; font-weight:400; }
 .finale-portrait {
   position:relative; justify-self:end; width:min(100%,29rem); aspect-ratio:4/5; border:1px solid var(--cinema-line);
@@ -68,13 +67,7 @@
 .finale-footer-legal { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.25rem 1rem; border-block-start:1px solid var(--cinema-line); padding-block:.7rem; color:#a3a29b; font-size:.77rem; }
 .finale-footer-legal > div { display:flex; flex-wrap:wrap; gap:.15rem .85rem; }
 @media(prefers-reduced-motion:no-preference) {
-  .finale-signature-brand[data-in-view] .finale-budi-mark { animation:cinema-role-in 900ms var(--cinema-ease) backwards; }
   .finale-portrait[data-in-view] { animation:cinema-section-picture 640ms var(--cinema-ease) both; }
-  .finale-signature-brand[data-in-view] .finale-signature-mask::after {
-    content:""; position:absolute; inset:0; pointer-events:none; opacity:0;
-    background:linear-gradient(110deg,transparent 40%,#ff93473d 49%,transparent 59%);
-    animation:budi-card-shine 1250ms var(--cinema-ease) 650ms both;
-  }
 }
 @media(max-width:767px) {
   .finale-signature { grid-template-columns:minmax(0,1fr); }

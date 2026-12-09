@@ -3,13 +3,13 @@ export const budiPortfolio = {
   url: "https://budi-portfolio-dev.vercel.app",
   gallery: ["hero", "about", "projects", "skills"].map(view => `/images/projects/budi-portfolio/${view}.webp`),
   en: {
-    summary: "Mohamed Abdallah’s bilingual developer portfolio. An editorial interface connects services, skills, interactive case studies, a certificate archive and contact in one site.",
-    contribution: "Next.js App Router, bilingual editorial UI, GSAP motion, accessible galleries and Supabase-backed content.",
+    summary: "BUDI stands for Build, Unify, Design and Innovate. Mohamed Abdallah’s personal engineering portfolio is built with purpose and passion, using a dark editorial interface to make the work easy to explore.",
+    contribution: "Designed and built the bilingual React interface, Next.js App Router pages, API routes and Supabase-backed content workflow.",
     stack: "Next.js 16.4.5 · React 19.3 · TypeScript 6 · Tailwind CSS 4",
   },
   fr: {
-    summary: "Le portfolio bilingue de Mohamed Abdallah. Une interface éditoriale réunit les services, les compétences, les études de cas interactives, les archives de certificats et les coordonnées.",
-    contribution: "Next.js App Router, interface éditoriale bilingue, animations GSAP, galeries accessibles et contenu géré avec Supabase.",
+    summary: "BUDI signifie Build, Unify, Design et Innovate. Mohamed Abdallah a conçu son portfolio d’ingénierie personnel avec intention et passion. Son interface éditoriale sombre facilite l’exploration des projets.",
+    contribution: "Conception et réalisation de l’interface React bilingue, des pages Next.js App Router, des routes API et de la gestion du contenu avec Supabase.",
     stack: "Next.js 16.4.5 · React 19.3 · TypeScript 6 · Tailwind CSS 4",
   },
 };

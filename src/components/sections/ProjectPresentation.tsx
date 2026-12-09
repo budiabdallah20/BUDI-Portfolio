@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { LockKeyhole } from "lucide-react";
 
 import { budiPortfolio } from "@/data/budi-portfolio";
+import { raqibProject } from "@/data/raqib-project";
 import Logo from "@/components/Logo";
 import { techLogo } from "@/data/techLogos";
 import type { showcaseProjects } from "@/data/showcase-projects";
@@ -20,18 +21,14 @@ export function projectMedia(project: Project) {
 }
 const extraMarks: Record<string,string> = { Prisma:"/icons/tech/prisma.svg", Supabase:"/icons/tech/supabase.svg" };
 export const portfolioFeatures = {
-  en: ["Bilingual project and skill galleries", "Case studies with authentic project previews", "Contact, résumé and support information"],
-  fr: ["Galeries bilingues de projets et de compétences", "Études de cas avec aperçus réels", "Coordonnées, CV et informations de soutien"],
+  en: ["English and French project and skill galleries with filters", "Case studies with project screenshots and links to related skills", "Certificate archive, contact, résumé and support information"],
+  fr: ["Galeries de projets et de compétences filtrables, en anglais et en français", "Études de cas avec captures des projets et liens vers les compétences associées", "Archives de certificats, coordonnées, CV et informations de soutien"],
 };
 
 const stories = {
   budi: {
-    en: ["A portfolio needs to make the work easy to find while showing how the interface itself was built.", "Give visitors a direct path to projects, skills and contact.", "Localized Next.js routes, an editorial React interface and Supabase-backed content.", "Coordinate entrances with GSAP and keep the same reading order with reduced motion."],
-    fr: ["Un portfolio doit rendre les projets faciles à trouver et démontrer le soin apporté à son interface.", "Faciliter l’accès aux projets, compétences et coordonnées.", "Routes Next.js localisées, interface éditoriale React et contenu géré avec Supabase.", "Coordonner les entrées avec GSAP et préserver l’ordre de lecture en mouvement réduit."],
-  },
-  raqib: {
-    en: ["Attendance, scheduling and grades serve different academic roles.", "Bring academic operations into one role-aware interface.", "Student, professor and administrator workflows connect attendance, lectures, schedules and grades.", "Organize access by role so each group reaches the tools it needs."],
-    fr: ["Les présences, les plannings et les notes concernent des rôles différents.", "Regrouper les opérations académiques dans une interface adaptée aux rôles.", "Des espaces étudiants, enseignants et administrateurs relient présences, cours, plannings et notes.", "Structurer les accès afin que chaque rôle retrouve ses outils."],
+    en: ["Make projects easy to find and show the decisions behind each one.", "Use dark editorial layouts, clear navigation and restrained motion to put the work first.", "Localized Next.js App Router pages render a React interface with Supabase-managed content and local fallback data.", "Use GSAP and CSS for visual transitions while keeping the same content and reading order with reduced motion."],
+    fr: ["Rendre les projets faciles à trouver et expliquer les décisions qui les ont façonnés.", "Mettre les projets au premier plan avec une mise en page éditoriale sombre, une navigation claire et des animations sobres.", "Les pages localisées de Next.js App Router affichent une interface React avec du contenu géré dans Supabase et des données locales de secours.", "Utiliser GSAP et CSS pour les transitions visuelles et préserver le contenu et l’ordre de lecture en mouvement réduit."],
   },
   dental: {
     en: ["Booking, patient administration and billing are connected parts of a clinic’s work.", "Bring those workflows together while offering patients online booking.", "Patient booking and staff administration cover appointments, patient records and billing.", "Separate the patient-facing booking flow from the operational tools used by the practice."],
@@ -41,7 +38,7 @@ const stories = {
 
 export function storyFor(project: Project, lang: "en" | "fr") {
   if (project.budi) return stories.budi[lang];
-  if (project.raqib) return stories.raqib[lang];
+  if (project.raqib) return raqibProject[lang].story;
   if (/dental/i.test(project.key + " " + project.title)) return stories.dental[lang];
 }
 
@@ -82,7 +79,7 @@ export function ProjectLogo({ project }: { project: Project }) {
 
 export function ProjectLinks({ project, lang }: { project: Project; lang: "en" | "fr" }) {
   const demo = getDemo(project, lang);
-  const repo = project.budi ? "https://github.com/budiabdallah20/BUDI-Portfolio" : project.repo;
+  const repo = project.repo;
   return (
     <div className="project-actions-cluster" role="group" aria-label={lang === "fr" ? "Actions du projet" : "Project actions"}>
       {project.demoComingSoon && <button type="button" className="project-action-pending" disabled

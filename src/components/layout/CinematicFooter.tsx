@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import Image from "next/image";
 
-import Logo from "@/components/Logo";
+import BrandSignature from "@/components/BrandSignature";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useCinematicReveals } from "@/components/home/useCinematicReveals";
 import { homeSectionHref, type HomeVisibility } from "@/config/home-visibility";
@@ -25,7 +25,7 @@ export default function CinematicFooter({ academic, year, visibility }: {
     <div className="cinema-section-inner">
       <div className="finale-signature">
         <div className="finale-signature-brand" data-cinema-reveal="picture">
-          <div className="finale-signature-mask"><Logo className="finale-budi-mark" variant="full" /></div>
+          <BrandSignature variant="expanded" />
           <p>{profile.name}<span>{t.hero.roles[1].title}</span></p>
         </div>
         <figure className="finale-portrait" data-cinema-reveal="picture">

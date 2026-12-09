@@ -1,0 +1,116 @@
+.budi-brand {
+  --budi-gold: #ffbf24;
+  --budi-highlight: #ffe171;
+  --budi-deep-gold: #bc7609;
+  --budi-lime: var(--cinema-lime, #c6ff00);
+  --budi-ink: #0a0a0c;
+}
+
+.budi-signature {
+  display: inline-grid;
+  inline-size: 15.5rem;
+  max-inline-size: 100%;
+  vertical-align: middle;
+  color: var(--budi-lime);
+  font: 600 .625rem/1.25 var(--font-mono, monospace);
+}
+
+.budi-signature--compact { letter-spacing: .035em; }
+
+.budi-signature--expanded {
+  inline-size: 86%;
+  font-size: clamp(.625rem, 1.05vw, .95rem);
+  letter-spacing: .04em;
+}
+
+@media (max-width: 500px) {
+  .budi-signature--expanded { inline-size: 93%; letter-spacing: .025em; }
+}
+
+.budi-signature-mark { display: block; position: relative; }
+.budi-signature-mark svg { display: block; width: 100%; height: auto; }
+
+.budi-signature-words {
+  display: block;
+  position: relative;
+  min-block-size: 1.45em;
+  margin-block-start: .75em;
+  text-shadow: 0 0 8px #c6ff004b;
+}
+
+/* Positions are the four glyph centers measured in the original SVG viewBox. */
+.budi-signature-words > span {
+  position: absolute;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.budi-signature--expanded .budi-signature-mark::after,
+.cinema-brand-popover .budi-signature-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 42%, #fff9dbb0 50%, transparent 58%) 100% 0 / 250% 100%;
+  mask: url("/brand/budi-light.svg") center / 91.9355% auto no-repeat;
+  opacity: 0;
+}
+
+.cinema-brand-group {
+  display: flex;
+  align-items: center;
+  inline-size: max-content;
+  max-inline-size: 100%;
+}
+
+.cinema-brand-group .cinema-brand:focus-visible { outline-color: var(--budi-lime); }
+.cinema-brand-disclosure { position: relative; }
+
+.cinema-brand-disclosure summary {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  color: var(--budi-lime);
+  list-style: none;
+  cursor: pointer;
+}
+
+.cinema-brand-disclosure summary::-webkit-details-marker { display: none; }
+.cinema-brand-group :is(a, summary):is(:hover, :focus-visible) { color: var(--budi-lime); }
+.cinema-brand-disclosure[open] summary svg { rotate: 180deg; }
+
+.cinema-brand-popover {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + .35rem);
+  inset-inline-start: -3rem;
+  padding: .8rem 1rem .45rem;
+  border: 1px solid #ffbf2460;
+  border-radius: .75rem;
+  background: var(--budi-ink);
+  box-shadow: 0 12px 22px #0004;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .finale-signature-brand[data-in-view] .budi-signature-mark::after,
+  .cinema-brand-disclosure[open] .budi-signature-mark::after {
+    animation: budi-metal-sweep 1s ease-out .3s both;
+  }
+  .cinema-brand:hover .budi-signature-mark,
+  .cinema-brand:focus-visible .budi-signature-mark { animation: budi-brand-glint 650ms ease-out; }
+}
+
+@keyframes budi-brand-glint {
+  45% { filter: drop-shadow(0 0 5px #ffbf2466); }
+}
+
+@keyframes budi-metal-sweep {
+  18%, 74% { opacity: .72; }
+  to { background-position: 0 0; opacity: 0; }
+}
+
+@media (forced-colors: active) {
+  .budi-signature-mark path { fill: CanvasText; }
+  .budi-signature-mark::after { display: none; }
+}

@@ -1,0 +1,62 @@
+.legacy-prayer.human-chapter {
+  --human-rule: #292929;
+  background: #090909;
+  padding-block: clamp(1.6rem, 4vw, 3rem);
+}
+.legacy-prayer-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem clamp(1rem, 3vw, 1.65rem);
+  max-inline-size: 48rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 2.8vw, 1.6rem);
+  border: 1px solid #363636;
+  border-radius: .6rem;
+  color: #fff;
+  background: linear-gradient(145deg, #151515, #0c0c0c 75%);
+  box-shadow: 0 .75rem 2rem #0008;
+}
+.legacy-prayer-panel::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline: 18%;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, #ff8a42, transparent);
+  box-shadow: 0 0 .6rem #ff711078;
+  pointer-events: none;
+}
+.legacy-prayer .legacy-prayer-panel h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); }
+.legacy-prayer-panel p {
+  color: #d7d7d7;
+  font-size: .92rem;
+  line-height: 1.6;
+  margin-block-start: .42rem;
+}
+.legacy-arabic { font-family: "Human Cairo", system-ui, sans-serif; }
+.legacy-arabic-title { color: #fff; font-size: clamp(1.08rem, 2vw, 1.4rem); font-weight: 650; }
+.legacy-arabic p { line-height: 1.9; }
+.legacy-prayer-panel .legacy-ending { color: #fff; font-weight: 600; }
+.legacy-prayer-action { grid-column: 1 / -1; }
+.legacy-prayer-action button {
+  min-height: 44px;
+  padding: .4rem .8rem;
+  border: 1px solid #5e5e5e;
+  border-radius: .25rem;
+  color: #fff;
+  font-size: .82rem;
+  cursor: pointer;
+}
+.legacy-prayer-action button:is(:hover, :focus-visible) {
+  border-color: #ff8a42;
+  box-shadow: 0 0 .8rem #ff711033;
+}
+.legacy-prayer .legacy-prayer-action button:focus-visible { outline-color: #ff9c61; }
+.legacy-prayer-action p { margin: .35rem 0 0; color: #f3f3f3; }
+.legacy-prayer-action p:empty { display: none; }
+@media (max-width: 580px) {
+  .legacy-prayer-panel { grid-template-columns: minmax(0, 1fr); }
+  .legacy-arabic { border-block-start: 1px solid #383838; padding-block-start: .8rem; }
+}

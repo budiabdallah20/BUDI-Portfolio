@@ -1,4 +1,5 @@
 .budi-brand {
+  --budi-orange: #ff7100;
   --budi-gold: #ffbf24;
   --budi-highlight: #ffe171;
   --budi-deep-gold: #bc7609;
@@ -28,7 +29,7 @@
 }
 
 .budi-signature-mark { display: block; position: relative; }
-.budi-signature-mark svg { display: block; width: 100%; height: auto; }
+.budi-signature-mark svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 4px #ff710036); }
 
 .budi-signature-words {
   display: block;
@@ -46,7 +47,8 @@
 }
 
 .budi-signature--expanded .budi-signature-mark::after,
-.cinema-brand-popover .budi-signature-mark::after {
+.cinema-brand-popover .budi-signature-mark::after,
+.budi-signature--mark .budi-signature-mark::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -55,6 +57,7 @@
   mask: url("/brand/budi-light.svg") center / 91.9355% auto no-repeat;
   opacity: 0;
 }
+.budi-signature--mark .budi-signature-mark::after { mask-size: 100% auto; }
 
 .cinema-brand-group {
   display: flex;
@@ -94,15 +97,20 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .finale-signature-brand[data-in-view] .budi-signature-mark::after,
-  .cinema-brand-disclosure[open] .budi-signature-mark::after {
+  .cinema-brand-disclosure[open] .budi-signature-mark::after,
+  .cinema-brand:is(:hover, :focus-visible) .budi-signature-mark::after,
+  .signature-welcome[data-phase="visible"] .budi-signature-mark::after,
+  .cinema-loader[data-active] .budi-signature-mark::after {
     animation: budi-metal-sweep 1s ease-out .3s both;
   }
   .cinema-brand:hover .budi-signature-mark,
-  .cinema-brand:focus-visible .budi-signature-mark { animation: budi-brand-glint 650ms ease-out; }
+  .cinema-brand:focus-visible .budi-signature-mark,
+  .signature-welcome[data-phase="visible"] .budi-signature-mark,
+  .cinema-loader[data-active] .budi-signature-mark { animation: budi-brand-glint 750ms ease-out .06s; }
 }
 
 @keyframes budi-brand-glint {
-  45% { filter: drop-shadow(0 0 5px #ffbf2466); }
+  45% { filter: drop-shadow(0 0 5px #ff9c4859); }
 }
 
 @keyframes budi-metal-sweep {

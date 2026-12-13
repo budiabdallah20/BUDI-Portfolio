@@ -45,6 +45,9 @@ const TECH_LOGOS: Record<string, string> = {
   framer: "/icons/tech/framer.svg",
   "framer motion": "/icons/tech/framer.svg",
   figma: "/icons/tech/figma.svg",
+  vscode: "/icons/tech/vscode.svg",
+  vitest: "/icons/tech/vitest.svg",
+  securitylayers: "/icons/tech/security-layers.svg",
 };
 
 export function techLogo(tag: string): string | null {

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 
 import BrandSignature from "@/components/BrandSignature";
+import { FooterDetails } from "@/components/personal/BeyondOrdinary";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useCinematicReveals } from "@/components/home/useCinematicReveals";
 import { homeSectionHref, type HomeVisibility } from "@/config/home-visibility";
@@ -33,12 +34,16 @@ export default function CinematicFooter({ academic, year, visibility }: {
             sizes="(max-width: 640px) 75vw, (max-width: 1440px) 32vw, 440px" />
         </figure>
       </div>
+      <FooterDetails lang={lang} />
       <div className="finale-footer-grid">
         <nav aria-label={fr ? "Navigation du pied de page" : "Footer navigation"}>
           <h2>{fr ? "Navigation" : "Explore"}</h2>
           <ul className="finale-footer-nav">
             {navLinks.map(item => <li key={item.id}><a href={homeSectionHref(item.href,visibility)}>{t.nav[item.id]}</a></li>)}
             <li><a href={homeSectionHref("#support", visibility, "contact")}>{fr ? "Soutien" : "Support"}</a></li>
+            <li><a href="#budi-now">BUDI Now</a></li>
+            <li><a href={homeSectionHref("#my-setup", visibility, "about")}>{fr ? "Mon espace de travail" : "My Setup"}</a></li>
+            <li><a href="#father-prayer">{fr ? "Une prière pour mon père" : "A Prayer for My Father"}</a></li>
           </ul>
         </nav>
         <div className="finale-footer-education">

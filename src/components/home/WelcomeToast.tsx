@@ -8,36 +8,43 @@ import "./welcome-toast.css";
 
 const copy = {
   en: {
-    title: "Welcome to my digital universe.",
-    story: "Where engineering meets creativity, and every detail is built with purpose, passion, and precision.",
-    name: "Mohamed Abdallah",
-    invitation: "Explore. Discover. Experience.",
+    title: "Welcome to my digital world.",
+    lines: ["Built with passion.", "Designed with purpose.", "Driven by curiosity."],
+    story: "Every project is more than a collection of code. It is a chapter in a journey of learning, dedication and ambition.",
+    name: "I’m Mohamed Abdallah — BUDI.",
+    belief: "A developer, a creator, and someone who believes that meaningful things are built with both the mind and the heart.",
+    closing: "Welcome to my world.",
     dismiss: "Dismiss welcome message",
   },
   fr: {
     title: "Bienvenue dans mon univers numérique.",
-    story: "L’ingénierie y rencontre la créativité, et chaque détail est pensé avec intention, passion et précision.",
-    name: "Mohamed Abdallah",
-    invitation: "Explorez. Découvrez. Faites-en l’expérience.",
+    lines: ["Créé avec passion.", "Conçu avec intention.", "Guidé par la curiosité."],
+    story: "Chaque projet représente bien plus que du code. C’est un chapitre d’un parcours fait d’apprentissage, d’engagement et d’ambition.",
+    name: "Je suis Mohamed Abdallah — BUDI.",
+    belief: "Développeur et créateur, je crois que les choses qui comptent se construisent autant avec l’esprit qu’avec le cœur.",
+    closing: "Bienvenue dans mon univers.",
     dismiss: "Fermer le message de bienvenue",
   },
   ar: {
-    title: "مرحبًا بك في عالمي الرقمي.",
-    story: "هنا تلتقي الهندسة بالإبداع، وتُصنع كل التفاصيل بهدف وشغف ودقة.",
-    name: "محمد عبد الله",
-    invitation: "استكشف. اكتشف. جرّب.",
+    title: "أهلًا بك في عالمي الرقمي.",
+    lines: ["صُنعت بشغف.", "وصُممت بهدف.", "ويقودها الفضول والطموح."],
+    story: "كل مشروع هنا ليس مجرد سطور برمجية، بل فصل من رحلة مليئة بالتعلم والتجارب والإصرار.",
+    name: "أنا محمد عبدالله — BUDI.",
+    belief: "مطور، وصانع أفكار، ومؤمن بأن أجمل الأشياء تُبنى بالعقل والقلب معًا.",
+    closing: "أهلًا بك في عالمي.",
     dismiss: "إغلاق رسالة الترحيب",
   },
 } as const;
 
-const duration = 4500;
+const duration = 32000;
 const sessionKey = "budi-signature-welcome";
 let shownInDocument = false;
 
 export default function WelcomeToast() {
   const { lang } = useLanguage();
-  const [visible, setVisible] = useState(false);
+  const [phase, setPhase] = useState<"hidden" | "visible" | "leaving">("hidden");
   const [focused, setFocused] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [arabicPreferred, setArabicPreferred] = useState(false);
   const language = lang === "en" && arabicPreferred ? "ar" : lang;
   const t = copy[language];
@@ -49,44 +56,61 @@ export default function WelcomeToast() {
       try {
         if (sessionStorage.getItem(sessionKey)) return;
         sessionStorage.setItem(sessionKey, "1");
-      } catch { /* The document flag covers client navigation when storage is unavailable. */ }
+      } catch { /* The document flag covers navigation when storage is unavailable. */ }
       shownInDocument = true;
       setArabicPreferred(/^ar(?:-|$)/i.test(navigator.language));
-      setVisible(true);
+      setPhase("visible");
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
-    if (!visible) return;
-    const dismiss = () => setVisible(false);
+    if (phase === "hidden") return;
+    if (phase === "leaving") {
+      const animationTime = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200;
+      const timer = window.setTimeout(() => setPhase("hidden"), animationTime);
+      return () => window.clearTimeout(timer);
+    }
+    const dismiss = () => setPhase("leaving");
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented) dismiss();
     };
-    const timer = focused ? undefined : window.setTimeout(dismiss, duration);
+    const timer = focused || hovered ? undefined : window.setTimeout(dismiss, duration);
+    const onScroll = () => {
+      if (window.scrollY > window.innerHeight / 2) dismiss();
+    };
     document.addEventListener("keydown", onKey);
     window.addEventListener("hashchange", dismiss);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.clearTimeout(timer);
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("hashchange", dismiss);
+      window.removeEventListener("scroll", onScroll);
     };
-  }, [visible, focused]);
+  }, [phase, focused, hovered]);
 
-  if (!visible) return null;
+  if (phase === "hidden") return null;
 
   return (
-    <div className="signature-welcome budi-brand" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
-      <button type="button" className="signature-welcome-close" onClick={() => setVisible(false)} aria-label={t.dismiss}
-        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
+    <aside className="signature-welcome budi-brand" data-phase={phase} lang={language} dir={language === "ar" ? "rtl" : "ltr"}
+      aria-labelledby="welcome-title" aria-hidden={phase === "leaving"} inert={phase === "leaving"}
+      onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)} onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}>
+      <button type="button" className="signature-welcome-close" onClick={() => setPhase("leaving")} aria-label={t.dismiss}>
         <X size={18} aria-hidden="true" />
       </button>
-      <BrandSignature />
-      <div className="signature-welcome-copy" role="status">
-        <p className="signature-welcome-title">{t.title}</p>
+      <BrandSignature variant="mark" />
+      <div className="signature-welcome-copy" tabIndex={0} data-lenis-prevent>
+        <p className="signature-welcome-title" id="welcome-title">{t.title}</p>
+        <p className="signature-welcome-lines">{t.lines.map(line => <span key={line}>{line}</span>)}</p>
         <p>{t.story}</p>
-        <p className="signature-welcome-name"><strong>{t.name}</strong><span>{t.invitation}</span></p>
+        <p className="signature-welcome-name"><strong>{t.name}</strong></p>
+        <p>{t.belief}</p>
+        <p className="signature-welcome-ending">{t.closing}</p>
       </div>
-    </div>
+    </aside>
   );
 }

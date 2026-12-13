@@ -29,6 +29,7 @@ pnpm-debug.log*
 # misc secrets
 *.pem
 *.key
+*.ppk
 *.p12
 *.pfx
 *.jks
@@ -49,6 +50,7 @@ blob-report/
 # AI agent scratch (never push local agent workspaces)
 .claude/
 .agent/
+.local/
 work/
 
 # supabase local dev artifacts (cloud schema in supabase/*.sql stays tracked)
@@ -82,4 +84,5 @@ playwright/.auth/
 *.local.code-workspace
 .netrc
 .npmrc.local
+.envrc.local
 .vercelignore.local

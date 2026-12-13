@@ -36,3 +36,40 @@ export function daysToBirthday(from: Date, to: Date): number {
   }
   return Math.round((next.getTime() - today.getTime()) / 86_400_000);
 }
+
+const cairoCalendar = new Intl.DateTimeFormat("en", {
+  timeZone: "Africa/Cairo",
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+});
+
+function monthOnDay(origin: Date, offset: number): number {
+  const year = origin.getUTCFullYear();
+  const month = origin.getUTCMonth() + offset;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return Date.UTC(year, month, Math.min(origin.getUTCDate(), lastDay));
+}
+
+/** Compare civil dates in Cairo. UTC here represents a date, not the birth time. */
+export function cairoAge(birthDate: string, instant: Date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || !Number.isFinite(instant.getTime())) return null;
+  const birth = new Date(birthDate + "T00:00:00Z");
+  if (!Number.isFinite(birth.getTime()) || !birth.toISOString().startsWith(birthDate + "T")) return null;
+  const fields = cairoCalendar.formatToParts(instant);
+  const get = (type: "year" | "month" | "day") => Number(fields.find(field => field.type === type)?.value);
+  const year = get("year");
+  const month = get("month") - 1;
+  const today = Date.UTC(year, month, get("day"));
+  if (today < birth.getTime()) return null;
+  let months = (year - birth.getUTCFullYear()) * 12 + month - birth.getUTCMonth();
+  if (monthOnDay(birth, months) > today) months--;
+  const nextBirthday = monthOnDay(birth, Math.ceil(months / 12) * 12);
+  return {
+    years: Math.floor(months / 12),
+    months: months % 12,
+    days: (today - monthOnDay(birth, months)) / 86_400_000,
+    totalDays: (today - birth.getTime()) / 86_400_000,
+    daysToBirthday: ((nextBirthday < today ? monthOnDay(birth, (Math.floor(months / 12) + 1) * 12) : nextBirthday) - today) / 86_400_000,
+  };
+}

@@ -8,6 +8,12 @@ import { fetchContent } from "@/lib/content";
 import { approvedInstaPayLink } from "@/data/support-methods";
 import { getAcademicStatus } from "@/lib/education";
 import { isLang } from "@/i18n/dictionaries";
+import { siteNowContent } from "@/lib/budi-now-content";
+import { BudiNow } from "@/components/personal/PersonalSections";
+import { Prayer } from "@/components/personal/Remembrance";
+import LifeInFrames from "@/components/personal/LifeInFrames";
+import { approvedMemoryPhotos, lifeInFramesEnabled } from "@/data/life-in-frames";
+import { previewMemoryPhotos } from "@/lib/memory-preview";
 
 const LegacyHome = dynamicComponent(() => import("@/components/home/HomeShell"));
 
@@ -59,10 +65,16 @@ export default async function HomePage({
   const { lang } = await params;
   if (lang === "ar") redirect("/en");
   if (!isLang(lang)) notFound();
-  const content = await fetchContent();
   const visibility = completeHomeVisibility;
   const instaPayHref = approvedInstaPayLink(process.env.BUDI_INSTAPAY_LINK);
-  return process.env.BUDI_PORTFOLIO_LAYOUT === "legacy"
-    ? <LegacyHome content={content} visibility={visibility} />
-    : <EditorialLanding content={content} visibility={visibility} instaPayHref={instaPayHref} academic={getAcademicStatus()} year={new Intl.DateTimeFormat("en", { timeZone: "Africa/Cairo", year: "numeric" }).format()} />;
+  if (process.env.BUDI_PORTFOLIO_LAYOUT === "legacy") return <LegacyHome content={await fetchContent()} visibility={visibility} />;
+  const [content, now, preview] = await Promise.all([fetchContent(), siteNowContent.read(), previewMemoryPhotos()]);
+  const photos = lifeInFramesEnabled ? (preview.length ? preview : approvedMemoryPhotos) : [];
+  return <EditorialLanding content={content} visibility={visibility} instaPayHref={instaPayHref} academic={getAcademicStatus()}
+    year={new Intl.DateTimeFormat("en", { timeZone: "Africa/Cairo", year: "numeric" }).format()}
+    personal={{
+      now: <BudiNow lang={lang} data={now} />,
+      prayer: <Prayer lang={lang} />,
+      gallery: photos.length ? <LifeInFrames photos={photos} lang={lang} preview={preview.length > 0} /> : null,
+    }} />;
 }

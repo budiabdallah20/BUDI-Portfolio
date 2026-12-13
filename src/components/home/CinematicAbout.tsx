@@ -11,6 +11,8 @@ import type { AcademicStatus } from "@/lib/education";
 import { useCinematicDepth } from "./useCinematicDepth";
 import { useCinematicReveals } from "./useCinematicReveals";
 import { AboutClubs, AboutCounters } from "./AboutPersonalDetails";
+import { MySetup } from "@/components/personal/PersonalSections";
+import { BudiCode } from "@/components/personal/BeyondOrdinary";
 
 const copy = {
   en: {
@@ -87,6 +89,9 @@ export default function CinematicAbout({ image, academic, email, contactHref, pr
           <h3>{text.story}</h3>
           {text.bio.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
         </div>
+      </div>
+
+      <div className="cinema-portrait-column">
         <figure ref={portrait} className="cinema-about-portrait" data-cinema-reveal="picture">
           <div className="cinema-about-photo" ref={photo}>
           <SmartImage src={image} alt={t.about.photoAlt} fill fit="cover" sizes="(max-width: 767px) 100vw, (max-width: 1400px) 49vw, 640px" quality={90} />
@@ -98,22 +103,6 @@ export default function CinematicAbout({ image, academic, email, contactHref, pr
       </div>
 
       <div className="cinema-about-approach">
-        <section className="cinema-education-feature" data-cinema-reveal="body" aria-labelledby="cinema-education-heading">
-          <h3 id="cinema-education-heading" className="cinema-eyebrow">{text.education}</h3>
-          <div className="cinema-education-grid">
-            <article className="cinema-academic-card">
-              <div className="cinema-academic-mark"><Image src="/images/education/suez-official.png" alt="" width={64} height={64} /><Building2 size={21} aria-hidden="true" /></div>
-              <header><span>{text.university}</span><h4>{school.school[lang]}</h4></header>
-              <p>{yearDisplay}</p>
-            </article>
-            <article className="cinema-academic-card">
-              <div className="cinema-academic-mark"><Image src="/images/education/science-official.jpg" alt="" width={64} height={64} /><GraduationCap size={22} aria-hidden="true" /></div>
-              <header><span>{text.faculty}</span><h4>{school.faculty[lang]}</h4></header>
-              <p>{school.department[lang]}</p>
-            </article>
-          </div>
-        </section>
-
         <div className="cinema-principles" data-cinema-reveal="work">
           <h3 className="cinema-small-heading" data-title={text.approach}>{text.approach}</h3>
           <ol data-cinema-reveal="principles">
@@ -123,7 +112,24 @@ export default function CinematicAbout({ image, academic, email, contactHref, pr
             </li>)}
           </ol>
         </div>
+        <MySetup lang={lang} />
       </div>
+
+      <section className="cinema-education-feature cinema-education-wide" data-cinema-reveal="body" aria-labelledby="cinema-education-heading">
+        <h3 id="cinema-education-heading" className="cinema-eyebrow">{text.education}</h3>
+        <div className="cinema-education-grid">
+          <article className="cinema-academic-card">
+            <div className="cinema-academic-mark"><Image src="/images/education/suez-official.png" alt="" width={64} height={64} /><Building2 size={21} aria-hidden="true" /></div>
+            <header><span>{text.university}</span><h4>{school.school[lang]}</h4></header>
+            <p>{yearDisplay}</p>
+          </article>
+          <article className="cinema-academic-card">
+            <div className="cinema-academic-mark"><Image src="/images/education/science-official.jpg" alt="" width={64} height={64} /><GraduationCap size={22} aria-hidden="true" /></div>
+            <header><span>{text.faculty}</span><h4>{school.faculty[lang]}</h4></header>
+            <p>{school.department[lang]}</p>
+          </article>
+        </div>
+      </section>
 
       <div className="cinema-timeline" data-cinema-reveal="timeline">
         <div className="cinema-timeline-heading">
@@ -149,6 +155,7 @@ export default function CinematicAbout({ image, academic, email, contactHref, pr
         </ol>
       </div>
 
+      <BudiCode lang={lang} />
       <div className="cinema-about-facts">
         <figure className="cinema-golden-rule" data-cinema-reveal="body">
           <figcaption>{text.golden}</figcaption>

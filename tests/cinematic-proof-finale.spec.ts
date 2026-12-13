@@ -75,7 +75,10 @@ test("support method actions and footer anchors work in mobile RTL", async ({ pa
     }
   }
   const footer=page.locator("#footer");
-  await expect(footer.locator("nav a")).toHaveCount(8);
+  await expect(footer.locator("nav a")).toHaveCount(11);
+  for (const id of ["budi-now", "my-setup", "father-prayer"]) {
+    await expect(footer.locator('nav a[href="#' + id + '"]')).toBeVisible();
+  }
   await expect(footer.locator("a[href='/images/museum/credits.html']")).toBeVisible();
   await expect(footer.locator("a[href='/security']")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth<=innerWidth)).toBe(true);

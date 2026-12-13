@@ -126,7 +126,9 @@ import {
   type DeployStatus,
 } from "./remote";
 
-type Tab = "home" | "services" | "skills" | "projects" | "certs" | "settings";
+import NowEditor from "@/components/admin/NowEditor";
+
+type Tab = "home" | "services" | "skills" | "projects" | "certs" | "budiNow" | "settings";
 
 const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "home", label: "Home", icon: LayoutDashboard },
@@ -134,6 +136,7 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "skills", label: "Skills", icon: Cpu },
   { id: "projects", label: "Projects", icon: FolderGit },
   { id: "certs", label: "Certificates", icon: Award },
+  { id: "budiNow", label: "BUDI Now", icon: Calendar },
   { id: "settings", label: "Settings", icon: SettingsIcon },
 ];
 
@@ -1995,6 +1998,7 @@ export default function Dashboard({
     skills: db.skills.length,
     projects: db.projects.length,
     certs: db.certs.length,
+    budiNow: null,
     settings: null,
   };
 
@@ -2094,7 +2098,7 @@ export default function Dashboard({
           </span>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:gap-1.5 lg:px-3" aria-label="Admin">
-          {TABS.map((item) => {
+          {TABS.filter(item => isMainConsole || item.id !== "budiNow").map((item) => {
             const Icon = item.icon;
             const count = counts[item.id];
             return (
@@ -2307,6 +2311,7 @@ export default function Dashboard({
               onRenameValue={(f, t) => renameGroupValue("certs", f, t)}
             />
           )}
+          {tab === "budiNow" && isMainConsole && <NowEditor />}
           {tab === "settings" && (
             <SettingsTab
               db={db}

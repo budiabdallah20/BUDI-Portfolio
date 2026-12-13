@@ -7,6 +7,8 @@ import { canonicalTechnology } from "@/lib/skill-usage";
 export const editorialSkillAnchor = (id: string) => "work-skill-" + encodeURIComponent(id).replaceAll("%", "_");
 
 const additions = [
+  { name: "Security Layers", technology: "securitylayers", cat: "backend", logo: "/icons/tech/security-layers.svg",
+    detail: { en: "Project-specific safeguards for data, access, or local game state.", fr: "Protections adaptées aux données, aux accès ou à l’état local du jeu." } },
   { name: "React Native", technology: "reactnative", cat: "frontend", logo: "/icons/tech/react.svg",
     detail: { en: "Mobile interfaces and game screens in LAMMA.", fr: "Interfaces mobiles et écrans de jeu dans LAMMA." } },
   { name: "Expo", technology: "expo", cat: "tools", logo: "/icons/tech/expo.svg",
@@ -55,6 +57,7 @@ const accentByTechnology: Readonly<Record<string, string>> = {
   tailwind: "#67d1e7", css: "#9e9cf9", html: "#f18c62", gsap: "#a0ed45",
   motion: "#c8b5fb", node: "#84cf73", "git-github": "#f88966",
   supabase: "#62e3b7", vercel: "#e4d9f0", figma: "#d594f8", canva: "#64d7d8",
+  securitylayers: "#c8ff84",
   ...Object.fromEntries(additions2026.map(([, technology, , accent]) => [technology, accent])),
 };
 const accentFor = (technology: string) => accentByTechnology[technology] ?? "#d9af76";

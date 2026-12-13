@@ -2,64 +2,63 @@
   position: fixed;
   z-index: 90;
   isolation: isolate;
-  overflow: clip;
   inset-inline-end: clamp(.65rem, 2.5vw, 2rem);
   inset-block-end: max(.65rem, env(safe-area-inset-bottom));
   display: grid;
-  gap: .8rem;
-  width: min(25rem, calc(100% - 1.3rem));
-  padding: .95rem 1rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--budi-gold) 42%, transparent);
-  border-radius: 1rem;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 5% 0, #ffbf2424, transparent 67%), #0a0a0cf7;
-  box-shadow: 0 10px 28px #0004, inset 0 1px #fff1b820;
-  color: #ebe5d9;
+  gap: .35rem;
+  width: min(26rem, calc(100% - 1.3rem));
+  padding: .75rem 1rem 1rem;
+  border: 1px solid #784452;
+  border-radius: .8rem;
+  background: radial-gradient(ellipse at 12% 0%, #461c2c, transparent 72%), #0a090a;
+  box-shadow: 0 12px 35px #0009, inset 0 1px #ffb46f24;
+  color: #f9f5f6;
 }
-
-.signature-welcome::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  opacity: 0;
-  background: linear-gradient(110deg, transparent 26%, #ffe17126 48%, transparent 68%);
+.signature-welcome[dir="rtl"] {
+  font-family: "Human Cairo", system-ui, sans-serif;
 }
-
 .signature-welcome::after {
   content: "";
   position: absolute;
   inset-inline-start: 1rem;
   inset-block-end: 0;
-  width: 1.8rem;
+  width: 1.7rem;
   height: 2px;
   background: var(--budi-lime);
-  transform-origin: left center;
 }
-
-.signature-welcome[dir="rtl"]::after { transform-origin: right center; }
-
-.signature-welcome-copy { display: grid; gap: .42rem; font-size: .875rem; line-height: 1.45; }
+.signature-welcome > .budi-signature {
+  inline-size: 5.25rem;
+}
+.signature-welcome-copy {
+  display: grid;
+  gap: .5rem;
+  font-size: .88rem;
+  line-height: 1.5;
+  max-height: min(50dvh, 18rem);
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #935969 #25121a;
+  padding-inline-end: .25rem;
+}
+.signature-welcome[dir="rtl"] .signature-welcome-copy { line-height: 1.85; }
 .signature-welcome-copy p { margin: 0; }
 .signature-welcome-title {
-  color: var(--budi-highlight);
-  font-size: clamp(1rem, 3.4vw, 1.25rem);
+  color: #fff;
+  font-size: clamp(1.08rem, 3.7vw, 1.32rem);
   font-weight: 750;
-  line-height: 1.2;
+  line-height: 1.25;
 }
-
-.signature-welcome-name {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .18rem .75rem;
-  align-items: baseline;
-  padding-block-start: .25rem;
+.signature-welcome-lines {
+  display: grid;
+  color: #f1ffba;
+  border-inline-start: 1px solid #a5c956;
+  padding-inline-start: .65rem;
 }
-
-.signature-welcome-name strong { color: var(--budi-highlight); }
-.signature-welcome-name span { color: #c9c3b5; font-size: .78rem; }
+.signature-welcome-name { color: #ffac72; }
+.signature-welcome-ending { color: #fff; }
 .signature-welcome-close {
-  pointer-events: auto;
   display: grid;
   place-items: center;
   position: absolute;
@@ -68,35 +67,15 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  color: var(--budi-highlight);
+  color: #fff;
   cursor: pointer;
 }
-
 .signature-welcome-close:is(:hover, :focus-visible) { color: var(--budi-lime); background: #c6ff0015; }
-.signature-welcome-close:focus-visible { outline: 2px solid var(--budi-lime); outline-offset: -3px; }
+.signature-welcome :focus-visible { outline: 2px solid var(--budi-lime); outline-offset: -2px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .signature-welcome { animation: welcome-arrival 420ms cubic-bezier(.2,.75,.28,1) both; }
-  .signature-welcome::before { animation: welcome-reflection 950ms ease-out .2s backwards; }
-  .signature-welcome::after { animation: welcome-accent 520ms ease-out .27s backwards; }
-  .signature-welcome > .budi-signature,
-  .signature-welcome-copy > p { animation: welcome-detail-in 360ms ease-out var(--welcome-delay, 170ms) backwards; }
-  .signature-welcome-copy > p:first-child { --welcome-delay: 220ms; }
-  .signature-welcome-copy > p:nth-child(2) { --welcome-delay: 285ms; }
-  .signature-welcome-copy > p:last-child { --welcome-delay: 350ms; }
+  .signature-welcome[data-phase="visible"] { animation: welcome-arrival 420ms cubic-bezier(.2,.75,.28,1) both; }
+  .signature-welcome[data-phase="leaving"] { animation: welcome-departure 180ms ease-in both; }
 }
-
-@keyframes welcome-arrival {
-  from { opacity: 0; transform: translateY(12px) scale(.985); }
-}
-@keyframes welcome-detail-in {
-  from { opacity: 0; transform: translateY(5px); }
-}
-@keyframes welcome-reflection {
-  from { transform: translateX(-70%); opacity: 0; }
-  36% { opacity: .85; }
-  to { transform: translateX(75%); opacity: 0; }
-}
-@keyframes welcome-accent {
-  from { transform: scaleX(0); }
-}
+@keyframes welcome-arrival { from { opacity: 0; transform: translateY(9px); } }
+@keyframes welcome-departure { to { opacity: 0; transform: translateY(5px); } }

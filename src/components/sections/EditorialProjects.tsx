@@ -1,5 +1,7 @@
 "use client";
 
+import { MilestoneLabels } from "@/components/personal/Milestones";
+
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import SectionIndexBackdrop from "@/components/home/SectionIndexBackdrop";
 
@@ -80,6 +82,7 @@ function ProjectCard({ project, featured, lang, hidden, ordinal }: {
           <span>{project.category}</span>
           {project.year && <span>{project.year}</span>}
           <ProjectStatusBadge project={project} lang={lang} />
+          <MilestoneLabels slug={projectSlug(project)} lang={lang} />
         </div>
         <h3 id={anchor + "-title"}>{project.title}{project.lamma && <> · <bdi lang="ar">لَمّة</bdi></>}{project.sheikh && <> · <bdi lang="ar">الشيخ</bdi></>}</h3>
         <p className="work-summary">{project.summary}</p>

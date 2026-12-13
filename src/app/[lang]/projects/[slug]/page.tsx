@@ -20,6 +20,7 @@ import {
   isProjectMedia, portfolioFeatures, projectMedia, ProjectLinks, ProjectLogo, ProjectStatusBadge, raqibPhone, Technologies, statusFor, storyFor,
 } from "@/components/sections/ProjectPresentation";
 import { ProjectVisual } from "@/components/sections/ProjectVisual";
+import { CaseMilestones } from "@/components/personal/Milestones";
 import "@/components/sections/project-gallery.css";
 import "./case-study.css";
 
@@ -69,6 +70,7 @@ export default async function CaseStudy({ params }: Props) {
         <h1 className="lamma-case-heading">LAMMA · <bdi lang="ar">لَمّة</bdi></h1>
         <LammaMedia lang={lang} />
         <LammaDetails project={project} lang={lang} />
+        <CaseMilestones slug={projectSlug(project)} lang={lang} />
       </div>
     </main>;
   }
@@ -147,6 +149,7 @@ export default async function CaseStudy({ params }: Props) {
         </nav>
 
         <div className="case-content">
+          <CaseMilestones slug={projectSlug(project)} lang={lang} />
           <section id="overview">
             <h2>{labels.overview}</h2>
             {story ? <dl className="case-story">

@@ -3,6 +3,7 @@ import { raqibProject } from "@/data/raqib-project";
 import { lamma, lammaProject } from "@/data/lamma-project";
 import { alSheikh } from "@/data/al-sheikh-project";
 import { projectCoverFor } from "@/data/project-covers";
+import { projectSkillTechnologies } from "@/data/project-skill-relationships";
 import { getProjectAvailability } from "@/lib/project-availability";
 import { isPublicStudioProject, isRaqibProject, studioProjectHighlights, studioProjectLink, studioProjectTechnologies } from "@/lib/studio-projects";
 import { dictionaries, type Lang } from "@/i18n/dictionaries";
@@ -81,13 +82,13 @@ export function showcaseProjects(content: RemoteContent | null, lang: Lang) {
     if (seen.has(identity)) return false;
     seen.add(identity);
     return true;
-  });
+  }).map(project => ({ ...project, tech: projectSkillTechnologies(projectSlug(project), project.tech) }));
 }
 
 
 export const projectAnchor = (key: string) => "work-" + encodeURIComponent(key).replaceAll("%", "_");
 
-export function projectSlug(project: ReturnType<typeof showcaseProjects>[number]): string {
+export function projectSlug(project: { lamma?: boolean; sheikh?: boolean; budi?: boolean; raqib?: boolean; key: string }): string {
   if (project.lamma) return "lamma";
   if (project.sheikh) return alSheikh.slug;
   if (project.budi) return "budi-portfolio";

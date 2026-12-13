@@ -7,17 +7,20 @@ test.use({
 });
 
 const chapters = ["home", "about", "services", "projects", "skills", "certificates", "contact", "support", "footer"];
+const allChapters = ["home", "about", "my-setup", "budi-code", "services", "projects", "skills", "certificates", "contact", "support", "father-prayer", "footer"];
 
 test("the unqualified homepage mounts every chapter and scrolls in both directions", async ({ page }) => {
+  test.setTimeout(75000);
   for (const [index, width] of [1440, 1024, 768].entries()) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto(index ? "/en#projects" : "/en");
     await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true", { timeout: 20000 });
-    await expect(page.locator("main section[id], footer[id]").evaluateAll(nodes => nodes.map(node => node.id))).resolves.toEqual(chapters);
+    await expect(page.locator("main section[id], footer[id]").evaluateAll(nodes => nodes.map(node => node.id))).resolves.toEqual(allChapters);
     await page.mouse.move(width / 2, 700);
-    for (let i = 0; i < 18; i++) await page.mouse.wheel(0, 940);
+    const steps = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight / 940) + 3);
+    for (let i = 0; i < steps; i++) await page.mouse.wheel(0, 940);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY)).toBeLessThan(4);
-    for (let i = 0; i < 18; i++) await page.mouse.wheel(0, -940);
+    for (let i = 0; i < steps; i++) await page.mouse.wheel(0, -940);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(4);
   }
 });
@@ -133,7 +136,7 @@ test("native touch gestures go beyond Projects on a narrow viewport", async ({ b
   const context = await browser.newContext({ viewport: {width:375,height:820}, isMobile:true, hasTouch:true, ignoreHTTPSErrors:true, reducedMotion:"reduce" });
   try {
     const page = await context.newPage();
-    await page.goto("https://localhost:8443/en#projects");
+    await page.goto((process.env.BUDI_TEST_BASE ?? "https://localhost:8443") + "/en#projects");
     await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true");
     const client = await context.newCDPSession(page);
     const start = await page.evaluate(() => scrollY);

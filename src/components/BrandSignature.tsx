@@ -22,12 +22,12 @@ export default function BrandSignature({ variant = "compact" }: {
         <svg viewBox={markOnly ? "0 0 114 72" : "-6 12 124 47"} focusable="false">
           <defs>
             <linearGradient id={gold} x1="0%" x2="24%" y1="0%" y2="100%">
-              <stop offset="0" stopColor="var(--budi-gold)" />
-              <stop offset=".28" stopColor="var(--budi-highlight)" />
-              <stop offset=".43" stopColor="var(--budi-gold)" />
-              <stop offset=".49" stopColor="var(--budi-highlight)" />
-              <stop offset=".65" stopColor="var(--budi-gold)" />
-              <stop offset="1" stopColor="var(--budi-deep-gold)" />
+              <stop offset="0" stopColor="var(--budi-orange)" />
+              <stop offset=".22" stopColor="var(--budi-orange)" />
+              <stop offset=".29" stopColor="#ffc076" />
+              <stop offset=".37" stopColor="var(--budi-orange)" />
+              <stop offset=".75" stopColor="var(--budi-orange)" />
+              <stop offset="1" stopColor="#e85e00" />
             </linearGradient>
           </defs>
           <path fill={`url(#${gold})`} fillRule="evenodd" d={BUDI_WORDMARK_PATH} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Anton, Onest } from "next/font/google";
 import dynamic from "next/dynamic";
 import ErrorReporter from "@/components/ErrorReporter";
@@ -28,8 +28,11 @@ import EditorialSkills from "@/components/sections/EditorialSkills";
 import { useEditorialWorkAnchor } from "./useEditorialWorkAnchor";
 import { useEditorialChapters } from "./useEditorialChapters";
 import { publishedProjectCount } from "./cinematic-counts";
+import { BookmarkNotice, SurpriseMe, useBookmark } from "./ExploreTools";
+import type { Destination } from "@/lib/explore-sections";
 import "./cinematic.css";
 import "./cinematic-developed.css";
+import "./beyond-ordinary.css";
 
 const RealtimeRefresh = dynamic(() => import("./RealtimeRefresh"), { ssr: false });
 const SmoothScroll = dynamic(() => import("./SmoothScroll"), { ssr: false });
@@ -38,15 +41,34 @@ const anton = Anton({ subsets: ["latin"], weight: "400", display: "swap", variab
 const onest = Onest({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--cinema-onest" });
 
 const aboutPortraitPath = "/images/general/about-cafe-20261023.webp";
-const chapters = [...navLinks.filter(link => link.id !== "contact"),
-  { id: "contact", href: "#contact" }, { id: "support", href: "#support" }, { id: "footer", href: "#footer" }];
+const personalAnchors: Record<string, string> = {
+  "#father-prayer": "#contact", "#support": "#contact",
+  "#my-setup": "#about", "#budi-code": "#about", "#life-in-frames": "#skills",
+};
+const chapters = [
+  ...navLinks.flatMap(link => link.id === "about"
+    ? [link, { id: "my-setup", href: "#my-setup" }, { id: "budi-code", href: "#budi-code" }]
+    : link.id === "skills" ? [link, { id: "life-in-frames", href: "#life-in-frames" }] : [link]),
+  { id: "support", href: "#support" }, { id: "father-prayer", href: "#father-prayer" }, { id: "footer", href: "#footer" },
+];
+const discovery: readonly Destination[] = [
+  { id: "about", label: { en: "About", fr: "À propos" } },
+  { id: "my-setup", label: { en: "My Setup", fr: "Mon espace de travail" } },
+  { id: "budi-code", label: { en: "The BUDI Code", fr: "The BUDI Code" } },
+  { id: "services", label: { en: "Services", fr: "Services" } },
+  { id: "projects", label: { en: "Projects", fr: "Projets" } },
+  { id: "skills", label: { en: "Skills", fr: "Compétences" } },
+  { id: "life-in-frames", label: { en: "Life in Frames", fr: "Instants en images" } },
+  { id: "certificates", label: { en: "Certificates", fr: "Certificats" } },
+];
 
-export default function EditorialLanding({ content, visibility, instaPayHref, academic, year }: {
+export default function EditorialLanding({ content, visibility, instaPayHref, academic, year, personal }: {
   content: RemoteContent | null;
   visibility: HomeVisibility;
   instaPayHref?: string;
   academic: AcademicStatus;
   year: string;
+  personal: { now: ReactNode; prayer: ReactNode; gallery: ReactNode };
 }) {
   const { lang } = useLanguage();
   const fr = lang === "fr";
@@ -59,9 +81,18 @@ export default function EditorialLanding({ content, visibility, instaPayHref, ac
   }, []);
   const page = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
-  const visibleLinks = chapters.filter(link => link.id === "support" ? visibility.contact : isHomeAnchorVisible(link.href, visibility));
+  const hasGallery = Boolean(personal.gallery);
+  const visibleLinks = chapters.filter(link => {
+    if (link.id === "life-in-frames") return hasGallery;
+    return link.id === "support" ? visibility.contact : isHomeAnchorVisible(link.href, visibility);
+  });
   const chapterKey = visibleLinks.map(link => link.id).join("|");
   const { anchor, floating } = useEditorialChapters(page, header, chapterKey, entered);
+  const destinations = useMemo(() => discovery.filter(({ id }) =>
+    id === "life-in-frames" ? hasGallery : id === "my-setup" || id === "budi-code" ? visibility.about :
+      (id !== "certificates" || publishedCredentials.length > 0) && isHomeAnchorVisible("#" + id, visibility)),
+  [hasGallery, visibility]);
+  const bookmark = useBookmark(anchor, entered, destinations);
   useEditorialWorkAnchor(entered && (visibility.projects || visibility.skills));
 
   useLayoutEffect(() => {
@@ -120,17 +151,19 @@ export default function EditorialLanding({ content, visibility, instaPayHref, ac
       <ErrorReporter />
       {entered && !reducedMotion && <SmoothScroll ready />}
       {!entered && <EditorialLoader onReady={complete} />}
-      {entered && <WelcomeToast />}
+      {entered && bookmark.loaded && !bookmark.returning && <WelcomeToast />}
+      {entered && bookmark.destination && <BookmarkNotice lang={lang} id={bookmark.destination} dismiss={bookmark.dismiss} clear={bookmark.clear} />}
       <noscript><style>{".cinema-loader{display:none!important}.cinema-burger{display:none!important}.cinema-header{position:relative!important}.cinema-header-inner{display:flex!important;flex-wrap:wrap}.cinema-desktop{display:flex!important;flex-wrap:wrap}.cinema-scene{padding-block-start:1rem!important}"}</style></noscript>
       <div data-cinematic-page-content>
         <a className="cinema-skip" href="#content">{fr ? "Aller au contenu" : "Skip to content"}</a>
 
-        <CinematicNavbar header={header} floating={floating} anchor={anchor === "#support" ? "#contact" : anchor} visibility={visibility}
+        <CinematicNavbar header={header} floating={floating} anchor={personalAnchors[anchor] ?? anchor} visibility={visibility}
           onAnchor={followAnchor} />
         <main id="content" tabIndex={-1}>
           {content?.settings?.maintenance && <p className="cinema-maintenance">{fr ? "Site en maintenance" : "Site maintenance in progress"}</p>}
           <div onClick={followAnchor}>
-            <CinematicHero entered={entered} visibility={visibility} email={email}
+            <CinematicHero entered={entered} visibility={visibility} email={email} now={personal.now}
+              explore={<SurpriseMe lang={lang} active={anchor} destinations={[...destinations, { id: "budi-now", label: { en: "Currently Building", fr: "En développement" } }]} />}
               availability={content?.settings?.workStatus ? availability : undefined}
               projects={projects} certificates={publishedCredentials.length} />
           </div>
@@ -140,9 +173,11 @@ export default function EditorialLanding({ content, visibility, instaPayHref, ac
           <CinematicServices content={content} visibility={visibility} email={email} />
           {visibility.projects && <EditorialProjects content={content} />}
           {visibility.skills && <EditorialSkills content={content} />}
+          {personal.gallery}
           {visibility.certificates && <Certificates />}
           {visibility.contact && <CinematicContact email={email} availability={content?.settings?.workStatus ? availability : undefined} />}
           {visibility.contact && <CinematicSupport payments={payments} wallet={content?.settings?.vodafoneNumber} instaPayHref={instaPayHref} />}
+          {personal.prayer}
         </main>
       </div>
       {visibility.footer && <CinematicFooter academic={academic} year={year} visibility={visibility} />}

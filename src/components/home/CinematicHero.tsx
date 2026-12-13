@@ -8,6 +8,7 @@ import { type SiteAvailability, workDeadlineSuffix, workLabel } from "@/componen
 import { homeSectionHref, type HomeVisibility } from "@/config/home-visibility";
 import { heroCopy, profile, socialLinks } from "@/data/portfolio";
 import { useNow } from "@/hooks/useNow";
+import { HeroGreeting } from "./HeroPresence";
 import CinematicCount from "./CinematicCount";
 import { useCinematicDepth } from "./useCinematicDepth";
 
@@ -27,7 +28,7 @@ function Status({ availability }: { availability?: SiteAvailability }) {
 
   return <div className="cinema-status cinema-rise" style={delay(400)}>
     <a href={profile.locationHref} target="_blank" rel="noopener noreferrer">{lang === "fr" ? "Suez, Égypte" : "Suez, Egypt"}</a>
-    <p>{lang === "fr" ? "Heure locale" : "Local time"} <time dateTime={now?.toISOString()}>{time ?? "—:—"}</time></p>
+    <p id="cairo-clock" tabIndex={-1}>{lang === "fr" ? "Heure locale" : "Local time"} <time dateTime={now?.toISOString()}>{time ?? "—:—"}</time></p>
     {availability && <p className="cinema-availability" data-available={availability.status === "available"}>
       <i aria-hidden="true" />
       <span>{workLabel(availability, lang, t.hero)}{workDeadlineSuffix(availability, lang)}</span>
@@ -35,13 +36,15 @@ function Status({ availability }: { availability?: SiteAvailability }) {
   </div>;
 }
 
-export default function CinematicHero({ entered, visibility, email, availability, projects, certificates }: {
+export default function CinematicHero({ entered, visibility, email, availability, projects, certificates, now, explore }: {
   entered: boolean;
   visibility: HomeVisibility;
   email: string;
   availability?: SiteAvailability;
   projects: number;
   certificates: number | null;
+  now?: React.ReactNode;
+  explore?: React.ReactNode;
 }) {
   const { lang, t } = useLanguage();
   const fr = lang === "fr";
@@ -127,6 +130,8 @@ export default function CinematicHero({ entered, visibility, email, availability
               <span style={delay(200 + index * 80)}>{line}</span>
             </span>)}
           </p>
+          <HeroGreeting locale={lang} />
+          {now}
         </div>
 
         <Status availability={availability} />
@@ -159,6 +164,7 @@ export default function CinematicHero({ entered, visibility, email, availability
             <a ref={primaryAction} className="cinema-primary" href={homeSectionHref(heroCopy.secondaryCta.href, visibility)}>
               {fr ? "Explorer les projets" : "Explore projects"}
             </a>
+            {explore}
           </div>
           <a className="cinema-scroll cinema-rise" style={delay(900)} href={homeSectionHref("#about", visibility)}>
             {fr ? "Défiler pour découvrir" : "Scroll to explore"}

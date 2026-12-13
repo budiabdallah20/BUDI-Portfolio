@@ -5,11 +5,10 @@ import LangFlag from "@/components/layout/LangFlag";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { personal } from "@/data/portfolio";
 import { useNow } from "@/hooks/useNow";
-import { daysToBirthday, fullYears, parseISODate, totalDays } from "@/lib/age";
+import { cairoAge } from "@/lib/age";
 import CinematicCount from "./CinematicCount";
 
 const languages = ["ar", "en", "fr"] as const;
-const birth = parseISODate(personal.birthdate);
 
 const clubs = [
   { name: "Al Ahly SC", crest: "/icons/egypt_al-ahly.football-logos.cc.svg", location: { en: "Cairo, Egypt", fr: "Le Caire, Égypte" }, theme: "ahly" },
@@ -33,18 +32,27 @@ export function AboutClubs() {
 }
 
 export function AboutCounters() {
-  const { t } = useLanguage();
-  const now = useNow(60_000);
+  const { t, lang } = useLanguage();
+  const now = useNow(30_000);
+  const age = now && personal.birthdate ? cairoAge(personal.birthdate, now) : null;
   const names = t.about.statsLangSub.split(" · ");
   const facts = [
-    { id: "days", label: t.about.statsDaysLabel, value: birth && now ? totalDays(birth, now) : null },
-    { id: "birthday", label: t.about.statsCakeLabel, value: birth && now ? daysToBirthday(birth, now) : null },
-    { id: "years", label: t.about.statsAgeLabel, value: birth && now ? fullYears(birth, now) : null },
+    { id: "days", label: t.about.statsDaysLabel, value: age?.totalDays ?? null },
+    { id: "birthday", label: t.about.statsCakeLabel, value: age?.daysToBirthday ?? null },
   ];
+  const units = lang === "fr" ? ["ans", "mois", "jours"] : ["years", "months", "days"];
+  const singularUnits = lang === "fr" ? ["an", "mois", "jour"] : ["year", "month", "day"];
 
   return (
     <dl className="cinema-about-counters" data-cinema-reveal="body">
-      {birth && facts.map(({ id, label, value }) => <div key={id} className="cinema-about-counter" data-fact={id}>
+      {personal.birthdate && <div className="cinema-about-counter born-to-build" data-fact="years">
+        <dt>{lang === "fr" ? "Né pour créer." : "Born to Build."}</dt>
+        <dd>{[age?.years, age?.months, age?.days].map((value, index) => <span key={units[index]}>
+          <CinematicCount value={value ?? null} onView /><small>{value === 1 ? singularUnits[index] : units[index]}</small>
+        </span>)}</dd>
+        <dd lang="ar" dir="rtl" className="born-arabic">وُلدت لأصنع شيئًا يستحق البقاء.</dd>
+      </div>}
+      {personal.birthdate && facts.map(({ id, label, value }) => <div key={id} className="cinema-about-counter" data-fact={id}>
         <dt>{label}</dt>
         <dd><CinematicCount value={value} onView /></dd>
       </div>)}

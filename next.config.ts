@@ -46,6 +46,7 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: "security", turbopackFileSystemCacheForDev: false },
   poweredByHeader: false,
   reactStrictMode: true,
+  outputFileTracingExcludes: { "/*": ["./.agent/life-in-frames/**/*"] },
   // Dev-only allow-list: the LAN/Wi-Fi hosts `next dev` advertises. Without
   // it the font proxy 403s and the HMR socket dies for every non-localhost
   // visitor. Production ignores this option entirely.
@@ -61,7 +62,7 @@ const nextConfig: NextConfig = {
       // page referencing deleted hashed chunks (the "stuck loading screen"
       // until Ctrl+F5). Hashed assets under /_next/ stay immutable.
       {
-        source: "/:path((?!_next/|images/|fonts/).*)",
+        source: "/:path((?!_next/|images/|fonts/|api/memory-preview/).*)",
         headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }],
       },
       // Lockdown headers on everything (documents + assets).

@@ -10,7 +10,7 @@ import EditorialServices from "@/components/sections/EditorialServices";
 import FeaturedGallery from "./FeaturedGallery";
 import { isPublicStudioProject, isRaqibProject, studioProjectHighlights, studioProjectLink } from "@/lib/studio-projects";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { SKILLS } from "@/components/sections/Skills";
+import { SKILLS } from "@/data/default-skills";
 import { projectCoverFor } from "@/data/project-covers";
 import { techLogo } from "@/data/techLogos";
 import { museumSkillAllowed } from "@/lib/museum-content";

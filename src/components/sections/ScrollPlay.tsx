@@ -23,7 +23,7 @@ import {
 import TechnologyIcon from "@/components/TechnologyIcon";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { SKILLS } from "@/components/sections/Skills";
+import { SKILLS } from "@/data/default-skills";
 import { profile } from "@/data/portfolio";
 import { projectCoverFor } from "@/data/project-covers";
 import { BUDI_MARK_PATH } from "@/lib/brand";

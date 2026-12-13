@@ -11,7 +11,7 @@
 
 import { isSampleCredential } from "@/data/certificate-archive";
 import { dictionaries } from "@/i18n/dictionaries";
-import { SKILLS as SITE_SKILLS } from "@/components/sections/Skills";
+import { SKILLS as SITE_SKILLS } from "@/data/default-skills";
 
 export interface AdminSkill {
   id: string;

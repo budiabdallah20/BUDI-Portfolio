@@ -1,4 +1,4 @@
-import { SKILLS } from "@/components/sections/Skills";
+import { SKILLS } from "@/data/default-skills";
 import type { Lang } from "@/i18n/dictionaries";
 import type { RemoteContent } from "@/lib/content";
 import { museumSkillAllowed } from "@/lib/museum-content";

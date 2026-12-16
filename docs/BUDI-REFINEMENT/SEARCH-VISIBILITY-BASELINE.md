@@ -1,6 +1,23 @@
 # اختبار ظهور BUDI Portfolio في البحث
 
-تم الاختبار يوم 17 ديسمبر 2026 بتوقيت مصر. العينة تخص الدومين المنشور وقت الاختبار. نسخة المشروع النهائية كانت تعمل محليًا، والنشر معلق على تأكيد إيقاف مفتاح VAPID القديم.
+## نتيجة إعادة الاختبار بعد النشر
+
+يوم 17 ديسمبر 2026 بتوقيت مصر، فُحص الدومين بعد نشر النسخة النهائية. صفحة `/en` تعرض عنوان BUDI Portfolio والاسم Mohamed Abdallah في HTML، ورابط canonical صحيحًا وبيانات ProfilePage. خريطة الموقع فيها 13 رابطًا، وكلها رجعت `200`. ملف robots متاح وبيشير إلى الخريطة. طلبات الاختبار بهويات Googlebot وBingbot وOAI-SearchBot وPerplexityBot رجّعت `200` للصفحة الرئيسية ولم ترجع `noindex`. دي طلبات محاكاة من جهاز الاختبار، وحالة الزاحف الحقيقي تُقاس من أدوات المحرك وسجلاته.
+
+| اختبار بعد النشر | النتيجة |
+| --- | --- |
+| Google مباشرة في نافذة موبايل بدون حساب | طلب تحقق عند استعلام الاسم. حالة الفهرسة وترتيب Google غير محسومين من الاختبار ده. |
+| البحث عبر الويب في ChatGPT | رابط الموقع لم يظهر في النتائج المعروضة عند البحث بعبارة `"BUDI Portfolio" "Mohamed Abdallah"`، أو `محمد عبد الله بودي بورتفوليو السويس`، أو طلب أمثلة لمطورين في السويس وتصميم أسود وبرتقالي في مصر. |
+| Perplexity مباشرة | البحث باسم صاحب الموقع توقّف عند صفحة حماية برمز `403`. الاختبار لم يرجع إجابة يمكن فحص مصادرها. |
+| استعلام `site:budi-portfolio-dev.vercel.app` عبر أداة البحث | لم يرجع روابط في العينة. غياب النتائج هنا لا يثبت عدم الفهرسة في Google. [توثيق Google لاستعلام site](https://developers.google.com/search/docs/monitor-debug/search-operators/all-search-site) |
+
+ابدأ بملكية **URL-prefix** على [Google Search Console](https://search.google.com/search-console/) للدومين المحدد `https://budi-portfolio-dev.vercel.app/`. لو اخترت HTML tag، المشروع يدعم `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`، ويدعم `BING_SITE_VERIFICATION` لوسم Bing. استخدم القيمة الصادرة من الحساب الموثق في إعدادات Vercel. قد تكون الملكية متحققة بطريقة أخرى، وغياب الوسم من HTML لا يحسم حالة الملكية.
+
+بعد التحقق، أرسل [خريطة الموقع](https://budi-portfolio-dev.vercel.app/sitemap.xml)، واستخدم URL Inspection لمسار `/en` ومسار المشروع `/en/projects/budi-portfolio`. متابعة الظهور بالاسم وفي الاستعلامات العامة تتم من تقرير الأداء، كل نوع على حدة. Google يوصي بنفس أسس SEO لميزات البحث التوليدية، وOpenAI يتيح ضوابط مستقلة لزاحف البحث OAI-SearchBot. [Google URL Inspection](https://support.google.com/webmasters/answer/12482179) · [إرشادات Google للبحث بالذكاء الاصطناعي](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) · [زواحف OpenAI](https://developers.openai.com/api/docs/bots)
+
+## العينة الأولى قبل النشر
+
+تم الاختبار الأول يوم 17 ديسمبر 2026 بتوقيت مصر. النتائج التالية تخص النسخة الأقدم اللي كانت منشورة وقتها.
 
 ## نتائج البحث الفعلي
 

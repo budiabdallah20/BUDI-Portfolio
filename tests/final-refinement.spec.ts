@@ -40,12 +40,13 @@ test("LAMMA and AL SHEIKH have responsive cards and case studies with upcoming d
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto("/fr");
-  await expect(page.locator("#projects article[data-featured=true]")).toContainText("LAMMA");
+  await expect(page.locator("#projects article[data-featured=true]")).toHaveCount(1);
+  await expect(page.locator("#projects article[data-featured=true]")).toContainText("BUDI Portfolio");
   await expect(page.locator("#projects article").filter({ hasText: /Budi Dental/ })).toHaveCount(0);
   await expect(page.locator("#projects article")).toHaveCount(4);
   for (const [key, repository] of [["lamma", "lamma"], ["al-sheikh", "al-sheikh-restaurant"]]) {
     const card = page.locator(`#work-proj-${key}`);
-    await expect(card.getByRole("link", { name: /Voir le code/ })).toHaveAttribute("href", `https://github.com/budiabdallah20/${repository}`);
+    await expect(card.getByRole("link", { name: /Dépôt GitHub/ })).toHaveAttribute("href", `https://github.com/budiabdallah20/${repository}`);
     await expect(card.getByRole("button", { name: /Bientôt disponible/ })).toBeDisabled();
     expect((await request.get(`/fr/projects/${key}`)).status()).toBe(200);
   }

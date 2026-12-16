@@ -25,9 +25,9 @@ test("canonical work, career evidence and no unsupported credentials", async ({ 
   }
   await filters.first().click();
   const archive = page.locator("#certificates");
-  await expect(page.locator(".cinema-stats dd [aria-hidden]").last()).toHaveText("00");
-  await expect(archive.getByRole("heading", { name: "Certificates coming soon" })).toBeVisible();
-  await expect(archive.locator("img, iframe")).toHaveCount(0);
+  await expect(page.locator(".cinema-stats dd")).toHaveCount(1);
+  await expect(archive).toHaveCount(0);
+  await expect(page.locator("a[href*='#certificates']")).toHaveCount(0);
 });
 
 test("service to case study to skill to scoped contact", async ({ page }) => {
@@ -59,23 +59,25 @@ test("service to case study to skill to scoped contact", async ({ page }) => {
 
 test("support method actions and footer anchors work in mobile RTL", async ({ page }) => {
   await page.setViewportSize({width:320,height:640});
-  await page.goto("/fr?sections=all#support");
-  await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered","true",{timeout:20000});
+  await page.goto("/fr/support");
   await page.evaluate(() => { document.documentElement.dir = "rtl"; });
-  const support = page.locator("#support");
+  const support = page.locator(".support-page");
   const providers = support.locator(".finale-donation-card");
   await expect(providers).toHaveCount(3);
   for (const method of ["Vodafone Cash", "TapTap Send", "InstaPay"]) {
     const provider = providers.filter({ has: page.getByRole("heading", { name: method, exact: true }) });
     await expect(provider.getByRole("heading", { name: method })).toBeVisible();
     if (await provider.getAttribute("data-ready") === "true") {
-      await expect(provider.getByRole("link", { name: "Faire un don" })).toHaveAttribute("href", /^https:\/\//);
+      await expect(provider.getByRole("link", { name: "Ouvrir le prestataire" })).toHaveAttribute("href", /^https:\/\//);
     } else {
-      await expect(provider.getByRole("button", { name: "Faire un don" })).toBeDisabled();
+      await expect(provider.getByRole("button", { name: "Ouvrir le prestataire" })).toBeDisabled();
     }
   }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.goto("/fr#support");
+  await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered","true",{timeout:20000});
   const footer=page.locator("#footer");
-  await expect(footer.locator("nav a")).toHaveCount(11);
+  await expect(footer.locator("nav a")).toHaveCount(10);
   for (const id of ["budi-now", "my-setup", "father-prayer"]) {
     await expect(footer.locator('nav a[href="#' + id + '"]')).toBeVisible();
   }

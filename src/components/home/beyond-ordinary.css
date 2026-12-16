@@ -4,24 +4,30 @@
 }
 .hero-smart-greeting svg { flex:none; }
 .hero-smart-greeting[lang="ar"] { font-family:"Human Cairo",system-ui,sans-serif; direction:rtl; justify-content:flex-end; }
-@media (prefers-reduced-motion:no-preference) {
-  .hero-smart-greeting { animation:budi-greeting-color 26s ease-in-out infinite; }
-}
-@keyframes budi-greeting-color {
-  0%, 21%, 100% { color:#ffad79; }
-  25%, 46% { color:#d7ff64; }
-  50%, 71% { color:#fff; }
-  75%, 96% { color:#efa8bd; }
-}
 .cinema-hero .hero-now {
-  padding:.42rem .65rem; background:#28131b38; color:#fff;
-  border:1px solid #729142; border-inline-start:2px solid #c8ff00;
+  min-inline-size: 0;
+  padding: .55rem clamp(.55rem, 1vw, .85rem);
+  border: 1px solid var(--cinema-line-strong);
+  border-inline-start-color: var(--cinema-highlight);
+  border-radius: var(--cinema-control-radius);
+  background: linear-gradient(130deg, #ff934711, transparent 75%), var(--cinema-glass);
+  color: var(--cinema-ink);
+  transition: border-color var(--cinema-hover), background-color var(--cinema-hover);
 }
-.cinema-hero .hero-now-label { color:#c8ff00; }
-.cinema-hero .hero-now-status { color:#f5d1be; }
-.cinema-hero .hero-now h2 { color:#fff; }
-.cinema-hero .hero-now h2 img { background:#18101481; }
-.cinema-hero .hero-now:is(:hover,:focus-within) { border-color:#c8ff00; background:#30182463; }
+.cinema-hero .hero-now-label { color: var(--cinema-highlight); font: 650 .68rem/1.3 var(--cinema-body); letter-spacing: .04em; }
+.cinema-hero .hero-now-status { color: var(--cinema-muted); font-size: .73rem; line-height: 1.35; }
+.cinema-hero .hero-now h2 { color: var(--cinema-ink); align-items: center; margin-block: .3rem; }
+.cinema-hero .hero-now h2 img { background: #151214; }
+.cinema-hero .hero-now a { display: inline-flex; align-items: center; min-block-size: 24px; }
+.cinema-hero .hero-now:is(:hover,:focus-within) {
+  border-color: var(--cinema-trace);
+  border-inline-start-color: var(--cinema-highlight);
+  background-color: var(--cinema-raised);
+}
+.cinema-hero #budi-now { scroll-margin-block-start: .5rem; }
+@media (min-width: 1200px) and (pointer: fine) {
+  .cinema-hero .hero-now { backdrop-filter: blur(6px); }
+}
 .cinema-about-grid .cinema-about-story { align-items:center; }
 .cinema-about-grid .cinema-biography { margin-block:.6rem; max-width:51ch; }
 .cinema-about-grid .cinema-biography p { text-wrap:pretty; }
@@ -100,6 +106,15 @@
 .budi-built-since p:last-child { color:#d7c4cb; font-size:.78rem; }
 .budi-surprise { margin-block:.45rem; }
 .budi-surprise button, .budi-bookmark button { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; font-weight:650; padding-inline:.65rem; border:1px solid #784659; border-radius:.3rem; color:#fff; background:#160f13; }
+.cinema-hero .budi-surprise button {
+  padding-inline: .75rem;
+  border-color: var(--cinema-line-strong);
+  border-radius: var(--cinema-control-radius);
+  background: var(--cinema-surface);
+  font-size: .88rem;
+  transition: border-color var(--cinema-hover), background-color var(--cinema-hover);
+}
+.cinema-hero .budi-surprise button:is(:hover,:focus-visible) { border-color: var(--cinema-highlight); background-color: var(--cinema-raised); color: var(--cinema-ink); }
 .budi-surprise button:is(:hover,:focus-visible), .budi-bookmark button:is(:hover,:focus-visible) { border-color:#c8ff00; color:#e3ffa4; }
 .budi-surprise svg { color:#ffab7a; }
 @media (prefers-reduced-motion:no-preference) {

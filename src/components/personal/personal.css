@@ -66,6 +66,7 @@
   border-radius: .5rem;
 }
 .about-setup > h3 { margin-block: 0 .7rem; }
+.cinema-about-clubs + .about-setup { margin-block-start: .8rem; }
 .human-hardware-card {
   min-inline-size: 0;
   border: 1px solid #493139;

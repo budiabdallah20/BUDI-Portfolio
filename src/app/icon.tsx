@@ -4,12 +4,6 @@ import { ImageResponse } from "next/og";
 export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
 
-const BRAND_PATHS = [BUDI_MARK_PATH];
-
-/**
- * Tab icon — new identity: black wireframe cube on the paper tile.
- * 64px is too small for the wordmark; the cube alone carries it.
- */
 export default function Icon(): ImageResponse {
   return new ImageResponse(
     (
@@ -20,22 +14,10 @@ export default function Icon(): ImageResponse {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#faf9f6",
-          borderRadius: 14,
         }}
       >
-        <svg width="46" height="46" viewBox="0 0 58 84">
-          <g
-            stroke="none"
-            strokeWidth="20"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="#0A0A0A"
-          >
-            {BRAND_PATHS.map((d) => (
-              <path key={d} d={d} fillRule="evenodd" />
-            ))}
-          </g>
+        <svg width="64" height="64" viewBox="0 0 84 84">
+          <path d={BUDI_MARK_PATH} transform="translate(13)" fill="#ff6a00" fillRule="evenodd" />
         </svg>
       </div>
     ),

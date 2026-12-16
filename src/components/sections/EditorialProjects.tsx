@@ -8,13 +8,13 @@ import SectionIndexBackdrop from "@/components/home/SectionIndexBackdrop";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { useCinematicDialog } from "@/components/home/useCinematicDialog";
-import { LammaDetails, LammaMedia } from "./LammaProject";
+import { LammaDetails } from "./LammaProject";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { showcaseProjects, projectAnchor, projectSlug } from "@/data/showcase-projects";
 import type { Lang } from "@/i18n/dictionaries";
 import type { RemoteContent } from "@/lib/content";
-import { projectMedia, ProjectLinks, ProjectStatusBadge, type Project } from "./ProjectPresentation";
+import { projectMedia, ProjectLinks, ProjectStatusBadge, raqibPhone, type Project } from "./ProjectPresentation";
 import { ProjectVisual } from "./ProjectVisual";
 import { useCinematicReveals } from "@/components/home/useCinematicReveals";
 import { techLogo } from "@/data/techLogos";
@@ -73,12 +73,12 @@ function ProjectCard({ project, featured, lang, hidden, ordinal }: {
     <article id={anchor} tabIndex={-1} hidden={hidden} aria-labelledby={anchor + "-title"}
       className="work-card proof-project" data-featured={featured} data-cinema-reveal="service" style={{ "--section-delay": `${Math.min(Math.max(ordinal - 1, 0), 3) * 120}ms` } as CSSProperties}>
       <div className="proof-project-media">
-        {project.lamma ? <LammaMedia lang={lang} /> : <ProjectVisual source={projectMedia(project)} title={project.title} category={project.category}
-          caption={`${words.preview} · ${project.title}`} phone={project.phone} wide={featured} />}
+        <ProjectVisual source={projectMedia(project)} title={project.title} category={project.category}
+          caption={`${words.preview} · ${project.title}`} phone={project.phone ?? (project.raqib ? raqibPhone : undefined)} wide={featured} />
       </div>
       <div className="work-card-body proof-project-body">
         <div className="proof-project-meta">
-          <span aria-hidden="true">{String(ordinal).padStart(2,"0")}</span>
+          {featured && <span className="proof-featured-label">{words.featured}</span>}
           <span>{project.category}</span>
           {project.year && <span>{project.year}</span>}
           <ProjectStatusBadge project={project} lang={lang} />
@@ -93,12 +93,12 @@ function ProjectCard({ project, featured, lang, hidden, ordinal }: {
           </ul>
         </div>}
         <div className="work-card-actions">
-          {project.lamma ? <LammaActions project={project} lang={lang} /> :
-          <Button asChild className="proof-primary">
+          {project.lamma && <LammaActions project={project} lang={lang} />}
+          <Button asChild className={project.lamma ? "proof-case-action" : "proof-primary"}>
             <Link href={href} aria-label={`${words.study} · ${project.title}`}>
               {words.study}
             </Link>
-          </Button>}
+          </Button>
           <ProjectLinks project={project} lang={lang} />
         </div>
       </div>
@@ -110,8 +110,7 @@ export default function EditorialProjects({ content }: { content: RemoteContent 
   const { lang } = useLanguage();
   const words = copy[lang];
   const projects = useMemo(() => showcaseProjects(content, lang), [content, lang]);
-  const featured = projects.find(project => project.lamma && project.featured) ||
-    projects.find(project => project.featured && project.gallery.length) || projects.find(project => project.raqib);
+  const featured = projects.find(project => project.budi);
   const ordered = featured ? [featured, ...projects.filter(project => project !== featured)] : projects;
   const [filter, setFilter] = useState<string | null>(null);
   const section = useRef<HTMLElement>(null);
@@ -184,7 +183,7 @@ export default function EditorialProjects({ content }: { content: RemoteContent 
           )}
           <div className="proof-project-grid">
             {ordered.map(project => (
-              <ProjectCard key={project.key} project={project} featured={project === featured && !active}
+              <ProjectCard key={project.key} project={project} featured={project === featured}
                 lang={lang} hidden={!ordinals.has(project.key)} ordinal={ordinals.get(project.key) ?? 0} />
             ))}
           </div>

@@ -95,7 +95,6 @@
 .proof-skill-grid > li[hidden] { display:none; }
 .proof-skill-card { position:relative; display:grid; grid-template-rows:52px auto auto; align-content:center; justify-items:center; gap:.45rem; width:100%; min-height:144px; height:100%; padding:.85rem .45rem; border:1px solid var(--cinema-line); border-radius:10px; background:#111114; text-align:center; transition:transform 230ms ease-out,border-color 230ms ease-out; }
 button.proof-skill-card { cursor:pointer; }
-button.proof-skill-card:is(:hover,:focus-visible) { border-color:#c6ff00a0; transform:translateY(-2px); }
 .proof-skill-logo { width:52px; height:52px; display:grid; place-items:center; }
 .proof-skill-logo :is(img,svg) { width:44px; height:44px; object-fit:contain; }
 .proof-skill-logo span { display:grid; place-items:center; }
@@ -111,22 +110,46 @@ button.proof-skill-card:is(:hover,:focus-visible) { border-color:#c6ff00a0; tran
 @media(max-width:650px) { .proof-skill-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:270px) { .proof-skill-grid { grid-template-columns:minmax(0,1fr); } }
 
-.proof-skill-card {
-  background: radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--skill-brand,#ddd) 12%,transparent),transparent 67%),linear-gradient(145deg,#19191e,#101013);
-  box-shadow: inset 0 1px #ffffff0c;
+button.proof-skill-card {
+  isolation: isolate;
+  grid-template-rows: 48px minmax(2.3em, auto) 1.4rem;
+  min-height: 128px;
+  border-color: #f3f1ea26;
+  background: linear-gradient(144deg,#1b1a20bf,#0e0e13ee);
+  box-shadow: inset 0 1px #ffffff0d;
+  transition: border-color 180ms ease-out, translate 180ms ease-out;
 }
-button.proof-skill-card:is(:hover,:focus-visible) { border-color: var(--cinema-line); transform: none; }
-.proof-skill-grid li:focus-within .proof-skill-card:focus-visible {
-  border-color: var(--skill-brand); background-color: #19191e;
+.proof-skill-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 8%, color-mix(in srgb,var(--skill-brand) 52%,transparent), transparent 78%);
+  opacity: .18;
+  transition: opacity 180ms ease-out;
 }
+.proof-skill-logo { transition: opacity 180ms ease-out; }
+.proof-skill-grid:has(.proof-skill-card:focus-visible) .proof-skill-card:not(:focus-visible) .proof-skill-logo { opacity: .58; }
+.proof-skill-grid:has(.proof-skill-card:focus-visible) .proof-skill-card:not(:focus-visible)::before { opacity: .035; }
+.proof-skill-grid button.proof-skill-card:focus-visible {
+  border-color: var(--skill-brand);
+  outline: 2px solid var(--cinema-highlight);
+  outline-offset: 3px;
+  transform: none;
+}
+.proof-skill-card:focus-visible::before { opacity: .55; }
 @media (hover:hover) and (pointer:fine) {
-  .proof-skill-grid:has(.proof-skill-card:hover) .proof-skill-card:focus-visible:not(:hover) { border-color: var(--cinema-line); }
-  .proof-skill-grid .proof-skill-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--skill-brand);
-    background: radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--skill-brand) 26%,transparent),transparent 72%),#18181b;
-    box-shadow: inset 0 1px #ffffff20,0 6px 20px #0006;
-  }
+  .proof-skill-grid:has(.proof-skill-card:hover) .proof-skill-card:not(:hover) .proof-skill-logo { opacity: .58; }
+  .proof-skill-grid:has(.proof-skill-card:hover) .proof-skill-card:not(:hover)::before { opacity: .035; }
+  .proof-skill-grid:has(.proof-skill-card:hover) .proof-skill-card:hover .proof-skill-logo { opacity: 1; }
+  .proof-skill-grid:has(.proof-skill-card:hover) .proof-skill-card:hover::before { opacity: .55; }
+  .proof-skill-grid button.proof-skill-card:hover { border-color: var(--skill-brand); translate: 0 -2px; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proof-skill-card::before { transition: none; }
+  .proof-skill-grid button.proof-skill-card:hover { translate: none; }
 }
 .proof-skill-use { display: inline-flex; width: fit-content; padding: .18rem .5rem; border: 1px solid #c6ff0038; border-radius: 999px; color: #daf8a2; background: #11140c; font: 600 .72rem/1.45 var(--cinema-body); font-variant-numeric: tabular-nums; }
 .proof-skill-title, .proof-skill-dialog h4 { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem .85rem; }
@@ -153,6 +176,3 @@ button.proof-skill-card:is(:hover,:focus-visible) { border-color: var(--cinema-l
 .proof-certificates-empty svg { flex:none; color:var(--cinema-highlight); }
 .proof-certificates-empty h3 { font:400 clamp(1.4rem,4vw,2.6rem)/1.12 var(--cinema-display); }
 .proof-certificates-empty p { color:var(--cinema-muted); margin-block-start:.45rem; }
-@media (prefers-reduced-motion: reduce) {
-  .proof-skill-grid .proof-skill-card:hover { transform: none; }
-}

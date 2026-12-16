@@ -17,6 +17,11 @@ import { useCinematicDialog } from "./useCinematicDialog";
 import { useCinematicReveals } from "./useCinematicReveals";
 
 const icons = { build: Code2, system: GitBranch, care: Wrench };
+const audience = {
+  build: { en: "New websites and web apps", fr: "Nouveaux sites et applications web" },
+  system: { en: "Teams with fragmented workflows", fr: "Équipes aux processus dispersés" },
+  care: { en: "Existing sites and applications", fr: "Sites et applications existants" },
+} as const;
 const copy = {
   en: {
     eyebrow: "Services", title: "What I build.", count: "Services", detail: "View details",
@@ -67,7 +72,7 @@ export default function CinematicServices({ content, visibility, email }: {
           const Icon = icons[service.key];
           return <div className="cinema-service-entry" data-cinema-reveal="service" key={service.key} style={{ "--section-delay": `${index * 105}ms` } as CSSProperties}>
             <article id={`service-${service.key}`} className="cinema-service-card" aria-labelledby={`service-${service.key}-title`}>
-              <div className="cinema-service-meta"><span>{number.format(index + 1)}</span><Icon size={28} strokeWidth={1.5} aria-hidden="true" /></div>
+              <div className="cinema-service-meta"><span>{audience[service.key][lang]}</span><Icon size={28} strokeWidth={1.5} aria-hidden="true" /></div>
               <div><h3 id={`service-${service.key}-title`}>{localized.name}</h3><p>{localized.description}</p></div>
               <ul className="cinema-service-tech">
                 {skills.map(skill => <li key={skill.name}><TechnologyIcon name={skill.name} src={skill.logo} size={18} fallback={false} />{skill.name}</li>)}
@@ -77,6 +82,8 @@ export default function CinematicServices({ content, visibility, email }: {
                   flushSync(() => setSelected(service.key));
                   show(event.currentTarget);
                 }}>{text.detail}</button>
+              <a className="cinema-service-contact" href={visibility.contact ? `#${studioServiceContactAnchor(service.key)}` :
+                `mailto:${email}?subject=${encodeURIComponent(localized.name)}`}>{localized.action}</a>
             </article>
           </div>;
         })}

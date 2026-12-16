@@ -1,5 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+function continueRequest(req: NextRequest) {
+  const headers = new Headers(req.headers);
+  headers.set("x-budi-locale", req.nextUrl.pathname.split("/")[1] === "fr" ? "fr" : "en");
+  const response = NextResponse.next({ request: { headers } });
+  if (process.env.VERCEL_ENV === "preview") response.headers.set("X-Robots-Tag", "noindex");
+  return response;
+}
+
 function isLoopback(hostname: string): boolean {
   return (
     hostname === "localhost" ||
@@ -66,12 +74,12 @@ export function proxy(req: NextRequest): NextResponse {
     ?.split(",")[0]
     ?.trim()
     .toLowerCase();
-  if (forwardedProto === "https") return NextResponse.next();
+  if (forwardedProto === "https") return continueRequest(req);
 
   const { protocol, hostname } = req.nextUrl;
-  if (protocol !== "http:") return NextResponse.next();
+  if (protocol !== "http:") return continueRequest(req);
   if (isLoopback(hostname) || isPrivateLan(hostname)) {
-    return NextResponse.next();
+    return continueRequest(req);
   }
   const url = req.nextUrl.clone();
   url.protocol = "https:";

@@ -1,9 +1,9 @@
 import type { SitePayments } from "@/components/WorkStatus";
 
 export const supportProviders = [
-  { id:"vodafone", name:"Vodafone Cash", logo:"/icons/vodafone.svg", provider:"https://vf.eg/anavodafone" },
-  { id:"taptap", name:"TapTap Send", logo:"/icons/taptapsend.png", provider:"https://taptapsend.onelink.me/IzlH/6k2sqo8e" },
-  { id:"instapay", name:"InstaPay", logo:"/icons/InstaPay.png", provider:"https://www.instapay.eg/?lang=en#g" },
+  { id:"vodafone", name:"Vodafone Cash", logo:"/icons/vodafone.svg", color:"#e60000", provider:"https://vf.eg/anavodafone" },
+  { id:"taptap", name:"TapTap Send", logo:"/icons/taptapsend.png", color:"#00a665", provider:"https://taptapsend.onelink.me/IzlH/6k2sqo8e" },
+  { id:"instapay", name:"InstaPay", logo:"/icons/InstaPay.png", color:"#8250a9", provider:"https://www.instapay.eg/?lang=en#g" },
 ] as const;
 
 export type SupportMethodId = typeof supportProviders[number]["id"];
@@ -15,6 +15,8 @@ export function approvedInstaPayLink(value?: string) {
   return url.origin === "https://ipn.eg" && !url.username && !url.password && /^\/S\/[^/]+/.test(url.pathname)
     ? url.href : undefined;
 }
+
+export type PublicSupportMethod = ReturnType<typeof supportMethods>[number];
 
 export function supportMethods(payments: SitePayments, configuredWallet?: string, link?: string) {
   const candidate = configuredWallet?.trim();

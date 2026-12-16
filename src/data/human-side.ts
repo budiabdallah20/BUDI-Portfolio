@@ -73,6 +73,9 @@ export const nowContent: NowContent = {
 
 export const fileNowContent: NowContentSource = { read: () => nowContent };
 
+// Record the confirmed public launch as an ISO civil date when evidence is available.
+export const portfolioPublicLaunchDate: string | null = null;
+
 interface Device {
   name: Localized;
   category: Localized;

@@ -1,22 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Anton, Onest } from "next/font/google";
 import dynamic from "next/dynamic";
 import ErrorReporter from "@/components/ErrorReporter";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { availabilityFromSettings, paymentsFromSettings } from "@/components/WorkStatus";
+import { availabilityFromSettings } from "@/components/WorkStatus";
 import Certificates from "@/components/sections/Certificates";
 import { publishedCredentials } from "@/data/certificate-archive";
 import CinematicContact from "@/components/sections/CinematicContact";
-import CinematicSupport from "@/components/sections/CinematicSupport";
+import SupportEntry from "@/components/sections/SupportEntry";
 import CinematicFooter from "@/components/layout/CinematicFooter";
 import { isHomeAnchorVisible, type HomeVisibility } from "@/config/home-visibility";
 import { navLinks, profile } from "@/data/portfolio";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { RemoteContent } from "@/lib/content";
 import type { AcademicStatus } from "@/lib/education";
-import { getLenis } from "@/lib/smooth-scroll";
 import EditorialLoader from "./EditorialLoader";
 import WelcomeToast from "./WelcomeToast";
 import CinematicNavbar from "./CinematicNavbar";
@@ -30,12 +28,16 @@ import { useEditorialChapters } from "./useEditorialChapters";
 import { publishedProjectCount } from "./cinematic-counts";
 import { BookmarkNotice, SurpriseMe, useBookmark } from "./ExploreTools";
 import type { Destination } from "@/lib/explore-sections";
+import type { Localized } from "@/data/human-side";
+import { publicHttpsUrl } from "@/data/human-side";
+import { showcaseProjects, projectSlug } from "@/data/showcase-projects";
+import { editorialSkills } from "@/data/editorial-skills";
 import "./cinematic.css";
 import "./cinematic-developed.css";
 import "./beyond-ordinary.css";
+import "./refinement-sections.css";
 
 const RealtimeRefresh = dynamic(() => import("./RealtimeRefresh"), { ssr: false });
-const SmoothScroll = dynamic(() => import("./SmoothScroll"), { ssr: false });
 
 const anton = Anton({ subsets: ["latin"], weight: "400", display: "swap", variable: "--cinema-anton" });
 const onest = Onest({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--cinema-onest" });
@@ -62,17 +64,15 @@ const discovery: readonly Destination[] = [
   { id: "certificates", label: { en: "Certificates", fr: "Certificats" } },
 ];
 
-export default function EditorialLanding({ content, visibility, instaPayHref, academic, year, personal }: {
+export default function EditorialLanding({ content, visibility, academic, year, personal }: {
   content: RemoteContent | null;
   visibility: HomeVisibility;
-  instaPayHref?: string;
   academic: AcademicStatus;
   year: string;
-  personal: { now: ReactNode; prayer: ReactNode; gallery: ReactNode };
+  personal: { now: ReactNode; prayer: ReactNode; gallery: ReactNode; learning: readonly Localized[] };
 }) {
   const { lang } = useLanguage();
   const fr = lang === "fr";
-  const reducedMotion = useReducedMotion();
   const [entered, setEntered] = useState(false);
   const [animateEntrance, setAnimateEntrance] = useState(false);
   const complete = useCallback((playEntrance: boolean) => {
@@ -111,8 +111,23 @@ export default function EditorialLanding({ content, visibility, instaPayHref, ac
 
   const email = content?.settings?.contactEmail || profile.email;
   const projects = publishedProjectCount(content, lang);
+  const commands = useMemo(() => {
+    const fr = lang === "fr";
+    return [
+      ...(visibility.projects ? showcaseProjects(content, lang).flatMap(project => {
+        const keywords = project.tech.join(" ");
+        const repo = publicHttpsUrl(project.repo);
+        const demo = !project.demoComingSoon && publicHttpsUrl(project.demo);
+        return [
+          { label: project.title, href: `/${lang}/projects/${encodeURIComponent(projectSlug(project))}`, keywords },
+          ...(repo ? [{ label: `${project.title} · ${fr ? "Dépôt" : "Repository"}`, href: repo, keywords: keywords + " GitHub source" }] : []),
+          ...(demo ? [{ label: `${project.title} · ${fr ? "Démo" : "Live demo"}`, href: demo, keywords: keywords + " website" }] : []),
+        ];
+      }) : []),
+      ...(visibility.skills ? editorialSkills(content, lang).map(skill => ({ label: skill.name, href: "#" + skill.anchor, keywords: skill.technology })) : []),
+    ];
+  }, [content, lang, visibility.projects, visibility.skills]);
   const availability = availabilityFromSettings(content?.settings ?? null);
-  const payments = paymentsFromSettings(content?.settings ?? null);
   const connected = content !== null;
 
   useEffect(() => {
@@ -130,57 +145,38 @@ export default function EditorialLanding({ content, visibility, instaPayHref, ac
     }).catch(() => undefined);
   }, [connected]);
 
-  function followAnchor(event: MouseEvent<HTMLElement>) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (!(event.target instanceof Element)) return;
-    const hash = event.target.closest("a")?.getAttribute("href");
-    if (!hash?.startsWith("#")) return;
-    const target = document.getElementById(hash.slice(1));
-    if (!target) return;
-    const lenis = getLenis();
-    if (!lenis || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    event.preventDefault();
-    if (location.hash !== hash) history.pushState(null, "", hash);
-    lenis.scrollTo(target, { duration: 1.05 });
-    target.focus({ preventScroll: true });
-  }
-
   return (
     <div ref={page} className={`cinema-page ${anton.variable} ${onest.variable}`} data-entered={entered} data-entrance={animateEntrance}>
       {entered && <RealtimeRefresh />}
       <ErrorReporter />
-      {entered && !reducedMotion && <SmoothScroll ready />}
       {!entered && <EditorialLoader onReady={complete} />}
-      {entered && bookmark.loaded && !bookmark.returning && <WelcomeToast />}
       {entered && bookmark.destination && <BookmarkNotice lang={lang} id={bookmark.destination} dismiss={bookmark.dismiss} clear={bookmark.clear} />}
       <noscript><style>{".cinema-loader{display:none!important}.cinema-burger{display:none!important}.cinema-header{position:relative!important}.cinema-header-inner{display:flex!important;flex-wrap:wrap}.cinema-desktop{display:flex!important;flex-wrap:wrap}.cinema-scene{padding-block-start:1rem!important}"}</style></noscript>
       <div data-cinematic-page-content>
         <a className="cinema-skip" href="#content">{fr ? "Aller au contenu" : "Skip to content"}</a>
+        {entered && bookmark.loaded && !bookmark.returning && <WelcomeToast />}
 
-        <CinematicNavbar header={header} floating={floating} anchor={personalAnchors[anchor] ?? anchor} visibility={visibility}
-          onAnchor={followAnchor} />
+        <CinematicNavbar header={header} floating={floating} anchor={personalAnchors[anchor] ?? anchor} visibility={visibility} commands={commands} email={email} />
         <main id="content" tabIndex={-1}>
           {content?.settings?.maintenance && <p className="cinema-maintenance">{fr ? "Site en maintenance" : "Site maintenance in progress"}</p>}
-          <div onClick={followAnchor}>
-            <CinematicHero entered={entered} visibility={visibility} email={email} now={personal.now}
-              explore={<SurpriseMe lang={lang} active={anchor} destinations={[...destinations, { id: "budi-now", label: { en: "Currently Building", fr: "En développement" } }]} />}
-              availability={content?.settings?.workStatus ? availability : undefined}
-              projects={projects} certificates={publishedCredentials.length} />
-          </div>
+          <CinematicHero entered={entered} visibility={visibility} email={email} now={personal.now}
+            explore={<SurpriseMe lang={lang} active={anchor} destinations={[...destinations, { id: "budi-now", label: { en: "Currently Building", fr: "En développement" } }]} />}
+            availability={content?.settings?.workStatus ? availability : undefined}
+            projects={projects} certificates={publishedCredentials.length} />
 
           {visibility.about && <CinematicAbout academic={academic} email={email} image={content?.settings?.aboutImage || aboutPortraitPath}
-            contactHref={visibility.contact ? "#contact" : "mailto:" + email} projectsVisible={visibility.projects} />}
+            learning={personal.learning} contactHref={visibility.contact ? "#contact" : "mailto:" + email} projectsVisible={visibility.projects} />}
           <CinematicServices content={content} visibility={visibility} email={email} />
           {visibility.projects && <EditorialProjects content={content} />}
           {visibility.skills && <EditorialSkills content={content} />}
           {personal.gallery}
           {visibility.certificates && <Certificates />}
           {visibility.contact && <CinematicContact email={email} availability={content?.settings?.workStatus ? availability : undefined} />}
-          {visibility.contact && <CinematicSupport payments={payments} wallet={content?.settings?.vodafoneNumber} instaPayHref={instaPayHref} />}
-          {personal.prayer}
+          {visibility.contact && <SupportEntry lang={lang} />}
+          {!visibility.footer && personal.prayer}
         </main>
       </div>
-      {visibility.footer && <CinematicFooter academic={academic} year={year} visibility={visibility} />}
+      {visibility.footer && <CinematicFooter academic={academic} year={year} visibility={visibility}>{personal.prayer}</CinematicFooter>}
     </div>
   );
 }

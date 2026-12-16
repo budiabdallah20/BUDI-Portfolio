@@ -1,53 +1,49 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { X } from "lucide-react";
 import BrandSignature from "@/components/BrandSignature";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { greetingPeriod } from "./HeroPresence";
 import "./welcome-toast.css";
 
 const copy = {
   en: {
-    title: "Welcome to my digital world.",
-    lines: ["Built with passion.", "Designed with purpose.", "Driven by curiosity."],
-    story: "Every project is more than a collection of code. It is a chapter in a journey of learning, dedication and ambition.",
-    name: "I’m Mohamed Abdallah — BUDI.",
-    belief: "A developer, a creator, and someone who believes that meaningful things are built with both the mind and the heart.",
-    closing: "Welcome to my world.",
+    hello: "Hello, Explorer.",
+    sunrise: "Good morning, Explorer.",
+    afternoon: "Good afternoon, Explorer.",
+    evening: "Good evening, Explorer.",
+    night: "Welcome, night owl.",
+    message: "Welcome to my digital space, where curiosity meets creativity and ideas become experiences.",
+    closing: "Enjoy the journey.",
     dismiss: "Dismiss welcome message",
   },
   fr: {
-    title: "Bienvenue dans mon univers numérique.",
-    lines: ["Créé avec passion.", "Conçu avec intention.", "Guidé par la curiosité."],
-    story: "Chaque projet représente bien plus que du code. C’est un chapitre d’un parcours fait d’apprentissage, d’engagement et d’ambition.",
-    name: "Je suis Mohamed Abdallah — BUDI.",
-    belief: "Développeur et créateur, je crois que les choses qui comptent se construisent autant avec l’esprit qu’avec le cœur.",
-    closing: "Bienvenue dans mon univers.",
+    hello: "Bienvenue, explorateur.",
+    sunrise: "Bonjour, explorateur.",
+    afternoon: "Bon après-midi, explorateur.",
+    evening: "Bonsoir, explorateur.",
+    night: "Bienvenue, oiseau de nuit.",
+    message: "Bienvenue dans mon univers numérique, où la curiosité rencontre la créativité et où les idées prennent vie.",
+    closing: "Bonne exploration.",
     dismiss: "Fermer le message de bienvenue",
-  },
-  ar: {
-    title: "أهلًا بك في عالمي الرقمي.",
-    lines: ["صُنعت بشغف.", "وصُممت بهدف.", "ويقودها الفضول والطموح."],
-    story: "كل مشروع هنا ليس مجرد سطور برمجية، بل فصل من رحلة مليئة بالتعلم والتجارب والإصرار.",
-    name: "أنا محمد عبدالله — BUDI.",
-    belief: "مطور، وصانع أفكار، ومؤمن بأن أجمل الأشياء تُبنى بالعقل والقلب معًا.",
-    closing: "أهلًا بك في عالمي.",
-    dismiss: "إغلاق رسالة الترحيب",
   },
 } as const;
 
-const duration = 32000;
+const duration = 6500;
+const exitDuration = 180;
 const sessionKey = "budi-signature-welcome";
 let shownInDocument = false;
 
 export default function WelcomeToast() {
   const { lang } = useLanguage();
+  const [period, setPeriod] = useState<ReturnType<typeof greetingPeriod> | null>(null);
   const [phase, setPhase] = useState<"hidden" | "visible" | "leaving">("hidden");
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [arabicPreferred, setArabicPreferred] = useState(false);
-  const language = lang === "en" && arabicPreferred ? "ar" : lang;
-  const t = copy[language];
+  const remaining = useRef(duration);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const t = copy[lang];
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -56,61 +52,85 @@ export default function WelcomeToast() {
       try {
         if (sessionStorage.getItem(sessionKey)) return;
         sessionStorage.setItem(sessionKey, "1");
-      } catch { /* The document flag covers navigation when storage is unavailable. */ }
+      } catch { /* The document flag also covers browsers with storage disabled. */ }
       shownInDocument = true;
-      setArabicPreferred(/^ar(?:-|$)/i.test(navigator.language));
+      setPeriod(greetingPeriod(new Date().getHours()));
       setPhase("visible");
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
+  const paused = focused || hovered;
   useEffect(() => {
-    if (phase === "hidden") return;
     if (phase === "leaving") {
-      const animationTime = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200;
-      const timer = window.setTimeout(() => setPhase("hidden"), animationTime);
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const timer = window.setTimeout(() => setPhase("hidden"), reduce ? 0 : exitDuration);
       return () => window.clearTimeout(timer);
     }
-    const dismiss = () => setPhase("leaving");
+    if (phase !== "visible") return;
+    const beginExit = () => setPhase("leaving");
+    function dismiss() {
+      if (focused) previousFocus.current?.focus({ preventScroll: true });
+      beginExit();
+    }
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) dismiss();
+      if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector("dialog[open]")) dismiss();
     };
-    const timer = focused || hovered ? undefined : window.setTimeout(dismiss, duration);
     const onScroll = () => {
-      if (window.scrollY > window.innerHeight / 2) dismiss();
+      if (!focused && window.scrollY > window.innerHeight / 2) dismiss();
     };
+
+    const started = performance.now();
+    const timer = paused ? undefined : window.setTimeout(dismiss, remaining.current);
     document.addEventListener("keydown", onKey);
-    window.addEventListener("hashchange", dismiss);
+    window.addEventListener("hashchange", beginExit);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      window.clearTimeout(timer);
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+        remaining.current = Math.max(0, remaining.current - (performance.now() - started));
+      }
       document.removeEventListener("keydown", onKey);
-      window.removeEventListener("hashchange", dismiss);
+      window.removeEventListener("hashchange", beginExit);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [phase, focused, hovered]);
+  }, [phase, focused, paused]);
 
-  if (phase === "hidden") return null;
+  const active = period !== null && phase !== "hidden";
 
   return (
-    <aside className="signature-welcome budi-brand" data-phase={phase} lang={language} dir={language === "ar" ? "rtl" : "ltr"}
-      aria-labelledby="welcome-title" aria-hidden={phase === "leaving"} inert={phase === "leaving"}
-      onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)} onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-      }}>
-      <button type="button" className="signature-welcome-close" onClick={() => setPhase("leaving")} aria-label={t.dismiss}>
-        <X size={18} aria-hidden="true" />
-      </button>
-      <BrandSignature variant="mark" />
-      <div className="signature-welcome-copy" tabIndex={0} data-lenis-prevent>
-        <p className="signature-welcome-title" id="welcome-title">{t.title}</p>
-        <p className="signature-welcome-lines">{t.lines.map(line => <span key={line}>{line}</span>)}</p>
-        <p>{t.story}</p>
-        <p className="signature-welcome-name"><strong>{t.name}</strong></p>
-        <p>{t.belief}</p>
-        <p className="signature-welcome-ending">{t.closing}</p>
-      </div>
-    </aside>
+    <>
+      <span className="sr-only" role="status" lang={lang}>
+        {phase === "visible" && period !== null ? `${t[period]} ${t.message}` : ""}
+      </span>
+      {active && <aside className="signature-welcome budi-brand" data-phase={phase} data-paused={paused} lang={lang}
+        aria-labelledby="welcome-title" aria-hidden={phase === "leaving"} inert={phase === "leaving"}
+        style={{ "--welcome-duration": duration + "ms", "--welcome-exit": exitDuration + "ms" } as CSSProperties}
+        onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }}
+        onPointerLeave={() => setHovered(false)}>
+        <div className="signature-welcome-brand" aria-hidden="true">
+          <BrandSignature variant="mark" />
+          <span>BUDI Portfolio</span>
+        </div>
+        <div className="signature-welcome-copy">
+          <p className="signature-welcome-title" id="welcome-title">{t[period]}</p>
+          <p>{t.message}</p>
+          <p className="signature-welcome-ending">{t.closing}</p>
+        </div>
+        <button type="button" className="signature-welcome-close" aria-label={t.dismiss}
+          onFocus={event => {
+            previousFocus.current = event.relatedTarget instanceof HTMLElement ? event.relatedTarget : null;
+            setFocused(true);
+          }}
+          onBlur={() => setFocused(false)}
+          onClick={() => {
+            previousFocus.current?.focus({ preventScroll: true });
+            setPhase("leaving");
+          }}>
+          <X size={18} aria-hidden="true" />
+        </button>
+        <div className="signature-welcome-progress" aria-hidden="true" />
+      </aside>}
+    </>
   );
 }

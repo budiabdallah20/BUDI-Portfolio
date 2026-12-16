@@ -10,7 +10,7 @@ import Hero from "@/components/home/Hero";
 import RealtimeRefresh from "@/components/home/RealtimeRefresh";
 import ErrorReporter from "@/components/ErrorReporter";
 import type { RemoteContent } from "@/lib/content";
-import { availabilityFromSettings, paymentsFromSettings } from "@/components/WorkStatus";
+import { availabilityFromSettings } from "@/components/WorkStatus";
 import About from "@/components/sections/About";
 import AboutManifesto from "@/components/sections/AboutManifesto";
 import "@/components/museum/egyptian.css";
@@ -55,13 +55,12 @@ function shouldSkipIntro(): boolean {
 }
 
 export default function HomeShell({ content, visibility }: { content: RemoteContent | null; visibility: HomeVisibility }): React.JSX.Element {
-  const fullHome = Object.values(visibility).every(Boolean);
+  const fullHome = visibility.about && visibility.projects && visibility.skills && visibility.contact && visibility.footer;
   const showLoader = content?.settings?.showLoader !== false;
   const maintenance = content?.settings?.maintenance === true;
   const contactEmail = content?.settings?.contactEmail || undefined;
   /** Dashboard-owned badges — one switch drives navbar, footer, about, contact. */
   const availability = availabilityFromSettings(content?.settings ?? null);
-  const payments = paymentsFromSettings(content?.settings ?? null);
   const rawSettings = (content?.settings ?? null) as unknown as Record<string, unknown> | null;
   const siteVerified = rawSettings?.siteVerified !== false;
   const verificationBadges = Array.isArray(rawSettings?.verificationBadges)
@@ -214,7 +213,7 @@ export default function HomeShell({ content, visibility }: { content: RemoteCont
           contactHref={visibility.contact ? "#contact" : undefined} projectsVisible={visibility.projects} />}
         <Museum content={content} visibility={visibility} />
         {fullHome && <AboutManifesto />}
-        {visibility.contact && <Contact email={contactEmail} availability={availability} payments={payments} siteVerified={siteVerified} verificationBadges={verificationBadges} />}
+        {visibility.contact && <Contact email={contactEmail} availability={availability} siteVerified={siteVerified} verificationBadges={verificationBadges} />}
       </main>
       {visibility.footer && <Footer image={content?.settings?.aboutImage || undefined} email={contactEmail} availability={availability} visibility={visibility} />}
     </div>

@@ -1,19 +1,19 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import Image from "next/image";
 
 import BrandSignature from "@/components/BrandSignature";
 import { FooterDetails } from "@/components/personal/BeyondOrdinary";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useCinematicReveals } from "@/components/home/useCinematicReveals";
-import { homeSectionHref, type HomeVisibility } from "@/config/home-visibility";
+import { homeSectionHref, isHomeAnchorVisible, type HomeVisibility } from "@/config/home-visibility";
 import { navLinks, personal, profile, socialLinks } from "@/data/portfolio";
 import type { AcademicStatus } from "@/lib/education";
 import "../sections/cinematic-finale.css";
 
-export default function CinematicFooter({ academic, year, visibility }: {
-  academic: AcademicStatus; year: string; visibility: HomeVisibility;
+export default function CinematicFooter({ academic, year, visibility, children }: {
+  academic: AcademicStatus; year: string; visibility: HomeVisibility; children: ReactNode;
 }) {
   const { lang, t } = useLanguage();
   const fr = lang === "fr";
@@ -39,8 +39,8 @@ export default function CinematicFooter({ academic, year, visibility }: {
         <nav aria-label={fr ? "Navigation du pied de page" : "Footer navigation"}>
           <h2>{fr ? "Navigation" : "Explore"}</h2>
           <ul className="finale-footer-nav">
-            {navLinks.map(item => <li key={item.id}><a href={homeSectionHref(item.href,visibility)}>{t.nav[item.id]}</a></li>)}
-            <li><a href={homeSectionHref("#support", visibility, "contact")}>{fr ? "Soutien" : "Support"}</a></li>
+            {navLinks.filter(item => isHomeAnchorVisible(item.href, visibility)).map(item => <li key={item.id}><a href={item.href}>{t.nav[item.id]}</a></li>)}
+            <li><a href={`/${lang}/support`}>{fr ? "Soutien" : "Support"}</a></li>
             <li><a href="#budi-now">BUDI Now</a></li>
             <li><a href={homeSectionHref("#my-setup", visibility, "about")}>{fr ? "Mon espace de travail" : "My Setup"}</a></li>
             <li><a href="#father-prayer">{fr ? "Une prière pour mon père" : "A Prayer for My Father"}</a></li>
@@ -69,6 +69,7 @@ export default function CinematicFooter({ academic, year, visibility }: {
           <a className="finale-footer-contact" href={homeSectionHref("#contact",visibility)}>{t.nav.contact}</a>
         </div>
       </div>
+      {children}
       <div className="finale-footer-legal">
         <p>© {year} {profile.name}</p>
         <div>

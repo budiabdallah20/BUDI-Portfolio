@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import dynamicComponent from "next/dynamic";
 import EditorialLanding from "@/components/home/EditorialLanding";
-import { siteConfig } from "@/config/site";
+import { homeMetadata } from "@/lib/public-metadata";
+import LinkedData from "@/components/seo/LinkedData";
+import { profileLinkedData } from "@/lib/linked-data";
 import { completeHomeVisibility } from "@/config/home-visibility";
-import { fetchContent } from "@/lib/content";
-import { approvedInstaPayLink } from "@/data/support-methods";
+import { fetchContent, homeContent } from "@/lib/content";
 import { getAcademicStatus } from "@/lib/education";
 import { isLang } from "@/i18n/dictionaries";
 import { siteNowContent } from "@/lib/budi-now-content";
@@ -38,23 +39,7 @@ export async function generateMetadata({
   params: Promise<LangRouteParams>;
 }): Promise<Metadata> {
   const { lang } = await params;
-  const valid = isLang(lang) ? lang : "en";
-  return {
-    title: siteConfig.title,
-    description: siteConfig.description,
-    alternates: {
-      canonical: `${siteConfig.url}/${valid}`,
-      languages: {
-        en: `${siteConfig.url}/en`,
-        fr: `${siteConfig.url}/fr`,
-        "x-default": `${siteConfig.url}/en`,
-      },
-    },
-    openGraph: {
-      locale: valid === "fr" ? "fr_FR" : "en_US",
-      url: `${siteConfig.url}/${valid}`,
-    },
-  };
+  return isLang(lang) ? homeMetadata(lang) : {};
 }
 
 export default async function HomePage({
@@ -66,15 +51,16 @@ export default async function HomePage({
   if (lang === "ar") redirect("/en");
   if (!isLang(lang)) notFound();
   const visibility = completeHomeVisibility;
-  const instaPayHref = approvedInstaPayLink(process.env.BUDI_INSTAPAY_LINK);
-  if (process.env.BUDI_PORTFOLIO_LAYOUT === "legacy") return <LegacyHome content={await fetchContent()} visibility={visibility} />;
-  const [content, now, preview] = await Promise.all([fetchContent(), siteNowContent.read(), previewMemoryPhotos()]);
+  const profile = <LinkedData value={profileLinkedData(lang)} />;
+  if (process.env.BUDI_PORTFOLIO_LAYOUT === "legacy") return <>{profile}<LegacyHome content={homeContent(await fetchContent())} visibility={visibility} /></>;
+  const [content, now, preview] = await Promise.all([fetchContent({ engagement: false }), siteNowContent.read(), previewMemoryPhotos()]);
   const photos = lifeInFramesEnabled ? (preview.length ? preview : approvedMemoryPhotos) : [];
-  return <EditorialLanding content={content} visibility={visibility} instaPayHref={instaPayHref} academic={getAcademicStatus()}
+  return <>{profile}<EditorialLanding content={homeContent(content)} visibility={visibility} academic={getAcademicStatus()}
     year={new Intl.DateTimeFormat("en", { timeZone: "Africa/Cairo", year: "numeric" }).format()}
     personal={{
+      learning: now.learning,
       now: <BudiNow lang={lang} data={now} />,
       prayer: <Prayer lang={lang} />,
       gallery: photos.length ? <LifeInFrames photos={photos} lang={lang} preview={preview.length > 0} /> : null,
-    }} />;
+    }} /></>;
 }

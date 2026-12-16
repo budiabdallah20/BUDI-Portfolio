@@ -13,6 +13,7 @@ import CinematicCount from "./CinematicCount";
 import { useCinematicDepth } from "./useCinematicDepth";
 
 const portraitPath = "/images/general/editorial-portrait-refined.webp";
+const compactPortraitPath = "/images/general/editorial-portrait-refined-480.webp";
 const fallbackPortrait = "/images/general/editorial-portrait.webp";
 
 function delay(value: number): CSSProperties {
@@ -30,7 +31,7 @@ function Status({ availability }: { availability?: SiteAvailability }) {
     <a href={profile.locationHref} target="_blank" rel="noopener noreferrer">{lang === "fr" ? "Suez, Égypte" : "Suez, Egypt"}</a>
     <p id="cairo-clock" tabIndex={-1}>{lang === "fr" ? "Heure locale" : "Local time"} <time dateTime={now?.toISOString()}>{time ?? "—:—"}</time></p>
     {availability && <p className="cinema-availability" data-available={availability.status === "available"}>
-      <i aria-hidden="true" />
+      <span className="cinema-availability-dot" aria-hidden="true" />
       <span>{workLabel(availability, lang, t.hero)}{workDeadlineSuffix(availability, lang)}</span>
     </p>}
   </div>;
@@ -51,8 +52,6 @@ export default function CinematicHero({ entered, visibility, email, availability
   const [photo, setPhoto] = useState<string | null>(portraitPath);
   const section = useRef<HTMLElement>(null);
   const art = useRef<HTMLDivElement>(null);
-  const actionRegion = useRef<HTMLDivElement>(null);
-  const primaryAction = useRef<HTMLAnchorElement>(null);
   const role = t.hero.roles[1];
   const roleLines = fr ? ["Développeur", "Frontend"] : role.title.split(" ");
   const links = socialLinks.filter(link => /^(https:\/\/|mailto:)/i.test(link.href))
@@ -61,12 +60,12 @@ export default function CinematicHero({ entered, visibility, email, availability
   useEffect(() => {
     const node = section.current;
     if (!entered || !node) return;
-    const motion = matchMedia("(prefers-reduced-motion: no-preference) and (min-width: 1024px)");
+    const motion = matchMedia("(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (pointer: fine)");
     let frame = 0;
     let visible = false;
     const paint = () => {
       frame = 0;
-      const distance = Math.max(0, Math.min(36, window.scrollY * .09));
+      const distance = Math.max(0, Math.min(22, window.scrollY * .06));
       node.style.setProperty("--name-drift", `${-distance}px`);
       node.style.setProperty("--portrait-drift", `${-distance * .36}px`);
     };
@@ -105,8 +104,7 @@ export default function CinematicHero({ entered, visibility, email, availability
     };
   }, [entered]);
 
-  useCinematicDepth(section, art, 8);
-  useCinematicDepth(actionRegion, primaryAction, 4);
+  useCinematicDepth(section, art, 6);
 
   function social(link: (typeof links)[number]) {
     if (!link.image) return <a key={link.label} href={link.href} aria-label={link.label} data-tooltip={link.label}
@@ -152,16 +150,21 @@ export default function CinematicHero({ entered, visibility, email, availability
             </span></span>
           </h1>
           {photo && <figure className="cinema-portrait">
-            <div className="cinema-portrait-depth"><Image className="cinema-portrait-image" src={photo} width={800} height={759}
-              sizes="(max-width: 767px) 91vw, (max-width: 1023px) 58vw, 53vw" preload unoptimized alt={t.hero.photoAlt}
-              onError={() => setPhoto(photo === portraitPath ? fallbackPortrait : null)} /></div>
+            <div className="cinema-portrait-depth">
+              <picture>
+                {photo === portraitPath && <source media="(max-width: 767px)" sizes="91vw" srcSet={`${compactPortraitPath} 480w, ${portraitPath} 800w`} />}
+                <Image className="cinema-portrait-image" src={photo} width={800} height={759}
+                  loading="eager" fetchPriority="high" unoptimized alt={t.hero.photoAlt}
+                  onError={() => setPhoto(photo === portraitPath ? fallbackPortrait : null)} />
+              </picture>
+            </div>
           </figure>}
           {photo && <div className="cinema-base" aria-hidden="true" />}
         </div>
 
         <div className="cinema-actions">
-          <div ref={actionRegion} className="cinema-action-links cinema-rise" style={delay(550)}>
-            <a ref={primaryAction} className="cinema-primary" href={homeSectionHref(heroCopy.secondaryCta.href, visibility)}>
+          <div className="cinema-action-links cinema-rise" style={delay(550)}>
+            <a className="cinema-primary" href={homeSectionHref(heroCopy.secondaryCta.href, visibility)}>
               {fr ? "Explorer les projets" : "Explore projects"}
             </a>
             {explore}
@@ -178,8 +181,8 @@ export default function CinematicHero({ entered, visibility, email, availability
         <dl className="cinema-stats cinema-rise" style={delay(650)}>
           <div><dt><a href={homeSectionHref("#projects", visibility)}>{t.nav.projects}</a></dt>
             <dd><CinematicCount value={projects} entered={entered} /></dd></div>
-          <div><dt><a href={homeSectionHref("#certificates", visibility)}>{t.nav.certificates}</a></dt>
-            <dd><CinematicCount value={certificates} entered={entered} /></dd></div>
+          {visibility.certificates && <div><dt><a href="#certificates">{t.nav.certificates}</a></dt>
+            <dd><CinematicCount value={certificates} entered={entered} /></dd></div>}
         </dl>
       </div>
     </section>

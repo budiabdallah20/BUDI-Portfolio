@@ -1,195 +1,141 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Download, Languages, Mail, Search } from "lucide-react";
+import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { ArrowUpRight, Download, Languages, Mail, Search, X } from "lucide-react";
 import { isHomeAnchorVisible, type HomeVisibility } from "@/config/home-visibility";
-import { heroCopy, navLinks, profile } from "@/data/portfolio";
+import { siteConfig } from "@/config/site";
+import { heroCopy, navLinks, profile, socialLinks } from "@/data/portfolio";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { useBodyScrollLock, useTopmostEscape } from "@/hooks/useBodyScrollLock";
-import { cn } from "@/lib/utils";
+import { useCinematicDialog } from "@/components/home/useCinematicDialog";
+import { ShareFeedback, sharePublicUrl, type ShareStatus } from "./PortfolioShare";
+import "./command-center.css";
 
-interface CommandPaletteProps {
-  open: boolean;
-  visibility?: HomeVisibility;
-  onClose: () => void;
-}
+export type CommandTarget = { label: string; href: string; keywords?: string };
+type Item = { label: string; hint: string; keywords: string; href?: string; action?: () => void; icon?: typeof Search; download?: boolean };
 
-interface PaletteItem {
-  key: string;
-  label: string;
-  hint: string;
-  icon: "go" | "lang" | "mail" | "cv";
-  run: () => void;
-}
-
-export default function CommandPalette({ open, onClose, visibility }: CommandPaletteProps): React.JSX.Element {
-  const { t, lang, switchLanguage } = useLanguage();
-  const [query, setQuery] = useState("");
-  const [cursor, setCursor] = useState(0);
-  const [copied, setCopied] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const items = useMemo<PaletteItem[]>(() => {
-    const goTo = (href: string) => (): void => {
-      onClose();
-      document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
-    };
-    return [
-      ...navLinks.filter(link => isHomeAnchorVisible(link.href, visibility)).map((link, i) => ({
-        key: `go-${link.id}`,
-        label: t.nav[link.id],
-        hint: `0${i + 1}`,
-        icon: "go" as const,
-        run: goTo(link.href),
-      })),
-      {
-        key: "lang",
-        label: lang === "en" ? t.controls.switchToFrench : t.controls.switchToEnglish,
-        hint: lang === "en" ? "FR" : "EN",
-        icon: "lang" as const,
-        run: (): void => {
-          switchLanguage(lang === "en" ? "fr" : "en");
-        },
-      },
-      {
-        key: "mail",
-        label: copied ? t.hero.card.copied : t.hero.card.copyEmail,
-        hint: "✉",
-        icon: "mail" as const,
-        run: (): void => {
-          try {
-            void navigator.clipboard?.writeText(profile.email);
-          } catch {
-            /* clipboard unavailable — address is still shown */
-          }
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1600);
-        },
-      },
-      {
-        key: "cv",
-        label: t.hero.downloadCv,
-        hint: "PDF",
-        icon: "cv" as const,
-        run: (): void => {
-          onClose();
-          const a = document.createElement("a");
-          a.href = heroCopy.tertiaryCta.href;
-          a.download = "";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-        },
-      },
-    ];
-  }, [t, lang, switchLanguage, onClose, copied, visibility]);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter((item) => item.label.toLowerCase().includes(q));
-  }, [items, query]);
-
-  useBodyScrollLock(open);
-  useTopmostEscape(open, onClose);
-
+export function useCommandShortcut(setOpen: (open: boolean) => void) {
   useEffect(() => {
-    if (!open) return;
-    setQuery("");
-    setCursor(0);
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 60);
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "ArrowDown") {
-        event.preventDefault();
-        setCursor((c) => (filtered.length === 0 ? 0 : (c + 1) % filtered.length));
-      }
-      if (event.key === "ArrowUp") {
-        event.preventDefault();
-        setCursor((c) => (filtered.length === 0 ? 0 : (c - 1 + filtered.length) % filtered.length));
-      }
-      if (event.key === "Enter") filtered[cursor]?.run();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey ||
+          !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      if (event.target instanceof Element && event.target.closest("input,textarea,select,[contenteditable]:not([contenteditable=false]),[role=textbox]")) return;
+      if (document.querySelector("dialog[open]") || document.querySelector("[data-cinematic-page-content][inert]")) return;
+      event.preventDefault();
+      setOpen(true);
     };
     document.addEventListener("keydown", onKey);
-    return (): void => {
-      window.clearTimeout(timer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, filtered, cursor]);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [setOpen]);
+}
 
-  const icons = { go: ArrowUpRight, lang: Languages, mail: Mail, cv: Download } as const;
+export default function CommandPalette({ open, onClose, visibility, targets = [], email = profile.email, trigger }: {
+  open: boolean; onClose: () => void; visibility?: HomeVisibility;
+  targets?: readonly CommandTarget[]; email?: string; trigger?: RefObject<HTMLButtonElement | null>;
+}) {
+  const { t, lang, switchLanguage } = useLanguage();
+  const fr = lang === "fr";
+  const id = useId();
+  const panel = useCinematicDialog();
+  const list = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState("");
+  const [cursor, setCursor] = useState(0);
+  const [sharing, setSharing] = useState<ShareStatus>();
+  const shareUrl = `${siteConfig.url}/${lang}`;
+  const title = fr ? "Centre de commandes" : "Command Center";
+  const social = socialLinks.filter(link => link.label === "GitHub" || link.label === "LinkedIn");
+  const commands: Item[] = [
+    ...navLinks.filter(link => isHomeAnchorVisible(link.href, visibility)).map(link => ({
+      label: t.nav[link.id], hint: fr ? "Section" : "Section", keywords: link.id + " navigate navigation", href: link.href,
+    })),
+    { label: fr ? "Page de soutien" : "Support page", hint: fr ? "Page" : "Page", keywords: "donation support don", href: `/${lang}/support` },
+    { label: t.hero.downloadCv, hint: "CV", keywords: "resume résumé download télécharger", href: heroCopy.tertiaryCta.href, icon: Download, download: true },
+    ...social.map(link => ({ label: link.label, hint: fr ? "Profil public" : "Public profile", keywords: "code repo social", href: link.href })),
+    ...(/^[^\s?&#@]+@[^\s?&#@]+$/.test(email) ? [{ label: fr ? "Écrire à BUDI" : "Email BUDI", hint: "Email", keywords: "contact mail message", href: `mailto:${email}`, icon: Mail }] : []),
+    { label: fr ? "Passer en anglais" : "Switch to French", hint: fr ? "EN" : "FR", keywords: "language langue français english", action: () => switchLanguage(fr ? "en" : "fr", true), icon: Languages },
+    { label: fr ? "Partager le portfolio" : "Share portfolio", hint: fr ? "Lien public" : "Public link", keywords: "copy copier partager qr", action: () => { void sharePublicUrl(shareUrl).then(setSharing); } },
+    ...targets.map(target => ({ label: target.label, hint: target.href.startsWith("#") ? (fr ? "Compétence" : "Technology") : (fr ? "Projet" : "Project"),
+      keywords: target.keywords ?? "", href: target.href })),
+  ];
+  const normalize = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(lang);
+  const tokens = normalize(query).trim().split(/\s+/).filter(Boolean);
+  const filtered = commands.filter(item => tokens.every(token => normalize(item.label + " " + item.hint + " " + item.keywords).includes(token)));
+  const current = Math.min(cursor, Math.max(0, filtered.length - 1));
 
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Command palette"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          onClick={onClose}
-          className="fixed inset-0 z-[90] flex items-start justify-center bg-black/60 px-4 pt-[18vh] backdrop-blur-sm"
-        >
-          <motion.div
-            initial={{ opacity: 0, y: -14, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -14, scale: 0.98 }}
-            transition={{ duration: 0.22 }}
-            onClick={(e) => e.stopPropagation()}
-            className="glass w-full max-w-lg overflow-hidden border border-border"
-          >
-            <div className="flex items-center gap-3 border-b border-border px-4">
-              <Search className="h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
-              <input
-                ref={inputRef}
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setCursor(0);
-                }}
-                placeholder={lang === "fr" ? "Taper une commande…" : "Type a command…"}
-                aria-label={lang === "fr" ? "Recherche rapide" : "Quick search"}
-                className="h-12 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-faint"
-              />
-              <kbd className="hidden shrink-0 rounded border border-border px-1.5 py-0.5 font-mono text-[10px] text-faint sm:block">
-                ESC
-              </kbd>
-            </div>
-            <ul className="max-h-[40vh] overflow-y-auto p-2">
-              {filtered.length === 0 && (
-                <li className="px-3 py-6 text-center font-mono text-xs tracking-[0.2em] text-faint uppercase">
-                  —
-                </li>
-              )}
-              {filtered.map((item, i) => {
-                const Icon = icons[item.icon];
-                return (
-                  <li key={item.key}>
-                    <button
-                      type="button"
-                      onClick={item.run}
-                      onMouseMove={() => setCursor(i)}
-                      className={cn(
-                        "flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors duration-150",
-                        i === cursor ? "bg-accent/10 text-foreground" : "text-muted",
-                      )}
-                    >
-                      <Icon className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                      <span className="flex-1 truncate font-medium">{item.label}</span>
-                      <span className="font-mono text-[10px] tracking-[0.15em] text-faint uppercase">
-                        {item.hint}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+  useEffect(() => {
+    const active = document.activeElement;
+    if (open && !panel.dialog.current?.open) panel.show(active instanceof HTMLElement && active !== document.body ? active : trigger?.current ?? document.body);
+    if (!open && panel.dialog.current?.open) panel.close();
+  });
+
+  function run(item: Item) {
+    if (item.action) { item.action(); return; }
+    if (!item.href) return;
+    if (item.download) {
+      const link = document.createElement("a");
+      link.href = item.href;
+      link.download = "";
+      link.click();
+      panel.close();
+      return;
+    }
+    if (item.href.startsWith("#")) {
+      const target = document.getElementById(item.href.slice(1));
+      if (target) {
+        panel.close({ restoreFocus: false });
+        if (!target.hasAttribute("tabindex") && !target.matches("a,button,input")) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+        if (location.hash !== item.href) history.pushState(null, "", item.href);
+        window.dispatchEvent(new Event("hashchange"));
+        target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+        return;
+      }
+    }
+    panel.close();
+    location.assign(item.href);
+  }
+
+  return <dialog id="budi-command-center" className="command-center" ref={panel.dialog} aria-labelledby={id + "-title"} data-lenis-prevent
+    onPointerDown={panel.backdropStart} onClick={panel.backdropClick}
+    onKeyDown={event => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      panel.close();
+    }}
+    onClose={() => { panel.restore(); setQuery(""); setCursor(0); setSharing(undefined); onClose(); }}>
+    {open && <>
+    <header>
+      <h2 id={id + "-title"}>{title}</h2>
+      <button type="button" className="command-close" onClick={() => panel.close()} aria-label={fr ? "Fermer les commandes" : "Close commands"}><X size={20} aria-hidden="true" /></button>
+    </header>
+    <div className="command-query">
+      <Search size={20} aria-hidden="true" />
+      <input data-dialog-focus type="search" role="combobox" autoComplete="off" value={query} onChange={event => { setQuery(event.target.value); setCursor(0); setSharing(undefined); }}
+        aria-label={fr ? "Rechercher une commande" : "Search commands"} aria-controls={id + "-list"} aria-expanded={filtered.length > 0}
+        aria-activedescendant={filtered.length ? id + "-" + current : undefined}
+        placeholder={fr ? "Rechercher une commande…" : "Search commands…"}
+        onKeyDown={event => {
+          if (!filtered.length || event.nativeEvent.isComposing) return;
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            const next = (current + (event.key === "ArrowDown" ? 1 : -1) + filtered.length) % filtered.length;
+            setCursor(next);
+            list.current?.children[next]?.scrollIntoView({ block: "nearest", behavior: "instant" });
+          } else if (event.key === "Enter") { event.preventDefault(); run(filtered[current]); }
+        }} />
+    </div>
+    <p className="command-sr" role="status">{fr ? `${filtered.length} résultats` : `${filtered.length} results`}</p>
+    <div className="portfolio-share"><ShareFeedback status={sharing} url={shareUrl} fr={fr} /></div>
+    {filtered.length === 0 && <p className="command-empty">{fr ? "Aucune commande. Essayez un projet ou une technologie." : "No commands match. Try a project or technology."}</p>}
+    <div id={id + "-list"} ref={list} className="command-results" hidden={!filtered.length} role="listbox" aria-label={title}>
+      {filtered.map((item, index) => {
+        const Icon = item.icon ?? ArrowUpRight;
+        return <div key={item.label + item.href} id={id + "-" + index} role="option" aria-selected={current === index}
+          onPointerEnter={event => { if (event.pointerType === "mouse") setCursor(index); }} onClick={() => run(item)}>
+          <Icon size={16} aria-hidden="true" /><span>{item.label}</span><small>{item.hint}</small>
+        </div>;
+      })}
+    </div>
+    <footer>{fr ? "↑ ↓ Naviguer · Entrée Ouvrir · Échap Fermer" : "↑ ↓ Navigate · Enter Open · Esc Close"}</footer>
+    </>}
+  </dialog>;
 }

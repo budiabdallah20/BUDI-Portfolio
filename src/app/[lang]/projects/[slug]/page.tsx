@@ -4,13 +4,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { siteConfig } from "@/config/site";
+import { localizedPageMetadata } from "@/lib/public-metadata";
+import LinkedData from "@/components/seo/LinkedData";
+import { publicPageLinkedData } from "@/lib/linked-data";
 import { LammaDetails, LammaMedia } from "@/components/sections/LammaProject";
 import "@/components/sections/proof-archive.css";
 import CaseGallery from "@/components/sections/CaseGallery";
 import { studioServiceContactAnchor, studioServices } from "@/data/studio-services";
 import { editorialSkills } from "@/data/editorial-skills";
 import { alSheikh } from "@/data/al-sheikh-project";
+import { lamma } from "@/data/lamma-project";
+import { formatPersonalDate } from "@/data/human-side";
 import { fetchContent } from "@/lib/content";
 import { canonicalTechnology } from "@/lib/skill-usage";
 import { isLang } from "@/i18n/dictionaries";
@@ -31,7 +35,7 @@ export const dynamic = "force-dynamic";
 
 const resolve = cache(async (lang: string, slug: string) => {
   if (!isLang(lang)) notFound();
-  const content = await fetchContent();
+  const content = await fetchContent({ engagement: false });
   const projects = showcaseProjects(content, lang);
   const index = projects.findIndex(project => projectSlug(project) === slug);
   if (index < 0) notFound();
@@ -39,46 +43,50 @@ const resolve = cache(async (lang: string, slug: string) => {
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { lang, slug } = await params;
-  const { project } = await resolve(lang, slug);
+  const route = await params;
+  const { lang, project } = await resolve(route.lang, route.slug);
   const suffix = "/projects/" + encodeURIComponent(projectSlug(project));
-  const url = siteConfig.url + "/" + lang + suffix;
-  const description = project.summary;
-  const image = projectMedia(project);
-  return {
-    title: project.title, description,
-    alternates: { canonical: url, languages: { en: siteConfig.url + "/en" + suffix, fr: siteConfig.url + "/fr" + suffix } },
-    openGraph: { title: project.title, description, url, images: image ? [image] : undefined, type: "article" },
-  };
+  return localizedPageMetadata(lang, suffix, `${project.title} · ${lang === "fr" ? "Étude de cas BUDI" : "BUDI case study"}`, project.summary, projectMedia(project));
 }
 
 export default async function CaseStudy({ params }: Props) {
   const route = await params;
   const { lang, content, project, next } = await resolve(route.lang, route.slug);
   const fr = lang === "fr";
+  const structuredCase = <LinkedData value={publicPageLinkedData({
+    lang, suffix: "/projects/" + encodeURIComponent(projectSlug(project)), title: project.title, description: project.summary,
+    work: project.lamma ? "SoftwareApplication" : project.raqib || project.sheikh || project.budi ? "WebApplication" : "CreativeWork",
+  })} />;
   if (project.lamma) {
-    const info = { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "LAMMA", alternateName: "لَمّة",
-      applicationCategory: "GameApplication", operatingSystem: "Android", description: project.summary,
-      url: `${siteConfig.url}/${lang}/projects/lamma` };
     return <main className={`project-case proof-case ${anton.variable} ${onest.variable}`}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(info).replace(/</g, "\u003c") }} />
-      <div className="case-shell">
+      {structuredCase}
+      <article className="case-shell">
         <header className="case-utility">
           <Link href={`/${lang}#projects`}>{fr ? "Retour aux projets" : "Back to projects"}</Link>
           <Link href={`/${fr ? "en" : "fr"}/projects/lamma`} hrefLang={fr ? "en" : "fr"}>{fr ? "English" : "Français"}</Link>
         </header>
         <h1 className="lamma-case-heading">LAMMA · <bdi lang="ar">لَمّة</bdi></h1>
         <LammaMedia lang={lang} />
-        <LammaDetails project={project} lang={lang} />
+        <LammaDetails project={project} lang={lang} showGallery={false} />
+        <CaseGallery images={lamma.gallery.map(frame => ({ src: frame.src, caption: frame[lang] }))} title={project.title} fr={fr} />
         <CaseMilestones slug={projectSlug(project)} lang={lang} />
-      </div>
+      </article>
     </main>;
   }
   const story = storyFor(project, lang);
   const restaurant = project.sheikh ? alSheikh[lang] : undefined;
   const hero = projectMedia(project);
   const features = project.budi ? portfolioFeatures[lang] : project.points;
-  const gallery = [...new Set([hero, ...(project.raqib ? [raqibPhone] : []), ...project.gallery])].filter(isProjectMedia);
+  const gallery = [...new Set([hero, ...(project.raqib ? [raqibPhone, "/images/projects/raqib-dashboard.jpg"] : []), ...project.gallery])].filter(isProjectMedia);
+  const restaurantViews = fr ? ["Accueil", "Menu", "Commande", "Administration", "Espace livreur", "Vue mobile"] :
+    ["Restaurant homepage", "Digital menu", "Checkout", "Administration workspace", "Courier workspace", "Mobile view"];
+  const galleryFrames = gallery.map(src => {
+    const index = restaurant ? alSheikh.gallery.indexOf(src) : -1;
+    if (index >= 0) return { src, caption: restaurantViews[index] };
+    if (project.raqib && src === raqibPhone) return { src, caption: fr ? "Portail étudiant, vue mobile" : "Student portal on mobile" };
+    if (project.raqib && src.endsWith("raqib-dashboard.jpg")) return { src, caption: fr ? "Tableau de bord de RAQIB" : "RAQIB dashboard" };
+    return src;
+  });
   const service = studioServices.find(item => item.projectId === projectSlug(project));
   const stack = new Set(project.tech.map(canonicalTechnology));
   const relatedSkills = editorialSkills(content, lang).filter(skill => stack.has(skill.technology));
@@ -98,16 +106,25 @@ export default async function CaseStudy({ params }: Props) {
     skills: "Related skills", contact: "Discuss your project", next: "Next project",
   };
   const projectStatus = statusFor(project, fr);
+  const deadline = project.deadline && Number.isFinite(Date.parse(project.deadline)) ? formatPersonalDate(project.deadline, lang) : undefined;
   const facts = [
     [labels.category, project.category], [labels.status, projectStatus], [labels.role, project.role],
-    [labels.year, project.year], [labels.time, project.timeline], [labels.deadline, project.deadline],
+    [labels.year, project.year], [labels.deadline, deadline],
   ].filter(([, value]) => !!value);
   const hasArchitecture = Boolean(story || project.tech.length || project.budi);
+  const audience = project.raqib
+    ? (fr ? "Étudiants, enseignants et administrateurs de la faculté." : "Faculty students, lecturers and administrators.")
+    : restaurant ? (fr ? "Clients du restaurant, personnel et livreurs." : "Restaurant customers, staff and delivery couriers.") : undefined;
+  const phases = project.raqib ? (fr ? ["Portail étudiant", "Espaces enseignants et administratifs", "Validation institutionnelle à venir"] :
+    ["Student portal", "Lecturer and administrator workspaces", "Institutional validation pending"]) :
+    restaurant ? (fr ? ["Menu et commande", "Gestion et livraison", "Vérification de bout en bout à venir"] :
+      ["Menu and checkout", "Operations and delivery", "End-to-end verification pending"]) : undefined;
   const chapters = [
     ["overview", labels.overview, true],
     ["features", labels.features, Boolean(restaurant || features?.length)],
     ["architecture", labels.architecture, hasArchitecture],
     ["decisions", labels.decisions, Boolean(story)],
+    ["timeline", labels.time, Boolean(phases || project.timeline)],
     ["gallery", labels.gallery, gallery.length > 1],
     ["status", labels.status, true],
   ] as const;
@@ -115,7 +132,8 @@ export default async function CaseStudy({ params }: Props) {
   return (
     <main className={`project-case proof-case ${anton.variable} ${onest.variable}`}>
 
-      <div className="case-shell">
+      {structuredCase}
+      <article className="case-shell">
         <header className="case-utility">
           <Link href={homeHref("projects")}>{labels.back}</Link>
           <div className="project-actions">
@@ -135,7 +153,7 @@ export default async function CaseStudy({ params }: Props) {
             <div className="project-actions"><ProjectLinks project={project} lang={lang} /></div>
           </div>
           <dl className="case-facts">
-            {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{restaurant && label === labels.status ? <ProjectStatusBadge project={project} lang={lang} /> : value}</dd></div>)}
+            {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{label === labels.status ? <ProjectStatusBadge project={project} lang={lang} /> : value}</dd></div>)}
           </dl>
         </header>
 
@@ -152,6 +170,7 @@ export default async function CaseStudy({ params }: Props) {
           <CaseMilestones slug={projectSlug(project)} lang={lang} />
           <section id="overview">
             <h2>{labels.overview}</h2>
+            {audience && <p className="case-audience"><strong>{fr ? "Public concerné" : "Who it serves"}</strong> {audience}</p>}
             {story ? <dl className="case-story">
               <div><dt>{labels.challenge}</dt><dd>{story[0]}</dd></div>
               <div><dt>{labels.solution}</dt><dd>{story[1]}</dd></div>
@@ -182,6 +201,10 @@ export default async function CaseStudy({ params }: Props) {
           {hasArchitecture && <section id="architecture">
             <h2>{labels.architecture}</h2>
             {story && <p>{story[2]}</p>}
+            {project.raqib && <ol className="case-architecture-flow" aria-label={labels.architecture}>
+              {(fr ? ["Espaces par rôle", "Application Next.js", "Dossiers via Prisma"] :
+                ["Role-based workspaces", "Next.js application", "Records via Prisma"]).map(layer => <li key={layer}>{layer}</li>)}
+            </ol>}
             {restaurant ? <dl className="signature-stack">{Object.values(alSheikh.stack).map((names, index) =>
               <div key={names[0]}><dt>{(fr ? ["Langages", "Frameworks et interface", "Données", "Bibliothèques", "Outils"] :
                 ["Languages", "Frameworks & interface", "Data", "Libraries", "Development tools"])[index]}</dt>
@@ -192,7 +215,12 @@ export default async function CaseStudy({ params }: Props) {
             </nav>}
           </section>}
           {story && <section id="decisions"><h2>{labels.decisions}</h2><p>{story[3]}</p></section>}
-          {gallery.length > 1 && <CaseGallery images={gallery} title={project.title} fr={fr} />}
+          {(phases || project.timeline) && <section id="timeline">
+            <h2>{fr ? "Étapes de développement" : "Development stages"}</h2>
+            {phases && <ol className="case-phase-list">{phases.map(phase => <li key={phase}>{phase}</li>)}</ol>}
+            {project.timeline && <p>{project.timeline}</p>}
+          </section>}
+          {gallery.length > 1 && <CaseGallery images={galleryFrames} title={project.title} fr={fr} />}
           <section id="status">
             <h2>{labels.status}</h2>
             <p>{projectStatus}</p>
@@ -215,7 +243,7 @@ export default async function CaseStudy({ params }: Props) {
             <span className="case-label">{labels.next}</span><strong>{next.title}</strong>
           </Link>}
         </footer>
-      </div>
+      </article>
     </main>
   );
 }

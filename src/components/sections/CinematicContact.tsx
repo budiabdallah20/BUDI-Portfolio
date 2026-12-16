@@ -81,7 +81,7 @@ export default function CinematicContact({ email, availability }: { email: strin
               <span>{link.label}</span>
             </a></li>)}
         </ul>
-        <a className="finale-support-link" href="#support">{fr ? "Soutenir le travail" : "Support the work"}</a>
+        <a className="finale-support-link" href={`/${lang}/support`}>{fr ? "Soutenir le travail" : "Support the work"}</a>
       </aside>
     </div>
   </section>;

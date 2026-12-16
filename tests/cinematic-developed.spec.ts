@@ -100,7 +100,7 @@ test("mobile menu traps focus, closes on Escape, selection and resize", async ({
   await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe("");
 });
 
-test("seven desktop links, dark preferences, locale, all socials, paired QR and CV", async ({ page, request }) => {
+test("six desktop links, dark preferences, locale, all socials, paired QR and CV", async ({ page, request }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.emulateMedia({ colorScheme: "light" });
   await page.addInitScript(() => {
@@ -111,7 +111,7 @@ test("seven desktop links, dark preferences, locale, all socials, paired QR and 
   await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true", { timeout: 22000 });
   await expect(page.locator(".cinema-hero")).toHaveCSS("background-color", "rgb(8, 8, 10)");
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
-  await expect(page.locator(".cinema-desktop > a")).toHaveCount(7);
+  await expect(page.locator(".cinema-desktop > a")).toHaveCount(6);
   await expect(page.locator(".cinema-desktop > a").last()).toBeVisible();
   await expect(page.getByRole("button", { name: "Light theme" })).toHaveCount(0);
   const explore = page.getByRole("link", { name: "Explore projects" });
@@ -257,7 +257,7 @@ test("About uses the academic record and three service details lead to real dest
   await dialog.getByRole("link", {name:"Discuss a project"}).click();
   await expect(page).toHaveURL(/#contact-service-build$/);
   await expect(page.locator("#contact").getByText(/Selected service/)).toBeVisible();
-  await expect(page.locator("#contact").getByRole("link", {name:"Support the work"})).toHaveAttribute("href", "#support");
+  await expect(page.locator("#contact").getByRole("link", {name:"Support the work"})).toHaveAttribute("href", "/en/support");
   await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe("");
 });
 
@@ -271,7 +271,7 @@ test("mobile QR, Services scroll and touch keep close controls within the viewpo
     await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true");
     const trigger = page.getByRole("button", {name:"Open menu"});
     await trigger.tap();
-    await expect(page.locator(".cinema-menu-list a")).toHaveCount(7);
+    await expect(page.locator(".cinema-menu-list a")).toHaveCount(6);
     await page.locator(".cinema-menu").getByRole("button", {name:"Portfolio QR"}).tap();
     const qr = page.getByRole("dialog", {name:"Portfolio QR"});
     await expect(qr).toBeVisible();

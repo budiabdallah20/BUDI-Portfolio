@@ -160,3 +160,18 @@
 .proof-case .case-media-dialog .cinema-dialog-bar { position:sticky; top:0; z-index:2; background:#111114; }
 .proof-case .case-media-dialog .cinema-dialog-bar button { display:grid; place-items:center; min-width:44px; min-height:44px; }
 .proof-case .case-media-dialog .project-visual-screen img { object-fit:contain; }
+
+.proof-case .case-audience { margin-block-end: 1rem; color: var(--work-muted); }
+.proof-case .case-audience strong { display: block; margin-block-end: .25rem; color: #ffad67; }
+.proof-case .case-phase-list { display: grid; gap: .55rem; margin-block: .8rem; padding-inline-start: 1.4rem; list-style: decimal-leading-zero; }
+.proof-case .case-phase-list li { padding: .6rem .75rem; border-inline-start: 2px solid #ff934766; background: #141216; }
+.proof-case .case-phase-list li::marker { color: #ffad67; }
+.proof-case .case-architecture-flow { display: flex; flex-wrap: wrap; gap: .55rem; padding: 0; margin-block: 1rem; list-style: none; }
+.proof-case .case-architecture-flow li { padding: .5rem .75rem; border: 1px solid var(--work-line); border-inline-start-color: #ff9347; border-radius: .4rem; background: #141216; }
+.proof-case .case-gallery-preview { touch-action: pan-y pinch-zoom; }
+.proof-case .case-gallery-preview .project-visual-mat { max-block-size: 60dvh; }
+.proof-case .case-media-grid button:focus-visible, .proof-case .case-media-dialog button:focus-visible { outline: 2px solid #ff9347; outline-offset: 3px; }
+.proof-case .case-media-grid button:hover > span { color: #ffad67; }
+.proof-case .case-viewer-actions button { min-block-size: 44px; padding-inline: .35rem; }
+.proof-case .case-viewer-actions [role="status"] { text-align: center; overflow-wrap: anywhere; }
+.proof-case:has(.lamma-case-heading) .case-media-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem),1fr)); }

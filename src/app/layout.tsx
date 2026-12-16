@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
+import { isLang } from "@/i18n/dictionaries";
 import { Inter, JetBrains_Mono, Space_Grotesk, Oswald } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
@@ -40,7 +42,6 @@ export const metadata: Metadata = {
     template: `%s - ${siteConfig.shortName}`,
   },
   description: siteConfig.description,
-  keywords: [...siteConfig.keywords],
   authors: [{ name: siteConfig.author, url: siteConfig.url }],
   creator: siteConfig.author,
   publisher: siteConfig.author,
@@ -62,31 +63,17 @@ export const metadata: Metadata = {
     siteName: `${siteConfig.author} - Portfolio`,
     title: siteConfig.title,
     description: siteConfig.description,
-    images: [
-      {
-        url: "/images/general/hero.jpg",
-        width: 1200,
-        height: 630,
-        alt: siteConfig.title,
-      },
-    ],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: siteConfig.title }],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.title,
     description: siteConfig.description,
-    images: ["/images/general/hero.jpg"],
-  },
-  alternates: {
-    canonical: `${siteConfig.url}/en`,
-    languages: {
-      en: `${siteConfig.url}/en`,
-      fr: `${siteConfig.url}/fr`,
-      "x-default": `${siteConfig.url}/en`,
-    },
+    images: ["/opengraph-image"],
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
   },
   category: "technology",
   classification: "Portfolio",
@@ -94,7 +81,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/icons/pwa-icon.svg", type: "image/svg+xml" },
+      { url: "/icons/budi-tab.svg", type: "image/svg+xml" },
     ],
     shortcut: "/favicon.ico",
     apple: [{ url: "/icons/pwa-192.png" }],
@@ -105,50 +92,6 @@ export const metadata: Metadata = {
     title: siteConfig.shortName,
     statusBarStyle: "black-translucent",
   },
-};
-
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      name: siteConfig.author,
-      url: siteConfig.url,
-      jobTitle: "Full-Stack Developer",
-      address: { "@type": "PostalAddress", addressLocality: "Suez", addressCountry: "EG" },
-      sameAs: ["https://github.com/budiabdallah20"],
-      knowsAbout: [...siteConfig.keywords],
-    },
-    {
-      "@type": "WebSite",
-      name: siteConfig.title,
-      url: siteConfig.url,
-      description: siteConfig.description,
-      inLanguage: ["en", "fr", "ar"],
-      potentialAction: {
-        "@type": "SearchAction",
-        target: `${siteConfig.url}/?q={search_term_string}`,
-        "query-input": "required name=search_term_string",
-      },
-    },
-    {
-      "@type": "Organization",
-      name: siteConfig.shortName,
-      url: siteConfig.url,
-      logo: `${siteConfig.url}/images/general/hero.jpg`,
-      founder: { "@type": "Person", name: siteConfig.author },
-    },
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
-        { "@type": "ListItem", position: 2, name: "Projects", item: `${siteConfig.url}/#projects` },
-        { "@type": "ListItem", position: 3, name: "Skills", item: `${siteConfig.url}/#skills` },
-        { "@type": "ListItem", position: 4, name: "Services", item: `${siteConfig.url}/#services` },
-        { "@type": "ListItem", position: 5, name: "Contact", item: `${siteConfig.url}/#contact` },
-      ],
-    },
-  ],
 };
 
 /** The path is the source of truth: /en or /fr prefix owns the language. */
@@ -163,14 +106,15 @@ const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var l=null;v
   */
  const FAILSAFE_SCRIPT = `window.setTimeout(function(){try{var l=document.querySelector('[data-loader-root]');if(l&&!l.getAttribute('data-loader-released')){l.style.cssText+=';opacity:0!important;visibility:hidden!important;pointer-events:none!important';l.setAttribute('data-loader-released','1');document.body.style.overflow='';}}catch(e){}},9000);`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>): React.JSX.Element {
+}: Readonly<{ children: React.ReactNode }>): Promise<React.JSX.Element> {
+  const requestLocale = (await headers()).get("x-budi-locale");
   // suppressHydrationWarning below: the boot script sets lang
   // pre-hydration on purpose — React must not warn about that diff.
   return (
     <html
-      lang="en"
+      lang={isLang(requestLocale) ? requestLocale : "en"}
       suppressHydrationWarning
       className={`${display.variable} ${sans.variable} ${mono.variable} ${impact.variable}`}
     >
@@ -181,10 +125,6 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: FAILSAFE_SCRIPT }} />
         <AppProviders>{children}</AppProviders>
         <PwaRegister />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
-        />
       </body>
     </html>
   );

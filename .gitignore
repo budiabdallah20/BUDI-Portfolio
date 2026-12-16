@@ -25,6 +25,8 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
+.envrc
+.envrc.*
 
 # misc secrets
 *.pem
@@ -32,6 +34,7 @@ pnpm-debug.log*
 *.ppk
 *.p12
 *.pfx
+*.p8
 *.jks
 *.keystore
 
@@ -50,6 +53,7 @@ blob-report/
 # AI agent scratch (never push local agent workspaces)
 .claude/
 .agent/
+/.codex/
 .local/
 work/
 
@@ -84,5 +88,4 @@ playwright/.auth/
 *.local.code-workspace
 .netrc
 .npmrc.local
-.envrc.local
 .vercelignore.local

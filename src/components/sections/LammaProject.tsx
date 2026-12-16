@@ -42,7 +42,7 @@ const copy = {
   },
 };
 
-export function LammaDetails({ project, lang }: { project: Project; lang: Lang }) {
+export function LammaDetails({ project, lang, showGallery = true }: { project: Project; lang: Lang; showGallery?: boolean }) {
   const t = copy[lang];
   const apk = lammaApkUrl(lamma.download.apkUrl);
   const android = <Image src="/icons/tech/android.svg" alt="" width={24} height={24} />;
@@ -69,9 +69,9 @@ export function LammaDetails({ project, lang }: { project: Project; lang: Lang }
     </div>
     <section><h3>{t.contribution}</h3><p>{t.work}</p></section>
     <section><h3>{t.stack}</h3><Technologies project={project} /></section>
-    <section><h3>{t.gallery}</h3><div className="lamma-gallery">{lamma.gallery.map(item =>
+    {showGallery && <section><h3>{t.gallery}</h3><div className="lamma-gallery">{lamma.gallery.map(item =>
       <figure key={item.src}><div className="lamma-phone"><Image src={item.src} alt={item[lang]} width={360} height={780} sizes="(max-width:650px) 40vw, 190px" /></div><figcaption>{item[lang]}</figcaption></figure>,
-    )}</div></section>
+    )}</div></section>}
     <section><h3>{t.roadmap}</h3><p>{t.route}</p></section>
     <section className="lamma-release">
       <div><h3>{t.release}</h3><p>{apk ? "Android APK" : t.notice}</p></div>

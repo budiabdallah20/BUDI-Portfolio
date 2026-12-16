@@ -21,6 +21,11 @@ type LooseClient = ReturnType<typeof createClient<any>>;
 
 const SUPABASE_TIMEOUT_MS = 15_000;
 
+// Public pages can render bundled content when the provider is slow.
+export function publicContentSignal() {
+  return AbortSignal.timeout(3_000);
+}
+
 const fetchWithTimeout: typeof fetch = (input, init) => {
   const timeout = AbortSignal.timeout(SUPABASE_TIMEOUT_MS);
   const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;

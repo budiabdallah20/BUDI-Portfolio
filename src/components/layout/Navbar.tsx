@@ -11,7 +11,7 @@ import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useBodyScrollLock, useTopmostEscape } from "@/hooks/useBodyScrollLock";
 import { cn } from "@/lib/utils";
-import CommandPalette from "./CommandPalette";
+import CommandPalette, { useCommandShortcut } from "./CommandPalette";
 import LangFlag from "./LangFlag";
 import { dictionaries, type Lang } from "@/i18n/dictionaries";
 import Logo from "@/components/Logo";
@@ -172,19 +172,7 @@ export default function Navbar({ visible, availability, visibility }: NavbarProp
 
   // Scroll position updates the active link. Fragment history belongs to navigation.
 
-  // Global ⌘K / Ctrl+K toggles the command palette.
-  useEffect(() => {
-    const onKeys = (event: KeyboardEvent): void => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setPaletteOpen((v) => !v);
-      }
-    };
-    document.addEventListener("keydown", onKeys);
-    return (): void => {
-      document.removeEventListener("keydown", onKeys);
-    };
-  }, []);
+  useCommandShortcut(setPaletteOpen);
 
   // Lock background scroll + handle Escape + restore focus.
   // Counted lock + topmost Escape: safe when the palette opens above the menu.

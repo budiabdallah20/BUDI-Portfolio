@@ -19,8 +19,7 @@ for (const width of [320, 375, 430, 768, 1024, 1440, 1920]) {
     await expect(card).toHaveCount(1);
     await expect(card.getByRole("img", { name: "FINORA", exact: true })).toBeVisible();
     await expect(card).not.toContainText(/Suez|Faculty|Currently learning|Currently studying/i);
-    const lime = await card.evaluate(element => getComputedStyle(element).borderInlineStartColor);
-    expect(lime).toMatch(/rgb\(200, 255, 0\)/);
+    await expect(card).toHaveCSS("border-inline-start-color", "rgb(255, 147, 71)");
     const clock = page.locator("#cairo-clock time");
     await expect(clock).toHaveText(/\d{2}:\d{2}/);
 
@@ -32,13 +31,11 @@ for (const width of [320, 375, 430, 768, 1024, 1440, 1920]) {
     await expect(about.locator("#my-setup")).not.toContainText(/Tablet|Tablette/);
     await expect(about.locator(".cinema-principles h3")).toHaveText(lang === "fr" ? "Ma méthode" : "How I work");
     await expect(about.locator(".cinema-timeline ol li")).toHaveCount(4);
-    if (width >= 1024) {
-      const portrait = await about.locator(".cinema-about-portrait").boundingBox();
-      const setup = await about.locator("#my-setup").boundingBox();
-      expect(portrait!.x + portrait!.width).toBeLessThan(setup!.x);
-      const workflow = await about.locator(".cinema-principles").boundingBox();
-      expect(setup!.y).toBeGreaterThan(workflow!.y + workflow!.height - 1);
-    }
+    const clubs = about.locator(".cinema-about-clubs");
+    expect(await clubs.evaluate(node => node.nextElementSibling?.id)).toBe("my-setup");
+    const clubsBounds = await clubs.boundingBox();
+    const setupBounds = await about.locator("#my-setup").boundingBox();
+    expect(setupBounds!.y).toBeGreaterThanOrEqual(clubsBounds!.y + clubsBounds!.height - 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(page.locator("#my-inspirations, #in-loving-memory, #pin-wall, #budi-fm, .human-signoff")).toHaveCount(0);
     const first = page.locator("#projects .human-milestone-label");
@@ -82,13 +79,15 @@ test("standalone prayer remains selectable if the clipboard is unavailable", asy
   expect(await page.evaluate(() => getSelection()?.toString())).toContain("الفردوس الأعلى");
 });
 
-test("Arabic welcome closes with Escape and shows once", async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, locale: "ar-EG", reducedMotion: "reduce", ignoreHTTPSErrors: true });
+test("welcome uses the selected language and visitor time, closes with Escape, and shows once", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, locale: "ar-EG", timezoneId: "America/New_York", reducedMotion: "reduce", ignoreHTTPSErrors: true });
   try {
     const page = await context.newPage();
-    await page.goto("/en");
-    const welcome = page.locator('.signature-welcome[lang="ar"][dir="rtl"]');
-    await expect(welcome.getByText("أهلًا بك في عالمي الرقمي.")).toBeVisible();
+    await page.clock.setFixedTime(new Date("2026-12-14T23:00:00Z"));
+    await page.goto("/fr");
+    const welcome = page.locator('.signature-welcome[lang="fr"]');
+    await expect(welcome.getByText("Bonsoir, explorateur.")).toBeVisible();
+    await expect(welcome.locator(".signature-welcome-progress")).toHaveCSS("animation-name", "none");
     await page.keyboard.press("Escape");
     await expect(welcome).toHaveCount(0);
     await page.reload();
@@ -97,4 +96,18 @@ test("Arabic welcome closes with Escape and shows once", async ({ browser, baseU
   } finally {
     await context.close();
   }
+});
+
+test("welcome dismisses automatically and the close button pauses the timer while focused", async ({ page }) => {
+  await page.goto("/en");
+  const welcome = page.locator(".signature-welcome");
+  const close = welcome.getByRole("button", { name: "Dismiss welcome message" });
+  await expect(close).toBeVisible({ timeout: 20000 });
+  await close.focus();
+  await expect(welcome).toHaveAttribute("data-paused", "true");
+  await page.getByRole("link", { name: "Skip to content" }).focus();
+  await expect(welcome).toHaveAttribute("data-paused", "false");
+  const started = Date.now();
+  await expect(welcome).toHaveCount(0, { timeout: 8000 });
+  expect(Date.now() - started).toBeGreaterThan(5000);
 });

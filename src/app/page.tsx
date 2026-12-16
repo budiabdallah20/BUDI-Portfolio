@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { isLang } from "@/i18n/dictionaries";
 
 export const metadata: Metadata = {
-  title: "BUDI — Mohamed Abdallah",
+  title: { absolute: "BUDI Portfolio" },
   robots: { index: false, follow: false },
 };
 

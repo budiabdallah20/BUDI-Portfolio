@@ -6,22 +6,36 @@ test.use({
   launchOptions: { executablePath: process.env.BUDI_TEST_CHROMIUM },
 });
 
-const chapters = ["home", "about", "services", "projects", "skills", "certificates", "contact", "support", "footer"];
-const allChapters = ["home", "about", "my-setup", "budi-code", "services", "projects", "skills", "certificates", "contact", "support", "father-prayer", "footer"];
+const chapters = ["home", "about", "services", "projects", "skills", "contact"];
+const allChapters = ["home", "about", "my-setup", "budi-code", "services", "projects", "skills", "contact", "support", "footer", "father-prayer"];
 
-test("the unqualified homepage mounts every chapter and scrolls in both directions", async ({ page }) => {
+test("the unqualified homepage mounts every chapter and supports native wheel and keyboard scrolling", async ({ page }) => {
   test.setTimeout(75000);
   for (const [index, width] of [1440, 1024, 768].entries()) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto(index ? "/en#projects" : "/en");
     await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true", { timeout: 20000 });
-    await expect(page.locator("main section[id], footer[id]").evaluateAll(nodes => nodes.map(node => node.id))).resolves.toEqual(allChapters);
-    await page.mouse.move(width / 2, 700);
-    const steps = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight / 940) + 3);
-    for (let i = 0; i < steps; i++) await page.mouse.wheel(0, 940);
+    await expect(page.locator("main section[id], footer[id], footer #father-prayer").evaluateAll(nodes => nodes.map(node => node.id))).resolves.toEqual(allChapters);
+    if (index) {
+      await expect.poll(() => page.locator("#projects").evaluate(section => {
+        const headerBottom = document.querySelector(".cinema-header")!.getBoundingClientRect().bottom;
+        return Math.abs(section.getBoundingClientRect().top - headerBottom);
+      })).toBeLessThan(4);
+    }
+    await page.locator(".cinema-header-inner .cinema-brand").focus();
+    await page.mouse.move(10, 700);
+    const scrollPosition = () => page.evaluate(() => scrollY);
+    await page.keyboard.press("Home");
+    await expect.poll(scrollPosition).toBeLessThan(4);
+    await page.mouse.wheel(0, 940);
+    await expect.poll(scrollPosition).toBeGreaterThan(100);
+    await page.keyboard.press("End");
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY)).toBeLessThan(4);
-    for (let i = 0; i < steps; i++) await page.mouse.wheel(0, -940);
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(4);
+    const bottom = await scrollPosition();
+    await page.mouse.wheel(0, -940);
+    await expect.poll(scrollPosition).toBeLessThan(bottom - 100);
+    await page.keyboard.press("Home");
+    await expect.poll(scrollPosition).toBeLessThan(4);
   }
 });
 
@@ -67,17 +81,17 @@ test("the authentic loader mark is centered independently of its counter", async
   }
 });
 
-test("chapter numerals, lime navigation, services and skill proof remain usable", async ({ page }) => {
+test("chapter numerals, active navigation, services and skill proof remain usable", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
   const backdrop = page.locator(".section-index-backdrop");
-  await expect(backdrop).toHaveCount(7);
-  await expect(backdrop.allTextContents()).resolves.toEqual(["02", "03", "04", "05", "06", "07", "08"]);
+  await expect(backdrop).toHaveCount(5);
+  await expect(backdrop.allTextContents()).resolves.toEqual(["02", "03", "04", "05", "06"]);
   await expect(page.locator(".cinema-eyebrow").filter({ hasText: /^0[2-8] \/ / })).toHaveCount(0);
   await expect(page.locator("#home .section-index-backdrop, #footer .section-index-backdrop")).toHaveCount(0);
-  await expect(page.locator(".cinema-desktop a").first()).toHaveCSS("color", "rgb(230, 255, 157)");
-  for (const id of chapters.slice(0, 7)) {
+  await expect(page.locator(".cinema-desktop a").first()).toHaveCSS("color", "rgb(255, 147, 71)");
+  for (const id of chapters) {
     const link = page.locator('.cinema-desktop a[href="#' + id + '"]');
     await link.click();
     await expect(link).toHaveAttribute("aria-current", "location");
@@ -98,38 +112,45 @@ test("chapter numerals, lime navigation, services and skill proof remain usable"
   await expect(details.getByText("How I used this skill").first()).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(skill).toBeFocused();
-  const empty = page.locator("#skills [data-skill-card]").filter({ has: page.getByText("00 projects", { exact: true }) }).first();
+  const empty = page.locator("#skills [data-skill-card]").filter({ hasNot: page.locator(".proof-skill-use") }).first();
   await empty.click();
   await expect(page.getByText("No documented projects for this skill.")).toBeVisible();
   await page.keyboard.press("Escape");
   const nextSkill = page.locator("#skills [data-skill-card]").filter({ has: page.getByText("Next.js", { exact: true }) });
   await skill.hover();
-  const glow = await skill.evaluate(node => getComputedStyle(node).boxShadow);
+  await expect.poll(() => skill.evaluate(node => getComputedStyle(node, "::before").opacity)).toBe("0.55");
+  await expect(nextSkill.locator(".proof-skill-logo")).toHaveCSS("opacity", "0.58");
+  await expect(nextSkill.locator("strong")).toHaveCSS("opacity", "1");
   await nextSkill.hover();
-  expect(await skill.evaluate(node => getComputedStyle(node).boxShadow)).not.toBe(glow);
-  expect(await nextSkill.evaluate(node => getComputedStyle(node).boxShadow)).toContain("20px");
-  await expect(page.locator(".cinema-page svg[class*='lucide-arrow'], .cinema-page svg.lucide-external-link")).toHaveCount(0);
+  await expect.poll(() => nextSkill.evaluate(node => getComputedStyle(node, "::before").opacity)).toBe("0.55");
+  await expect(skill.locator(".proof-skill-logo")).toHaveCSS("opacity", "0.58");
+  await expect(page.locator(":is(.cinema-hero, .cinema-header) :is(svg[class*='lucide-arrow'], svg.lucide-external-link):not(.home-brand-arrow)")).toHaveCount(0);
 });
 
-test("support switches details, copies an available destination and clears feedback", async ({ page, context }) => {
+test("the compact support card opens the localized payment page with safe copy actions", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en#support");
-  const support = page.locator("#support");
-  await support.getByRole("radio", {name:"Vodafone Cash"}).check();
-  const destination = support.locator(".finale-donation-details bdi");
-  await expect(destination).not.toBeEmpty();
-  await support.getByRole("button", {name:"Donate · copy destination"}).click();
-  await expect(support.getByRole("status")).toContainText("Destination copied");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await destination.textContent());
-  await support.getByRole("radio", {name:"InstaPay"}).check();
-  await expect(support.getByRole("status")).toBeEmpty();
-  await expect(support.locator(".finale-donation-details")).toHaveCount(1);
-  const direct = support.getByRole("link", {name:"Donate",exact:true});
-  if (await direct.count()) await expect(direct).toHaveAttribute("href", /^https:\/\/ipn\.eg\/S\//);
-  else if (!await support.getByRole("button", {name:"Donate · copy destination"}).count()) {
-    await expect(support.getByRole("button", {name:"Donate",exact:true})).toBeDisabled();
+  const entry = page.locator("#support");
+  await expect(page.locator(".finale-donation-card")).toHaveCount(0);
+  await entry.getByRole("link", {name:"View ways to support"}).click();
+  await expect(page).toHaveURL(/\/en\/support$/);
+  const support = page.locator(".support-methods");
+  await expect(support.getByRole("article")).toHaveCount(3);
+  await expect(support.locator(".support-counter")).toHaveCount(0);
+  const vodafone = support.getByRole("article", {name:"Vodafone Cash"});
+  const copy = vodafone.getByRole("button", {name:"Copy · Vodafone Cash"});
+  if (await copy.isEnabled()) {
+    await copy.click();
+    await expect(vodafone.getByRole("status")).toHaveText("Payment details copied.");
+    const account = vodafone.locator(".finale-transfer-details bdi");
+    expect(await page.evaluate(() => navigator.clipboard.readText()) === await account.textContent()).toBe(true);
+  } else {
+    await expect(vodafone.getByRole("button", {name:"Open payment provider"})).toBeDisabled();
   }
+  await page.getByRole("link", {name:"Français"}).click();
+  await expect(page).toHaveURL(/\/fr\/support$/, { timeout: 20000 });
+  await expect(page.getByRole("heading", {name:"Moyens de paiement"})).toBeVisible();
 });
 
 test("native touch gestures go beyond Projects on a narrow viewport", async ({ browser }) => {

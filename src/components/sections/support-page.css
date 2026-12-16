@@ -1,0 +1,92 @@
+.support-page,
+.support-entry {
+  --support-canvas: #08080a;
+  --support-surface: #111114;
+  --support-ink: #f3f1ea;
+  --support-muted: #b0aca5;
+  --support-accent: #ff9347;
+  --support-line: rgb(243 241 234 / .16);
+  color: var(--support-ink);
+}
+.support-entry {
+  padding: clamp(1.6rem, 4vw, 3.2rem) max(1rem, 4vw, env(safe-area-inset-left));
+  background: var(--support-canvas);
+  border-block-start: 1px solid var(--support-line);
+}
+.support-entry-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(.95rem, 2.6vw, 2rem);
+  inline-size: min(100%, 65rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 1.7rem);
+  border: 1px solid var(--support-line);
+  border-radius: var(--cinema-control-radius, .65rem);
+  background: radial-gradient(ellipse at 0 0, #ff934715, transparent 70%), #141216b8;
+}
+.support-entry-mark { display: grid; justify-items: center; gap: .2rem; color: var(--support-accent); }
+.support-entry-mark .budi-signature { inline-size: 3.5rem; }
+.support-entry h2 { font: 650 clamp(1.15rem, 2vw, 1.55rem)/1.2 var(--cinema-body, var(--font-sans)); }
+.support-entry p { max-inline-size: 50ch; margin-block-start: .35rem; color: var(--support-muted); line-height: 1.55; font-size: .9rem; }
+.support-entry-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: fit-content;
+  min-block-size: 44px;
+  padding: .55rem .85rem;
+  border: 1px solid #ff934773;
+  border-radius: .55rem;
+  color: var(--support-accent);
+  background: #ff93470b;
+  font-weight: 650;
+  font-size: .86rem;
+  line-height: 1.3;
+}
+.support-entry-link:is(:hover, :focus-visible) { background: #ff93472c; color: #fff1e5; }
+:is(.support-page,.support-entry) :focus-visible { outline: 2px solid var(--support-accent); outline-offset: 3px; }
+
+.support-page {
+  --cinema-ink: var(--support-ink);
+  --cinema-muted: var(--support-muted);
+  --cinema-line: var(--support-line);
+  --cinema-display: var(--font-impact), "Arial Narrow", sans-serif;
+  min-block-size: 100svh;
+  background: var(--support-canvas);
+  color-scheme: dark;
+}
+.support-page-shell { inline-size: min(100% - clamp(2rem, 8vw, 7rem), 77rem); margin-inline: auto; padding-block-end: 3rem; }
+.support-page-header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-block-size: 75px; border-block-end: 1px solid var(--support-line); }
+.support-page-brand { display: inline-flex; align-items: center; min-block-size: 44px; }
+.support-page-brand .budi-signature { inline-size: 4rem; }
+.support-page-intro { padding-block: clamp(2rem, 7vw, 5.5rem) clamp(2rem, 5vw, 4rem); }
+.support-page h1 { max-inline-size: 18ch; font: 650 clamp(2.4rem, 7vw, 6.25rem)/1.04 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
+.support-page-intro p { max-inline-size: 61ch; margin-block-start: .9rem; color: var(--support-muted); font-size: clamp(.92rem, 1vw, 1.05rem); line-height: 1.6; }
+.support-page .support-methods h2 { margin-block-end: .9rem; font-size: clamp(1.1rem, 2vw, 1.55rem); font-weight: 650; }
+.support-page .finale-donation { gap: clamp(.8rem, 2vw, 1.6rem); }
+.support-page .finale-donation-card {
+  min-inline-size: 0;
+  border-color: var(--support-line);
+  background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--provider-color) 15%, transparent), transparent 64%), var(--support-surface);
+  transition: border-color 180ms ease-out;
+}
+.support-page .finale-donation-card:is(:hover,:focus-within) { border-color: color-mix(in srgb, var(--provider-color) 70%, var(--support-line)); }
+.support-page .finale-donation-actions { flex-wrap: wrap; }
+.support-page .finale-donation-actions :is(a,button) { min-block-size: 44px; }
+.support-page .finale-donation-actions a { background: var(--support-accent); border-color: var(--support-accent); color: #120c09; }
+.support-page .finale-donation-actions a:is(:hover,:focus-visible) { background: #ffb780; box-shadow: none; }
+.support-page .finale-donation-actions .finale-copy:enabled:hover { border-color: var(--support-accent); }
+.support-page .finale-donation-card[data-ready="true"] .finale-transfer-status { color: #a8db72; border-color: #a8db724d; }
+.support-page .finale-donation-title h3 { overflow-wrap: anywhere; }
+.support-page .finale-transfer-details dd { overflow-wrap: anywhere; user-select: text; }
+.support-page .finale-donation-note { margin-block: 1.2rem 1.8rem; color: var(--support-muted); }
+.support-counter { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-block-start: 1px solid var(--support-line); padding-block-start: .65rem; }
+.support-counter dd { font-variant-numeric: tabular-nums; }
+@media (max-width: 630px) {
+  .support-entry-card { grid-template-columns: auto minmax(0,1fr); }
+  .support-entry-card > a { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .support-page .finale-donation-card { transition: none; }
+}

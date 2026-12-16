@@ -1,13 +1,18 @@
+import { publishedCredentials } from "@/data/certificate-archive";
+
 const optionalSections = ["about", "projects", "skills", "certificates", "contact", "footer"] as const;
 type OptionalSection = (typeof optionalSections)[number];
 
 export type HomeVisibility = Record<OptionalSection, boolean>;
 
+export const publicCertificatesEnabled = false;
+export const showPublicCertificates = publicCertificatesEnabled && publishedCredentials.length > 0;
+
 export const completeHomeVisibility: HomeVisibility = {
   about: true,
   projects: true,
   skills: true,
-  certificates: true,
+  certificates: showPublicCertificates,
   contact: true,
   footer: true,
 };

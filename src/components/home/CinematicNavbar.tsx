@@ -2,22 +2,27 @@
 
 import { useEffect, useRef, useState, type MouseEvent, type RefObject } from "react";
 import Image from "next/image";
-import { ChevronDown, QrCode, X } from "lucide-react";
+import { ChevronDown, QrCode, Search, X } from "lucide-react";
 import BrandSignature from "@/components/BrandSignature";
+import HomeBrandLink from "@/components/layout/HomeBrandLink";
 import LangFlag from "@/components/layout/LangFlag";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { homeSectionHref, type HomeVisibility } from "@/config/home-visibility";
-import { heroCopy, navLinks } from "@/data/portfolio";
+import { homeSectionHref, isHomeAnchorVisible, type HomeVisibility } from "@/config/home-visibility";
+import { heroCopy, navLinks, socialLinks } from "@/data/portfolio";
 import { useCinematicDialog } from "./useCinematicDialog";
+import CommandPalette, { useCommandShortcut, type CommandTarget } from "@/components/layout/CommandPalette";
+import { PortfolioShare } from "@/components/layout/PortfolioShare";
+import { siteConfig } from "@/config/site";
 
 const languages = ["en", "fr"] as const;
 
-export default function CinematicNavbar({ header, floating, anchor, visibility, onAnchor }: {
+export default function CinematicNavbar({ header, floating, anchor, visibility, commands, email }: {
   header: RefObject<HTMLElement | null>;
   floating: boolean;
   anchor: string;
   visibility: HomeVisibility;
-  onAnchor: (event: MouseEvent<HTMLElement>) => void;
+  commands: readonly CommandTarget[];
+  email: string;
 }) {
   const { lang, t, switchLanguage } = useLanguage();
   const fr = lang === "fr";
@@ -28,6 +33,9 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
   const language = useRef<HTMLDetailsElement>(null);
   const signature = useRef<HTMLDetailsElement>(null);
   const [open, setOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const commandTrigger = useRef<HTMLButtonElement>(null);
+  useCommandShortcut(setCommandOpen);
   const navLabel = fr ? "Navigation principale" : "Primary navigation";
   const labelOpen = fr ? "Ouvrir le menu" : "Open menu";
   const labelClose = fr ? "Fermer le menu" : "Close menu";
@@ -52,8 +60,8 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
   }, [menuDialog]);
 
   function followMobileLink(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     menu.close({ restoreFocus: false });
-    onAnchor(event);
   }
 
   function closeMenu() {
@@ -62,10 +70,11 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
     setOpen(false);
   }
 
-  const links = navLinks.map(link => ({ ...link, href: homeSectionHref(link.href, visibility), label: t.nav[link.id] }));
+  const links = navLinks.filter(link => isHomeAnchorVisible(link.href, visibility))
+    .map(link => ({ ...link, href: homeSectionHref(link.href, visibility), label: t.nav[link.id] }));
   function cvQr(mobile = false) {
     return <div className="cinema-cv-qr" role="group" aria-label={fr ? "CV et partage" : "CV and sharing"}>
-      <a className="cinema-nav-cv" href={heroCopy.tertiaryCta.href}>CV </a>
+      <a className="cinema-nav-cv" href={heroCopy.tertiaryCta.href} aria-label={fr ? "Consulter le CV" : "View CV"}>CV</a>
       <button type="button" className="cinema-qr-trigger" aria-label={qrLabel} title={qrLabel} aria-haspopup="dialog" aria-controls="cinema-qr-dialog" onClick={event => {
         if (mobile) menu.close({ restoreFocus: false });
         qr.show(mobile ? trigger.current ?? event.currentTarget : event.currentTarget);
@@ -74,9 +83,9 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
   }
 
   return <header className="cinema-header" ref={header} data-floating={floating}>
-    <nav className="cinema-header-inner" aria-label={navLabel} onClick={onAnchor}>
+    <nav className="cinema-header-inner" aria-label={navLabel}>
       <div className="cinema-brand-group budi-brand">
-        <a className="cinema-brand" href="#home" aria-label={fr ? "BUDI, accueil" : "BUDI, home"}><BrandSignature variant="mark" /></a>
+        <HomeBrandLink lang={lang} className="cinema-brand" onHome />
         <details className="cinema-brand-disclosure" ref={signature} onKeyDown={event => {
           if (event.key !== "Escape" || !event.currentTarget.open) return;
           event.preventDefault();
@@ -92,6 +101,10 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
           style={{ animationDelay: `${index * 70}ms` }}>{link.label}</a>)}
       </div>
       <div className="cinema-utilities">
+        <button ref={commandTrigger} className="cinema-command-trigger" type="button"
+          aria-label={fr ? "Centre de commandes" : "Command Center"} aria-haspopup="dialog" aria-controls="budi-command-center"
+          aria-keyshortcuts="Control+K Meta+K" title={fr ? "Commandes (Ctrl ou ⌘+K)" : "Commands (Ctrl or ⌘+K)"}
+          onClick={() => setCommandOpen(true)}><Search size={19} aria-hidden="true" /></button>
         <details className="cinema-disclosure cinema-language" ref={language} onKeyDown={event => {
           if (event.key !== "Escape" || !event.currentTarget.open) return;
           event.preventDefault();
@@ -99,7 +112,7 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
           event.currentTarget.querySelector("summary")?.focus();
         }}>
           <summary aria-label={`${languageCode} · ${fr ? "Choisir la langue" : "Choose language"}`}>
-            {languageCode} <span className="cinema-language-status" aria-hidden="true" />
+            {languageCode} <ChevronDown size={14} aria-hidden="true" />
           </summary>
           <div className="cinema-popover">
             {languages.map(option => <button key={option} type="button" lang={option} aria-current={lang === option ? "true" : undefined} onClick={() => {
@@ -119,7 +132,7 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
     <dialog id="cinema-mobile-menu" className="cinema-menu" ref={menu.dialog} aria-label={navLabel}
       data-lenis-prevent onClose={closeMenu} onPointerDown={menu.backdropStart} onClick={menu.backdropClick}>
       <div className="cinema-menu-bar">
-        <a href="#home" className="cinema-brand" aria-label={fr ? "BUDI, accueil" : "BUDI, home"} onClick={followMobileLink}><BrandSignature variant="mark" /></a>
+        <HomeBrandLink lang={lang} className="cinema-brand" onHome onClick={followMobileLink} />
         <button type="button" className="cinema-burger cinema-menu-close" data-dialog-focus aria-label={labelClose} onClick={() => menu.close()}>
           <span /><span /><span />
         </button>
@@ -132,6 +145,7 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
         {languages.map(option => <button type="button" key={option} lang={option}
           aria-current={lang === option ? "true" : undefined} onClick={() => {
             if (option !== lang) switchLanguage(option, true);
+            else menu.close();
           }}>{option === "fr" ? "Français" : "English"}</button>)}
         {cvQr(true)}
       </div>
@@ -147,7 +161,18 @@ export default function CinematicNavbar({ header, floating, anchor, visibility, 
           <span className="cinema-qr-frame"><Image src="/brand/budi-portfolio-qr.png" alt={qrLabel} width={222} height={222} unoptimized /></span>
           <span>budi-portfolio-dev.vercel.app</span>
         </a>
+        <div className="cinema-business-card">
+          <BrandSignature variant="mark" />
+          <p><strong>{siteConfig.author}</strong><br />{t.hero.roles[1].title}</p>
+          <div>
+            {socialLinks.filter(link => link.label === "GitHub" || link.label === "LinkedIn")
+              .map(link => <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}
+            <a href={heroCopy.tertiaryCta.href}>CV</a>
+          </div>
+          <PortfolioShare url={`${siteConfig.url}/${lang}`} fr={fr} />
+        </div>
       </div>
     </dialog>
+    <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} visibility={visibility} targets={commands} email={email} trigger={commandTrigger} />
   </header>;
 }

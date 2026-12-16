@@ -10,7 +10,6 @@ import {
   Copy,
   Download,
   ExternalLink,
-  Lock,
   Mail,
   MapPin,
   MessageCircle,
@@ -20,7 +19,7 @@ import {
 import { profile, socialLinks } from "@/data/portfolio";
 import { studioScopeContactAnchor, studioScopeStorageKey, studioServiceContactAnchor, studioServices } from "@/data/studio-services";
 import Logo from "@/components/Logo";
-import type { SiteAvailability, SitePayments } from "@/components/WorkStatus";
+import type { SiteAvailability } from "@/components/WorkStatus";
 import {
   AvailabilityBadge,
   PayRailBadge,
@@ -33,9 +32,8 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 import { ContactStudio } from "./ContactStudio";
+import SupportEntry from "./SupportEntry";
 
-const VODA_DONATE_URL = "https://vodafonecash.vodafone.com.eg/";
-const TAPTAP_URL = "https://www.taptapsend.com/";
 const WHATSAPP_URL = "https://wa.me/201065228072";
 
 function subscribeToContactHash(onChange: () => void) {
@@ -126,29 +124,6 @@ const COPY = {
     callNow: "Call now",
     tapHint: "Tap to connect",
     phoneSub: "Tap to call — answers fast",
-    donateEyebrow: "Support & donate",
-    donateTitle: "Fuel the next build",
-    donateSub: "Optional — your support keeps the open-source work and content coming.",
-    optional: "Optional",
-    availableNow: "Available now",
-    egTitle: "Egypt · EGP",
-    egSub: "Direct to my Vodafone Cash wallet",
-    worldTitle: "Worldwide · Any currency",
-    worldSub: "Via TapTap Send to Vodafone Cash",
-    stepsEg: [
-      "Open the Vodafone Cash app",
-      "Send to wallet 01065228072",
-      "Done — thank you!",
-    ],
-    stepsWorld: [
-      "Open the TapTap Send app",
-      "Choose Egypt → Mobile wallet",
-      "Pick Vodafone Cash · 01065228072",
-    ],
-    donateBtn: "Donate",
-    walletLabel: "Wallet",
-    soon: "Coming soon",
-    instaNote: "Instant transfers — launching here very soon.",
     openLabel: "Open for work",
     busyLabel: "Currently busy",
     repliesLabel: "Replies within 24h",
@@ -184,29 +159,6 @@ const COPY = {
     callNow: "Appeler",
     tapHint: "Touchez pour connecter",
     phoneSub: "Touchez pour appeler — réponse vite",
-    donateEyebrow: "Soutien & dons",
-    donateTitle: "Propulsez le prochain projet",
-    donateSub: "Optionnel — votre soutien fait vivre l'open-source et le contenu.",
-    optional: "Optionnel",
-    availableNow: "Disponible",
-    egTitle: "Égypte · EGP",
-    egSub: "Direct vers mon portefeuille Vodafone Cash",
-    worldTitle: "Monde · Toute devise",
-    worldSub: "Via TapTap Send vers Vodafone Cash",
-    stepsEg: [
-      "Ouvrez l'app Vodafone Cash",
-      "Envoyez au portefeuille 01065228072",
-      "C'est fait — merci !",
-    ],
-    stepsWorld: [
-      "Ouvrez l'app TapTap Send",
-      "Choisissez Égypte → Mobile wallet",
-      "Vodafone Cash · 01065228072",
-    ],
-    donateBtn: "Faire un don",
-    walletLabel: "Portefeuille",
-    soon: "Bientôt",
-    instaNote: "Transferts instantanés — bientôt ici.",
     openLabel: "Disponible",
     busyLabel: "Actuellement occupé",
     repliesLabel: "Réponse sous 24h",
@@ -231,20 +183,18 @@ const COPY = {
  * Contact — HR-first hierarchy:
  * ① hire-ready identity banner → ② one big WhatsApp CTA →
  * ③ ranked channel cards (fastest first) → ④ trust → ⑤ everywhere →
- * ⑥ quick answers → ⑦ support tucked into a discreet collapsible
+ * ⑥ quick answers → ⑦ link to the dedicated support page
  * so donations never distract a recruiter, but fans still find them.
  */
 export default function Contact({
   email: emailProp,
   availability: availabilityProp,
-  payments: paymentsProp,
   siteVerified: siteVerifiedProp,
   verificationBadges: verificationBadgesProp,
   editorial = false,
 }: {
   email?: string;
   availability?: SiteAvailability;
-  payments?: SitePayments;
   siteVerified?: boolean;
   verificationBadges?: VerificationBadgeItem[] | VerificationBadgeData[];
   editorial?: boolean;
@@ -279,12 +229,6 @@ export default function Contact({
   const email = emailProp || profile.email;
   /** ① Availability badge — dashboard master switch ONLY (never edited on site). */
   const avail: SiteAvailability = availabilityProp ?? { status: "available", note: "", noteFr: "", until: "" };
-  /** ② Payment rails — each rail fully independent from availability + others. */
-  const pay: SitePayments = paymentsProp ?? {
-    vodafone: { state: "active", account: "01065228072", at: "" },
-    taptap: { state: "active", account: "", at: "" },
-    instapay: { state: "soon", account: "", at: "" },
-  };
   /** ③ Verification — fixed site seal + dashboard-owned extra seals. */
   const siteVerified = siteVerifiedProp ?? true;
   const verificationBadges: VerificationBadgeData[] = Array.isArray(verificationBadgesProp)
@@ -298,10 +242,6 @@ export default function Contact({
   const visibleSeals = verificationBadges.filter((b) =>
     lang === "fr" ? b.labelFr !== "" || b.labelEn !== "" : b.labelEn !== "" || b.labelFr !== "",
   );
-  /** Wallet number is dashboard-owned — steps + labels follow it live. */
-  const withNumber = (steps: readonly string[]): string[] =>
-    steps.map((s) => s.replaceAll("01065228072", pay.vodafone.account || "01065228072"));
-
   const copyText = async (key: string, text: string): Promise<void> => {
     try {
       await navigator.clipboard.writeText(text);
@@ -413,42 +353,6 @@ export default function Contact({
       copyKey: null as string | null,
       copyTextValue: "",
       copyLabel: "",
-    },
-  ];
-
-  /** Payment rails — 3 independent cards, dashboard-owned, site is read-only.
-   *  active → emerald live card · soon → amber teaser · off → locked maintenance.
-   *  Nothing ever disappears: off renders a Lock so visitors know it's maintenance. */
-  const donateRails = [
-    {
-      key: "vodafone",
-      logo: "/icons/vodafone.svg",
-      name: "Vodafone Cash",
-      title: c.egTitle,
-      sub: c.egSub,
-      steps: withNumber(c.stepsEg),
-      href: VODA_DONATE_URL,
-      rail: pay.vodafone,
-    },
-    {
-      key: "taptap",
-      logo: "/icons/taptapsend.png",
-      name: "TapTap Send",
-      title: c.worldTitle,
-      sub: c.worldSub,
-      steps: withNumber(c.stepsWorld),
-      href: TAPTAP_URL,
-      rail: pay.taptap,
-    },
-    {
-      key: "instapay",
-      logo: "/icons/InstaPay.png",
-      name: "InstaPay",
-      title: "InstaPay",
-      sub: c.instaNote,
-      steps: [] as string[],
-      href: "",
-      rail: pay.instapay,
     },
   ];
 
@@ -826,186 +730,7 @@ export default function Contact({
 
         </>}
 
-        {!editorial && (
-        <div id="support" className="contact-payment relative mt-6 overflow-hidden rounded-3xl p-[2px]" role="region" aria-label={lang === "fr" ? "Moyens de paiement" : "Payment methods"}>
-          <span
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(120deg, #25d366 0%, #d7fd44 30%, #fbbf24 55%, #ff3d00 80%, #25d366 100%)",
-            }}
-          />
-          <div
-            className="relative overflow-hidden rounded-[calc(1.5rem-2px)] backdrop-blur-xl"
-            style={{
-              background:
-                "radial-gradient(ellipse 70% 90% at 10% 0%, rgba(37,211,102,0.14), transparent 55%), radial-gradient(ellipse 60% 80% at 90% 100%, rgba(251,191,36,0.12), transparent 55%), linear-gradient(180deg, #0b1410 0%, #0a0a0b 100%)",
-            }}
-          >
-          {!reduced && (
-            <>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-10 left-[8%] h-44 w-44 rounded-full"
-                style={{ background: "radial-gradient(circle, rgba(37,211,102,0.16) 0%, transparent 65%)" }}
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-8 -bottom-12 h-52 w-52 rounded-full"
-                style={{ background: "radial-gradient(circle, rgba(251,191,36,0.14) 0%, transparent 65%)" }}
-              />
-            </>
-          )}
-          <div
-            className="support-methods-open"
-          >
-            <div className="overflow-hidden">
-              <div className="border-t border-emerald-300/15 px-6 py-6">
-                <div className="support-methods-heading"><p className="eyebrow">{c.donateEyebrow}</p><h3>{lang === "fr" ? "Moyens de paiement" : "Payment methods"}</h3><p>{c.donateSub}</p></div>
-                {/* 3 independent rails — active = live, soon = amber teaser, off = locked */}
-                <div className="payment-methods royal-support-vault mt-5">
-                  {donateRails.map((item, i) => {
-                    const st = item.rail.state;
-                    const locked = st === "off";
-                    const soon = st === "soon";
-                    const isInsta = item.key === "instapay";
-                    const instaHandle = pay.instapay.account;
-                    return (
-                      <motion.div
-                        key={item.key}
-                        initial={false}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: "-40px" }}
-                        transition={{ duration: 0.4, ease: "easeOut", delay: i * 0.06 }}
-                        data-payment={item.key}
-                        className={cn(
-                          "payment-vault-card group relative overflow-hidden rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5",
-                          st === "active" &&
-                            "border-emerald-300/20 bg-background/70 shadow-[0_0_40px_-16px_rgba(37,211,102,0.35)] hover:border-emerald-300/50",
-                          soon && "border-amber-300/25 bg-amber-300/[0.04] hover:border-amber-300/50",
-                          locked && "border-white/10 bg-white/[0.02] opacity-95 hover:border-white/25",
-                        )}
-                      >
-                        <div className="payment-vault-index" aria-hidden="true"><span>{String(i + 1).padStart(2, "0")}</span><span>BUDI</span></div>
-                        <span
-                          aria-hidden="true"
-                          className="absolute top-0 left-0 h-[3px] w-0 transition-all duration-500 group-hover:w-full"
-                          style={{
-                            background:
-                              st === "active"
-                                ? "linear-gradient(to right,#25d366,#fbbf24)"
-                                : soon
-                                  ? "linear-gradient(to right,#fbbf24,#ff3d00)"
-                                  : "linear-gradient(to right,#52525b,#71717a)",
-                          }}
-                        />
-                        <div className="flex items-start gap-3">
-                          <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white p-1 transition-transform duration-300 group-hover:scale-105">
-                            {locked && (
-                              <span className="absolute inset-0 z-10 flex items-center justify-center bg-black/55">
-                                <Lock className="h-4 w-4 text-white" aria-hidden="true" />
-                              </span>
-                            )}
-                            <Image
-                              src={item.logo}
-                              alt=""
-                              width={36}
-                              height={36}
-                              loading="eager"
-                              className={cn("block h-full w-full object-contain", locked && "grayscale")}
-                            />
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <h4 className="font-display text-base font-bold text-foreground">
-                              {item.name}
-                            </h4>
-                            <p className="text-[13px] text-muted">{item.sub}</p>
-                          </div>
-                          <PayRailBadge state={st} lang={lang} at={item.rail.at} />
-                        </div>
-
-                        {st === "active" && !isInsta && (
-                          <>
-                            <p className="payment-step-label">{lang === "fr" ? "Comment contribuer" : "How to contribute"}</p>
-                            <ol className="mt-4 space-y-1.5">
-                              {item.steps.map((step, si) => (
-                                <li key={step} className="flex items-start gap-2.5 text-[13px] text-foreground">
-                                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400/15 font-mono text-[10px] font-bold text-emerald-300 tabular-nums">
-                                    {si + 1}
-                                  </span>
-                                  {step}
-                                </li>
-                              ))}
-                            </ol>
-                            {item.key === "vodafone" && pay.vodafone.account && <div className="payment-identifier mt-3 flex flex-wrap items-center gap-2">
-                              <p className="min-w-0 break-all font-mono text-xs text-foreground tabular-nums" dir="ltr">{c.walletLabel}: {pay.vodafone.account}</p>
-                              <button type="button" onClick={() => copyText("vodafone", pay.vodafone.account)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-current/40 px-3 py-2 text-xs font-bold transition-transform hover:-translate-y-0.5" aria-label={`${c.copyNumber} — Vodafone Cash`}>{copied === "vodafone" ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}{copied === "vodafone" ? c.copied : c.copyNumber}</button>
-                            </div>}
-                            <a
-                              href={item.href}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="group/btn mt-3 flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[13px] font-black text-[#062d1a] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_44px_-10px_rgba(37,211,102,0.7)]"
-                              style={{
-                                background: "linear-gradient(120deg, #25d366 0%, #d7fd44 100%)",
-                                boxShadow: "0 10px 34px -12px rgba(37,211,102,0.65)",
-                              }}
-                            >
-                              {c.donateBtn}
-                              <Send className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
-                            </a>
-                          </>
-                        )}
-
-                        {st === "active" && isInsta && (
-                          <div className="mt-4 flex flex-col gap-2">
-                            <p className="font-mono text-[13px] text-emerald-300 tabular-nums" dir="ltr">
-                              {instaHandle || (lang === "fr" ? "Bientôt disponible" : "Handle coming soon")}
-                            </p>
-                            {instaHandle !== "" && (
-                              <button
-                                type="button"
-                                onClick={() => copyText("instapay", instaHandle)}
-                                className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-400/50 bg-emerald-400/15 px-4 py-2 font-mono text-[10px] tracking-[0.2em] text-emerald-300 uppercase transition-colors hover:bg-emerald-400/25"
-                              >
-                                {copied === "instapay" ? (
-                                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                ) : (
-                                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                                )}
-                                {copied === "instapay" ? c.copied : c.copyNumber}
-                              </button>
-                            )}
-                          </div>
-                        )}
-
-                        {soon && (
-                          <p className="mt-4 rounded-xl border border-amber-300/25 bg-amber-300/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-amber-100/90">
-                            {isInsta ? c.instaNote : lang === "fr" ? "Disponible très bientôt — restez à l'écoute." : "Launching very soon — stay tuned."}
-                          </p>
-                        )}
-
-                        {locked && (
-                          <p className="mt-4 flex items-start gap-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-[13px] leading-relaxed text-white/55">
-                            <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                            {lang === "fr"
-                              ? "En maintenance pour le moment — de retour bientôt."
-                              : "Under maintenance right now — back soon."}
-                          </p>
-                        )}
-                      </motion.div>
-                    );
-                  })}
-                </div>
-
-
-              </div>
-            </div>
-          </div>
-          </div>
-        </div>
-        )}
+        <SupportEntry lang={lang} />
       </div>
 
       {contactCardOpen && (

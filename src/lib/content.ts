@@ -1,5 +1,6 @@
 import { isPublicStudioProject } from "@/lib/studio-projects";
 import { publishedCredentials } from "@/data/certificate-archive";
+import { showPublicCertificates } from "@/config/home-visibility";
 import { previewRows } from "./preview-content";
 import { museumServiceAllowed, museumSkillAllowed } from "./museum-content";
 import type {
@@ -9,7 +10,7 @@ import type {
   AdminSettings,
   AdminSkill,
 } from "@/components/admin/store";
-import { supabaseAnon } from "./supabase/server";
+import { publicContentSignal, supabaseAnon } from "./supabase/server";
 
 export interface RemoteContent {
   services: AdminService[];
@@ -21,24 +22,44 @@ export interface RemoteContent {
   likes: Record<string, number>;
 }
 
+export function homeContent(content: RemoteContent | null): RemoteContent | null {
+  if (!content) return null;
+  const settings = content.settings;
+  return {
+    ...content,
+    settings: settings ? { ...settings, vodafoneNumber: "", instapayHandle: "" } : null,
+  };
+}
+
+export async function fetchSupportSettings(): Promise<AdminSettings | null> {
+  try {
+    const { data, error } = await supabaseAnon().from("settings").select("*").eq("id", "site").abortSignal(publicContentSignal()).maybeSingle();
+    if (error) return null;
+    return (await previewRows("settings", data ? [data as AdminSettings] : []))[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Server-side content fetch (anon key, RLS: visible rows only).
  * Returns null on ANY failure — every section falls back to its baked-in
  * content, so the site renders identically with or without a database.
  */
-export async function fetchContent(): Promise<RemoteContent | null> {
+export async function fetchContent({ engagement = true }: { engagement?: boolean } = {}): Promise<RemoteContent | null> {
   try {
     const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim();
     const key = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
     if (!url || !key) return null;
     const sb = supabaseAnon();
+    const signal = publicContentSignal();
     const [services, skills, projects, settings, visits, likes] = await Promise.all([
-      sb.from("services").select("*").order("title"),
-      sb.from("skills").select("*"),
-      sb.from("projects").select("*"),
-      sb.from("settings").select("*").eq("id", "site").maybeSingle(),
-      sb.from("visits").select("count"),
-      sb.from("likes").select("id,count"),
+      sb.from("services").select("*").order("title").abortSignal(signal),
+      sb.from("skills").select("*").abortSignal(signal),
+      sb.from("projects").select("*").abortSignal(signal),
+      sb.from("settings").select("*").eq("id", "site").abortSignal(signal).maybeSingle(),
+      engagement ? sb.from("visits").select("count").abortSignal(signal) : { data: [], error: null },
+      engagement ? sb.from("likes").select("id,count").abortSignal(signal) : { data: [], error: null },
     ]);
     if (
       services.error ||
@@ -56,7 +77,7 @@ export async function fetchContent(): Promise<RemoteContent | null> {
       services: onlyLive(await previewRows("services", (services.data ?? []) as AdminService[])).filter(museumServiceAllowed),
       skills: onlyLive(await previewRows("skills", (skills.data ?? []) as AdminSkill[])).filter(museumSkillAllowed),
       projects: onlyLive(await previewRows("projects", (projects.data ?? []) as AdminProject[])).filter(isPublicStudioProject),
-      certs: [...publishedCredentials],
+      certs: showPublicCertificates ? [...publishedCredentials] : [],
       settings: (await previewRows("settings", settings.data ? [settings.data as AdminSettings] : []))[0] ?? null,
       visitsTotal: (visits.data ?? []).reduce((n, r) => n + (r.count ?? 0), 0),
       likes: Object.fromEntries((likes.data ?? []).map((r) => [r.id, r.count ?? 0])),

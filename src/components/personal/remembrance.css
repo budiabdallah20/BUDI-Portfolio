@@ -56,6 +56,28 @@
 .legacy-prayer .legacy-prayer-action button:focus-visible { outline-color: #ff9c61; }
 .legacy-prayer-action p { margin: .35rem 0 0; color: #f3f3f3; }
 .legacy-prayer-action p:empty { display: none; }
+.finale-footer .legacy-prayer.human-chapter {
+  padding-block: clamp(1.25rem, 3vw, 2rem);
+  background: transparent;
+}
+.finale-footer .legacy-prayer .human-wrap { max-inline-size: none; padding-inline: 0; }
+.finale-footer .legacy-prayer-panel {
+  margin-inline: 0;
+  gap: .85rem 1.25rem;
+  padding: clamp(.9rem, 2vw, 1.35rem);
+  border-color: #ff8a4240;
+  background: #131111;
+  box-shadow: none;
+}
+.finale-footer .legacy-prayer-panel::before {
+  inset-inline: 22% auto;
+  inline-size: 2.5rem;
+  background: #ff8a42a6;
+  box-shadow: none;
+}
+.finale-footer .legacy-prayer-panel h2 { font-size: clamp(1.2rem, 2vw, 1.55rem); }
+.finale-footer .legacy-arabic p { line-height: 1.85; }
+.finale-footer .legacy-prayer-action button:hover { box-shadow: none; }
 @media (max-width: 580px) {
   .legacy-prayer-panel { grid-template-columns: minmax(0, 1fr); }
   .legacy-arabic { border-block-start: 1px solid #383838; padding-block-start: .8rem; }

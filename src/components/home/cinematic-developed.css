@@ -1,7 +1,7 @@
 .cinema-page {
   --cinema-glass: rgb(24 24 27 / .64);
-  --cinema-trace: rgb(198 255 0 / .56);
-  --cinema-card-motion: 260ms cubic-bezier(.2,.7,.25,1);
+  --cinema-trace: rgb(255 147 71 / .54);
+  --cinema-card-motion: 210ms cubic-bezier(.2,.7,.25,1);
 }
 
 .cinema-loader { z-index: 950; left: 0; right: auto; inline-size: 100vw; }
@@ -10,7 +10,7 @@
 .cinema-cv-qr { gap: .3rem; }
 .cinema-header .cinema-cv-qr .cinema-qr-trigger {
   position: relative; isolation: isolate; flex: none; inline-size: 44px; block-size: 44px;
-  border: 1px solid var(--cinema-line); border-radius: 8px; color: var(--cinema-ink);
+  border: 1px solid var(--cinema-line); border-radius: var(--cinema-control-radius); color: var(--cinema-ink);
   background: var(--cinema-surface); transition: color var(--cinema-card-motion), scale var(--cinema-card-motion);
 }
 .cinema-qr-trigger::before, .cinema-qr-trigger::after {
@@ -33,14 +33,14 @@
 
 .cinema-stage-light {
   position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse 42% 54% at 50% 55%, #49240e78 0%, #24150e46 52%, transparent 100%);
+  background: radial-gradient(ellipse at 50% 63%, #60321872 0%, #2e1b1266 32%, transparent 69%);
 }
 .cinema-stage::after {
   content: ""; position: absolute; z-index: 0; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 51%, transparent 48%, #08080a5e 82%, #08080ac9 100%);
 }
 .cinema-stage h1 { z-index: 1; inset-block-end: clamp(7.5rem, 18.5svh, 12.5rem); }
-.cinema-name { line-height: .86; letter-spacing: -.024em; }
+.cinema-name { line-height: .86; letter-spacing: -.024em; -webkit-text-stroke: 1px #ffb27050; }
 .cinema-name-pointer { translate: var(--depth-x, 0) 0; transform: none; transition: translate 440ms var(--cinema-ease); }
 .cinema-portrait {
   z-index: 2; inline-size: min(43vw, 84svh, 49rem);
@@ -50,17 +50,23 @@
   translate: calc(var(--depth-x, 0px) * -.75) calc(var(--depth-y, 0px) * -.65);
   transition: translate 490ms var(--cinema-ease);
 }
-.cinema-base { z-index: 3; block-size: clamp(5rem, 20svh, 13rem); }
+.cinema-base { z-index: 3; block-size: clamp(4rem, 17svh, 10rem); }
 .cinema-status { font-size: .72rem; }
-.cinema-status .cinema-availability { box-shadow: inset 0 1px #ffffff0d; }
+.cinema-status .cinema-availability {
+  min-block-size: 27px;
+  line-height: 1.3;
+  border-color: var(--cinema-line-strong);
+  background: var(--cinema-glass);
+}
 
-.cinema-socials a { isolation: isolate; border-radius: 9px; transition: color var(--cinema-card-motion), translate var(--cinema-card-motion), background var(--cinema-card-motion); }
-.cinema-socials a:is(:hover,:focus-visible) { translate: 0 -2px; color: #fff; background: var(--social-color, var(--cinema-raised)); }
+.cinema-socials a { isolation: isolate; border-radius: var(--cinema-control-radius); transition: color var(--cinema-card-motion), background var(--cinema-card-motion), border-color var(--cinema-card-motion); }
+.cinema-socials a:is(:hover,:focus-visible) { color: #fff; background: var(--social-color, var(--cinema-raised)); }
 .cinema-social-symbol { position: relative; display: grid; place-items: center; inline-size: 19px; block-size: 19px; }
 .cinema-social-mark { display: block; inline-size: 18px; block-size: 18px; mask: var(--social-mark) center / contain no-repeat; }
 .cinema-socials a[data-brand="Instagram"]:is(:hover,:focus-visible) { background: radial-gradient(circle at 28% 107%, #fdf497 0%, #fdf497 8%, #fd5949 46%, #d6249f 67%, #285aeb 94%); }
 .cinema-socials a[data-brand="YouTube"]:is(:hover,:focus-visible) { background: #ff0000; }
 .cinema-socials a[data-brand="GitHub"]:is(:hover,:focus-visible) { background: #181717; }
+.cinema-socials a[data-brand="WhatsApp"]:is(:hover,:focus-visible) { color: #082016; }
 .cinema-socials a[data-brand="Gmail"]:is(:hover,:focus-visible) { background: #f3f1ea; }
 .cinema-socials a[data-brand="Gmail"]:is(:hover,:focus-visible) .cinema-social-mark { opacity: 0; }
 .cinema-social-symbol img { position: absolute; inset: 0; opacity: 0; object-fit: contain; transition: opacity 220ms ease-out; }
@@ -75,8 +81,8 @@
 .cinema-socials [data-brand="TikTok"]:is(:hover,:focus-visible) .cinema-social-symbol::after { opacity: 1; transform: translate(1.5px,1px); }
 
 .cinema-action-links .cinema-primary {
-  position: relative; isolation: isolate; overflow: hidden; display: inline-grid; place-items: center; min-block-size: 54px;
-  padding: .7rem clamp(1rem, 2vw, 1.6rem); border: 1px solid #ff9a58; border-radius: 8px;
+  position: relative; isolation: isolate; overflow: hidden; display: inline-flex; justify-content: center; min-block-size: 48px;
+  padding: .65rem clamp(.8rem, 1.4vw, 1.15rem); border: 1px solid #ff9a58; border-radius: var(--cinema-control-radius);
   font-size: .91rem; line-height: 1.25; transition: background var(--cinema-card-motion), transform var(--cinema-card-motion);
 }
 .cinema-action-links .cinema-primary::before {
@@ -86,12 +92,6 @@
 .cinema-action-links .cinema-primary:is(:hover,:focus-visible) { transform: translateY(-2px); }
 .cinema-action-links .cinema-primary:is(:hover,:focus-visible)::before { transform: translateX(68%); opacity: 1; }
 .cinema-action-links .cinema-primary:active { transform: translateY(0) scale(.98); }
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cinema-action-links .cinema-primary {
-    translate: var(--depth-x, 0px) var(--depth-y, 0px);
-    transition: background var(--cinema-hover), transform var(--cinema-hover), translate 200ms ease-out;
-  }
-}
 
 .cinema-stats {
   gap: .5rem; background: transparent; border: 0; inline-size: min(100%, 15.5rem); overflow: visible;
@@ -493,18 +493,12 @@
   .cinema-loader[data-active] .cinema-loader-brand > span { animation: none; transition: none; }
 }
 .cinema-desktop > a, .cinema-menu-list a {
-  color: var(--cinema-lime);
-  text-shadow: 0 0 9px #c6ff002a;
+  color: var(--cinema-muted);
 }
-.cinema-desktop > a::after { background: currentColor; }
 .cinema-desktop > a:is(:hover,:focus-visible,[aria-current]), .cinema-menu-list a:is(:hover,:focus-visible,[aria-current]) {
-  color: #e6ff9d;
-  text-shadow: 0 0 12px #c6ff0055;
+  color: var(--cinema-highlight);
 }
-.cinema-desktop > a[aria-current] { background: linear-gradient(transparent,#c6ff000e,transparent); }
 .cinema-menu-list a[aria-current] { text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: 2px; }
-.cinema-language-status { inline-size: .26rem; block-size: .26rem; border-radius: 50%; background: currentColor; }
-.cinema-language[open] .cinema-language-status { background: var(--cinema-lime); }
 
 .cinema-biography {
   padding: clamp(1rem,2.8vw,1.9rem);

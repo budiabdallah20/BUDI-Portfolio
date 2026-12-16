@@ -24,11 +24,12 @@ export default function EditorialSkills({ content }: { content: RemoteContent | 
   const { lang } = useLanguage();
   const fr = lang === "fr";
   const entries = useMemo(() => {
-    const projects = showcaseProjects(content, lang);
+    const projects = [...new Map(showcaseProjects(content, lang).map(project => [projectSlug(project), project])).values()];
+    const order = new Intl.Collator(lang, { sensitivity: "base", numeric: true });
     return editorialSkills(content, lang).map(skill => ({
       ...skill,
       projects: projects.filter(project => project.tech.some(tag => skillMatchesTech(skill.name, tag))),
-    }));
+    })).sort((a, b) => b.projects.length - a.projects.length || order.compare(a.name, b.name) || a.anchor.localeCompare(b.anchor, "en"));
   }, [content, lang]);
   const section = useRef<HTMLElement>(null);
   const [query, setQuery] = useState("");
@@ -41,6 +42,8 @@ export default function EditorialSkills({ content }: { content: RemoteContent | 
   const searchLabel = fr ? "Rechercher une technologie" : "Search technologies";
   const projectMetric = (value: number) => `${String(value).padStart(2, "0")} ${fr ? (value === 1 ? "projet" : "projets") : (value === 1 ? "project" : "projects")}`;
   const matches = (entry: typeof entries[number]) => entry.name.toLocaleLowerCase(lang).includes(term);
+  const visible = entries.filter(matches);
+  const canonicalAnchors = new Set(entries.map(skill => skill.anchor));
   useCinematicReveals(section);
 
   useEffect(() => {
@@ -69,22 +72,24 @@ export default function EditorialSkills({ content }: { content: RemoteContent | 
         <Search size={19} aria-hidden="true" /><span className="sr-only">{searchLabel}</span>
         <input type="search" placeholder={searchLabel} value={query} onChange={event => setQuery(event.target.value)} />
       </label>}
-      <span className="sr-only" role="status">{entries.filter(matches).length} {label}</span>
+      <span className="sr-only" role="status">{visible.length} {label}</span>
       <ul className="proof-skill-grid">
-        {entries.map((skill, index) => {
-          return <li key={skill.anchor} hidden={!matches(skill)} data-cinema-reveal="service"
+        {entries.map((skill, index) => (
+          <li key={skill.anchor} id={skill.legacyAnchor && !canonicalAnchors.has(skill.legacyAnchor) ? skill.legacyAnchor : undefined}
+            hidden={!matches(skill)} data-cinema-reveal="service"
             style={{ "--section-delay": `${(index % 4) * 75}ms`, "--skill-brand": skill.accent } as React.CSSProperties}>
-            <button type="button" id={skill.anchor} className="proof-skill-card" data-skill-card aria-haspopup="dialog"
+            <button type="button" id={skill.anchor} className="proof-skill-card" data-skill-card data-project-count={skill.projects.length}
+              aria-haspopup="dialog" aria-controls="proof-skill-dialog"
               onClick={event => { flushSync(() => setActiveKey(skill.anchor)); modal.show(event.currentTarget); }}>
               <span className="proof-skill-logo" data-tech={skill.technology}><TechnologyIcon name={skill.name} src={skill.logo} /></span>
               <strong>{skill.name}</strong>
-              <span className="proof-skill-use">{projectMetric(skill.projects.length)}</span>
+              {skill.projects.length > 0 && <span className="proof-skill-use">{projectMetric(skill.projects.length)}</span>}
             </button>
-          </li>;
-        })}
+          </li>
+        ))}
       </ul>
-      {!entries.some(matches) && <p className="proof-empty">{fr ? "Aucune technologie correspondante." : "No matching technologies."}</p>}
-      <dialog className="cinema-dialog proof-skill-dialog" aria-labelledby="proof-skill-title" data-lenis-prevent ref={modal.dialog}
+      {!visible.length && <p className="proof-empty">{fr ? "Aucune technologie correspondante." : "No matching technologies."}</p>}
+      <dialog id="proof-skill-dialog" className="cinema-dialog proof-skill-dialog" aria-labelledby="proof-skill-title" data-lenis-prevent ref={modal.dialog}
         onClose={modal.restore} onPointerDown={modal.backdropStart} onClick={modal.backdropClick}>
         <div className="cinema-dialog-inner">
           <div className="cinema-dialog-bar">
@@ -96,7 +101,7 @@ export default function EditorialSkills({ content }: { content: RemoteContent | 
           </div>
           {active && <div className="proof-skill-dialog-body">
             <p>{active.detail || (fr ? "Aucune description publiée pour cette compétence." : "A description has yet to be published for this skill.")}</p>
-            <h4>{fr ? "Projets associés" : "Related work"} <span className="proof-skill-use">{projectMetric(active.projects.length)}</span></h4>
+            <h4>{fr ? "Projets associés" : "Related work"} {active.projects.length > 0 && <span className="proof-skill-use">{projectMetric(active.projects.length)}</span>}</h4>
             {active.projects.length ? <ul className="proof-related">{active.projects.map(project => {
               const logo = project.lamma ? lamma.icon : project.raqib ? "/images/projects/raqib-wordmark.svg" : project.budi ? "/brand/budi-light.svg" : project.repo && projectCoverFor(project.repo);
               const contribution = skillContribution(project, active.name, lang);

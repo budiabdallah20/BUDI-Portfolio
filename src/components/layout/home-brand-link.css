@@ -1,0 +1,21 @@
+.home-brand-link { position: relative; }
+.home-brand-wordmark { display: block; }
+.home-brand-arrow {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  color: var(--cinema-accent-text, #ff6a00);
+  transform: translateY(4px);
+  pointer-events: none;
+}
+.home-brand-link:focus-visible .home-brand-wordmark { opacity: 0; }
+.home-brand-link:focus-visible .home-brand-arrow { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .home-brand-link:hover .home-brand-wordmark { opacity: 0; }
+  .home-brand-link:hover .home-brand-arrow { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-brand-wordmark { transition: opacity 150ms ease; }
+  .home-brand-arrow { transition: opacity 150ms ease, transform 150ms ease; }
+}

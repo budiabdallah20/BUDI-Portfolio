@@ -16,7 +16,7 @@ test("bookmark never scrolls until requested, and then moves focus", async ({ pa
 test("surprise selects a visible destination and updates focus", async ({ page }) => {
   await page.goto("/en");
   await page.getByRole("button", { name: "Surprise Me" }).click();
-  await expect(page).toHaveURL(/#(?:about|my-setup|budi-code|projects|skills|services|certificates)$/);
+  await expect(page).toHaveURL(/#(?:about|my-setup|budi-code|projects|skills|services)$/);
   const hash = new URL(page.url()).hash;
   await expect(page.locator(hash)).toBeFocused();
 });

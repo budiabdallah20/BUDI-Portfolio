@@ -13,6 +13,7 @@ import { useCinematicReveals } from "./useCinematicReveals";
 import { AboutClubs, AboutCounters } from "./AboutPersonalDetails";
 import { MySetup } from "@/components/personal/PersonalSections";
 import { BudiCode } from "@/components/personal/BeyondOrdinary";
+import type { Localized } from "@/data/human-side";
 
 const copy = {
   en: {
@@ -21,7 +22,8 @@ const copy = {
       "I’m Mohamed Abdallah, a web developer from Suez, Egypt. I build responsive interfaces in React and Next.js and connect them to APIs and data with TypeScript.",
       "I study Mathematics and Computer Science at Suez University. I’m developing my frontend practice alongside cybersecurity fundamentals, with an interest in how the two inform each other.",
     ],
-    story: "My story", education: "Education", approach: "How I work", timeline: "Academic timeline",
+    story: "My story", education: "Education", approach: "How I work", timeline: "My journey",
+    learning: "Currently learning",
     year: "Current academic year", active: "Current", next: "Upcoming", previous: "Previous",
     golden: "My Golden Rule", university: "University", faculty: "Faculty", quote: "Great software must also be safe software.",
     principles: [
@@ -38,7 +40,8 @@ const copy = {
       "Je suis Mohamed Abdallah, développeur web à Suez, en Égypte. Je crée des interfaces responsives avec React et Next.js et les relie aux API et aux données avec TypeScript.",
       "J’étudie les mathématiques et l’informatique à l’Université de Suez. J’approfondis le frontend et les fondamentaux de la cybersécurité, et je m’intéresse à leurs liens.",
     ],
-    story: "Mon parcours", education: "Formation", approach: "Ma méthode", timeline: "Parcours universitaire",
+    story: "À propos de moi", education: "Formation", approach: "Ma méthode", timeline: "Mon parcours",
+    learning: "En cours d’apprentissage",
     year: "Année universitaire en cours", active: "En cours", next: "À venir", previous: "Précédent",
     golden: "Ma règle d’or", university: "Université", faculty: "Faculté", quote: "Un grand logiciel doit aussi être un logiciel sûr.",
     principles: [
@@ -51,8 +54,8 @@ const copy = {
   },
 } as const;
 
-export default function CinematicAbout({ image, academic, email, contactHref, projectsVisible }: {
-  image: string; academic: AcademicStatus; email: string; contactHref: string; projectsVisible: boolean;
+export default function CinematicAbout({ image, academic, email, contactHref, projectsVisible, learning }: {
+  image: string; academic: AcademicStatus; email: string; contactHref: string; projectsVisible: boolean; learning: readonly Localized[];
 }) {
   const { lang, t } = useLanguage();
   const text = copy[lang];
@@ -100,19 +103,23 @@ export default function CinematicAbout({ image, academic, email, contactHref, pr
           <figcaption><span>{profile.name}</span><span>{lang === "fr" ? "Suez, Égypte" : "Suez, Egypt"}</span></figcaption>
         </figure>
         <AboutClubs />
+        <MySetup lang={lang} />
       </div>
 
       <div className="cinema-about-approach">
         <div className="cinema-principles" data-cinema-reveal="work">
           <h3 className="cinema-small-heading" data-title={text.approach}>{text.approach}</h3>
           <ol data-cinema-reveal="principles">
-            {text.principles.map(([title, explanation], index) => <li key={title} tabIndex={0} style={{ "--principle-delay": `${index * 90}ms` } as React.CSSProperties}>
+            {text.principles.map(([title, explanation], index) => <li key={title} style={{ "--principle-delay": `${index * 90}ms` } as React.CSSProperties}>
               <span aria-hidden="true">{number.format(index + 1)}</span>
               <div><h4>{title}</h4><p>{explanation}</p></div>
             </li>)}
           </ol>
         </div>
-        <MySetup lang={lang} />
+        {learning.length > 0 && <aside className="cinema-learning" aria-labelledby="cinema-learning-title">
+          <h3 id="cinema-learning-title">{text.learning}</h3>
+          <ul>{learning.map(subject => <li key={subject.en}>{subject[lang]}</li>)}</ul>
+        </aside>}
       </div>
 
       <section className="cinema-education-feature cinema-education-wide" data-cinema-reveal="body" aria-labelledby="cinema-education-heading">

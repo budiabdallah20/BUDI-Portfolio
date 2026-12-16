@@ -4,19 +4,16 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Copy, LockKeyhole } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import type { SitePayments } from "@/components/WorkStatus";
-import { useCinematicReveals } from "@/components/home/useCinematicReveals";
-import SectionIndexBackdrop from "@/components/home/SectionIndexBackdrop";
-import { supportMethods, type SupportMethodId } from "@/data/support-methods";
-import ProofHeading from "./ProofHeading";
+import type { PublicSupportMethod, SupportMethodId } from "@/data/support-methods";
+import { SupportCounter, type SupportCounterConfig } from "./SupportCounter";
 import "./cinematic-finale.css";
 
 const copy = {
   en: {
-    heading: "Support", donate: "Donate", copy: "Copy",
+    heading: "Payment methods", donate: "Open payment provider", copy: "Copy",
     available: "Available", unavailable: "Unavailable",
     closed: "This method is temporarily closed.", missing: "Recipient details are pending.",
-    copied: "Recipient copied.", failed: "Select the recipient details to copy manually.",
+    copied: "Payment details copied.", failed: "Copy blocked. Select the address above or use the provider link.",
     verify: "Confirm the recipient and amount in the app before sending.",
     noAccount: "Not shared", paymentLink: "Payment link", configured: "Configured", pending: "Pending",
     vodafone: { label: "Egyptian mobile wallet", account: "Wallet number", instructions: "Use Wallet Transfer in the Ana Vodafone app." },
@@ -24,10 +21,10 @@ const copy = {
     instapay: { label: "Instant bank transfer · Egypt", account: "InstaPay address (IPA)", instructions: "Use the payment link or enter the InstaPay address to choose the recipient." },
   },
   fr: {
-    heading: "Soutien", donate: "Faire un don", copy: "Copier",
+    heading: "Moyens de paiement", donate: "Ouvrir le prestataire", copy: "Copier",
     available: "Disponible", unavailable: "Indisponible",
     closed: "Ce moyen de paiement est temporairement fermé.", missing: "Les coordonnées du destinataire sont en attente.",
-    copied: "Destinataire copié.", failed: "Sélectionnez les coordonnées pour les copier manuellement.",
+    copied: "Coordonnées copiées.", failed: "Copie bloquée. Sélectionnez l’adresse ou utilisez le lien du prestataire.",
     verify: "Vérifiez le destinataire et le montant dans l’application avant l’envoi.",
     noAccount: "Non publiée", paymentLink: "Lien de paiement", configured: "Configuré", pending: "En attente",
     vodafone: { label: "Portefeuille mobile égyptien", account: "Numéro du portefeuille", instructions: "Choisissez le transfert vers un portefeuille dans Ana Vodafone." },
@@ -36,19 +33,18 @@ const copy = {
   },
 };
 
-export default function CinematicSupport({ payments, wallet, instaPayHref }: {
-  payments: SitePayments; wallet?: string; instaPayHref?: string;
+export default function CinematicSupport({ methods, counters }: {
+  methods: readonly PublicSupportMethod[];
+  counters?: Readonly<Partial<Record<SupportMethodId, SupportCounterConfig>>>;
 }) {
   const { lang } = useLanguage();
   const text = copy[lang];
-  const root = useRef<HTMLElement>(null);
   const request = useRef(0);
   const [feedback, setFeedback] = useState<{ id: SupportMethodId; result: "copied" | "failed" }>();
-  const methods = supportMethods(payments, wallet, instaPayHref);
-  useCinematicReveals(root);
 
   async function copyDestination(id: SupportMethodId, destination: string) {
     const token = ++request.current;
+    setFeedback(undefined);
     let result: "copied" | "failed" = "failed";
     try {
       await navigator.clipboard.writeText(destination);
@@ -58,11 +54,9 @@ export default function CinematicSupport({ payments, wallet, instaPayHref }: {
   }
 
   return (
-    <section ref={root} id="support" className="cinema-section finale-section" aria-labelledby="support-heading">
-      <SectionIndexBackdrop section="support" />
-      <div className="cinema-section-inner">
-        <ProofHeading id="support-heading" eyebrow={text.heading} lines={lang === "fr" ? ["Soutenir", "le travail"] : ["Support", "the work"]} />
-        <div className="finale-donation" data-cinema-reveal="body">
+    <section className="support-methods" aria-labelledby="support-methods-heading">
+        <h2 id="support-methods-heading">{text.heading}</h2>
+        <div className="finale-donation">
           {methods.map(method => {
             const details = text[method.id];
             const available = method.status === "available";
@@ -71,6 +65,7 @@ export default function CinematicSupport({ payments, wallet, instaPayHref }: {
 
             return (
               <article key={method.id} className="finale-donation-card" data-payment={method.id} data-ready={available}
+                style={{ "--provider-color": method.color } as React.CSSProperties}
                 aria-labelledby={`support-${method.id}-title`}>
                 <header>
                   <span className="finale-provider-mark">
@@ -92,21 +87,22 @@ export default function CinematicSupport({ payments, wallet, instaPayHref }: {
                   </div>
                   {method.id === "instapay" && <div>
                     <dt>{text.paymentLink}</dt>
-                    <dd>{method.direct ? <bdi>{method.account ? text.configured : method.direct}</bdi> : text.pending}</dd>
+                    <dd>{method.direct ? text.configured : text.pending}</dd>
                   </div>}
                 </dl>
                 <p className="finale-donation-instructions">{description}</p>
                 <div className="finale-donation-actions">
                   {available ? (
-                    <a className="finale-donate" href={method.direct ?? method.provider} target="_blank" rel="noopener noreferrer">
+                    <a className="finale-donate" href={method.direct ?? method.provider} target="_blank" rel="noopener noreferrer"
+                      aria-label={`${text.donate} · ${method.name}`}>
                       {text.donate}<ArrowUpRight size={16} aria-hidden="true" />
                     </a>
                   ) : (
-                    <button className="finale-donate" type="button" disabled>
+                    <button className="finale-donate" type="button" disabled aria-label={`${text.donate} · ${method.name}`}>
                       {text.donate}<LockKeyhole size={16} aria-hidden="true" />
                     </button>
                   )}
-                  <button className="finale-copy" type="button" disabled={!destination}
+                  <button className="finale-copy" type="button" disabled={!destination} aria-label={`${text.copy} · ${method.name}`}
                     onClick={() => destination && void copyDestination(method.id, destination)}>
                     <Copy size={15} aria-hidden="true" />{text.copy}
                   </button>
@@ -114,12 +110,12 @@ export default function CinematicSupport({ payments, wallet, instaPayHref }: {
                 <p className="finale-feedback" role="status">
                   {feedback?.id === method.id && destination ? text[feedback.result] : ""}
                 </p>
+                <SupportCounter config={counters?.[method.id]} lang={lang} />
               </article>
             );
           })}
         </div>
         <p className="finale-donation-note">{text.verify}</p>
-      </div>
     </section>
   );
 }

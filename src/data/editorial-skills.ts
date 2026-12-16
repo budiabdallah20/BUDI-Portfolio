@@ -53,10 +53,10 @@ const catalog = [
   })),
 ];
 const accentByTechnology: Readonly<Record<string, string>> = {
-  react: "#55cdf7", next: "#dbc9ec", typescript: "#69a8ea", javascript: "#f7df61",
-  tailwind: "#67d1e7", css: "#9e9cf9", html: "#f18c62", gsap: "#a0ed45",
-  motion: "#c8b5fb", node: "#84cf73", "git-github": "#f88966",
-  supabase: "#62e3b7", vercel: "#e4d9f0", figma: "#d594f8", canva: "#64d7d8",
+  react: "#61dafb", reactnative: "#61dafb", next: "#e6e6e6", typescript: "#3178c6", javascript: "#f7df1e",
+  tailwind: "#38bdf8", css: "#9e9cf9", html: "#f18c62", gsap: "#0ae448",
+  motion: "#c8b5fb", node: "#84cf73", "git-github": "#e6e6e6",
+  supabase: "#3ecf8e", vercel: "#e6e6e6", figma: "#d594f8", canva: "#64d7d8",
   securitylayers: "#c8ff84",
   ...Object.fromEntries(additions2026.map(([, technology, , accent]) => [technology, accent])),
 };
@@ -71,7 +71,8 @@ export function editorialSkills(content: RemoteContent | null, locale: Lang) {
     if (seen.has(technology)) return [];
     seen.add(technology);
     const addition = catalog.find(item => item.technology === technology);
-    const id = "id" in skill ? skill.id : technology;
+    const anchor = editorialSkillAnchor(technology);
+    const sourceAnchor = "id" in skill ? editorialSkillAnchor(skill.id) : anchor;
     const detail = "detailEn" in skill
       ? locale === "fr" ? skill.detailFr || skill.detailEn : skill.detailEn
       : skill.detail[locale];
@@ -82,13 +83,15 @@ export function editorialSkills(content: RemoteContent | null, locale: Lang) {
       technology,
       accent: accentFor(technology),
       cat: skill.cat,
-      anchor: editorialSkillAnchor(id),
+      anchor,
+      legacyAnchor: sourceAnchor !== anchor ? sourceAnchor : undefined,
       detail: detail || addition?.detail[locale] || "",
       level: Number.isFinite(skill.level) ? Math.max(0, Math.min(100, skill.level)) : undefined,
       years: "years" in skill && typeof skill.years === "number" && skill.years > 0 ? skill.years : undefined,
     }];
   });
   return [...entries, ...catalog.filter(skill => !configured.has(skill.technology)).map(skill => ({
-    ...skill, accent: accentFor(skill.technology), anchor: editorialSkillAnchor(skill.technology), detail: skill.detail[locale], level: undefined, years: undefined,
+    ...skill, accent: accentFor(skill.technology), anchor: editorialSkillAnchor(skill.technology), legacyAnchor: undefined,
+    detail: skill.detail[locale], level: undefined, years: undefined,
   }))];
 }

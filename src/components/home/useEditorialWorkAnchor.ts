@@ -11,8 +11,9 @@ export function useEditorialWorkAnchor(enabled: boolean) {
       cancelAnimationFrame(frame);
       if (!location.hash.startsWith("#work-")) return;
       frame = requestAnimationFrame(() => {
-        const target = document.getElementById(location.hash.slice(1));
-        if (!target?.closest("#projects, #skills") || target.hidden) return;
+        const anchor = document.getElementById(location.hash.slice(1));
+        if (!anchor?.closest("#projects, #skills") || anchor.closest("[hidden]")) return;
+        const target = anchor.querySelector<HTMLElement>("[data-skill-card]") ?? anchor;
 
         const top = target.getBoundingClientRect().top;
         const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart) || 0;

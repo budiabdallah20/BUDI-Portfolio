@@ -17,12 +17,12 @@ declare global {
 /** The service worker is a production-only concern. */
 const SW_ENABLED = process.env.NODE_ENV === "production";
 
-/** Drop every Cache Storage bucket this origin owns (best-effort). */
+/** Remove stale portfolio caches from a prior local preview. */
 function purgeCaches(): void {
   if (typeof caches === "undefined") return;
   void caches
     .keys()
-    .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+    .then((keys) => Promise.all(keys.filter(key => key.startsWith("budi-")).map((key) => caches.delete(key))))
     .catch(() => undefined);
 }
 
@@ -69,7 +69,10 @@ export default function PwaRegister(): React.JSX.Element | null {
           // cached, so the browser is back to a plain, always-fresh dev server.
           void navigator.serviceWorker
             .getRegistrations()
-            .then((regs) => Promise.all(regs.map((reg) => reg.unregister().catch(() => undefined))))
+            .then((regs) => Promise.all(regs.filter(reg => {
+              const script = reg.active?.scriptURL ?? reg.waiting?.scriptURL ?? reg.installing?.scriptURL;
+              return script === new URL("/sw.js", location.origin).href;
+            }).map((reg) => reg.unregister().catch(() => undefined))))
             .catch(() => undefined);
           purgeCaches();
           // A worker that is still controlling this document can keep writing

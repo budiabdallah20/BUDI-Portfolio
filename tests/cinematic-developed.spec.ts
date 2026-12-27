@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { observeCinematicIntro, readCinematicIntro } from "./cinematic-intro-observer";
 
 test.use({
   baseURL: process.env.BUDI_TEST_BASE ?? "https://localhost:8443",
@@ -8,7 +9,8 @@ test.use({
 
 const home = "/en?sections=all";
 
-test("new documents and both refresh modes count up and release scrolling", async ({ page }) => {
+test("new documents and both refresh modes show loading status and release scrolling", async ({ page }) => {
+  await observeCinematicIntro(page);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => {
@@ -17,35 +19,25 @@ test("new documents and both refresh modes count up and release scrolling", asyn
 
   const loader = page.locator("[data-cinematic-loader]");
   await page.goto(home, { waitUntil: "domcontentloaded" });
-  await expect(loader).toHaveAttribute("data-active", "", { timeout: 20000 });
-  await expect(page.locator("[data-cinematic-page-content]")).toHaveAttribute("inert", "");
-  await expect(loader.getByRole("button")).toHaveCount(0);
-  const values = await loader.locator(".cinema-loader-count span").evaluate(node => new Promise<number[]>(resolve => {
-    const samples = [Number(node.textContent)];
-    const observer = new MutationObserver(() => {
-      const amount = Number(node.textContent);
-      samples.push(amount);
-      if (amount === 100) {
-        observer.disconnect();
-        resolve(samples);
-      }
-    });
-    if (samples[0] === 100) resolve(samples);
-    else observer.observe(node, { childList: true, characterData: true, subtree: true });
-  }));
-  expect(values[0]).toBeLessThan(100);
-  expect(values.at(-1)).toBe(100);
-  expect(values.every((value, index) => index === 0 || value >= values[index - 1])).toBe(true);
+  await expect.poll(() => readCinematicIntro(page), { timeout: 20000 }).toMatchObject({
+    contentInert: true,
+    hasButton: false,
+    status: "Loading portfolio",
+  });
   await expect(loader).toBeHidden();
   await expect(page.locator(".cinema-page")).toHaveAttribute("data-entrance", "true");
   await expect(page.getByRole("heading", { level: 1, name: "Mohamed Abdallah" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe("");
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(loader).toHaveAttribute("data-phase", "counting", { timeout: 20000 });
+  await expect.poll(() => readCinematicIntro(page), { timeout: 20000 }).toBeDefined();
   await expect(loader).toBeHidden({ timeout: 7000 });
   const hard = await page.context().newCDPSession(page);
-  await hard.send("Page.reload", { ignoreCache: true });
-  await expect(loader).toHaveAttribute("data-phase", "counting", { timeout: 22000 });
+  await Promise.all([
+    page.waitForEvent("framenavigated", frame => frame === page.mainFrame()),
+    hard.send("Page.reload", { ignoreCache: true }),
+  ]);
+  await page.waitForLoadState("domcontentloaded");
+  await expect.poll(() => readCinematicIntro(page), { timeout: 22000 }).toBeDefined();
   await expect(loader).toBeHidden({ timeout: 7000 });
   expect(errors).toEqual([]);
 });
@@ -54,18 +46,17 @@ test("reduced motion and the original portrait fallback release the page", async
   await page.route("**/images/general/editorial-portrait-refined.webp", route => route.abort());
   await page.goto(home, { waitUntil: "domcontentloaded" });
   const loader = page.locator("[data-cinematic-loader]");
-  await expect(loader).toHaveAttribute("data-active", "", { timeout: 20000 });
   const heading = page.getByRole("heading", { level: 1, name: "Mohamed Abdallah" });
   await expect(loader).toBeHidden();
   await expect(heading).toBeVisible();
   const portrait = page.locator(".cinema-portrait-image");
-  await expect(portrait).toHaveAttribute("src", "/images/general/editorial-portrait.webp");
+  await expect(portrait).toHaveAttribute("src", /\/images\/general\/editorial-portrait\.webp$/);
   await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.evaluate(() => sessionStorage.clear());
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(loader).toHaveCount(0);
-  await expect(page.locator(".cinema-letter").first()).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".identity-word").first()).toHaveCSS("animation-name", "none");
   await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains("lenis"))).toBe(false);
 });
 
@@ -109,7 +100,7 @@ test("six desktop links, dark preferences, locale, all socials, paired QR and CV
   });
   await page.goto(home);
   await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true", { timeout: 22000 });
-  await expect(page.locator(".cinema-hero")).toHaveCSS("background-color", "rgb(8, 8, 10)");
+  await expect.poll(() => page.locator(".cinema-environment").evaluate(node => getComputedStyle(node, "::before").backgroundImage)).toMatch(/continuity-charcoal/);
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
   await expect(page.locator(".cinema-desktop > a")).toHaveCount(6);
   await expect(page.locator(".cinema-desktop > a").last()).toBeVisible();
@@ -148,7 +139,7 @@ test("six desktop links, dark preferences, locale, all socials, paired QR and CV
   await expect(page.locator(".cinema-about-counters")).toContainText("Jours vécus");
   await expect(page.locator("[data-cinematic-loader]")).toHaveCount(0);
   await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true", { timeout: 22000 });
-  await expect(page.locator(".cinema-hero")).toHaveCSS("background-color", "rgb(8, 8, 10)");
+  await expect.poll(() => page.locator(".cinema-environment").evaluate(node => getComputedStyle(node, "::before").backgroundImage)).toMatch(/continuity-charcoal/);
   await page.goto("/ar");
   await expect(page).toHaveURL(/\/en$/);
 });
@@ -160,7 +151,7 @@ test("name, portrait and controls fit the responsive grid", async ({ page }) => 
     await expect.poll(() => page.locator(".cinema-hero").evaluate(root => {
       const viewport = document.documentElement.clientWidth;
       const scene = root.getBoundingClientRect();
-      const lines = root.querySelectorAll(".cinema-name-line");
+      const lines = root.querySelectorAll(".identity-origin .identity-word");
       const fits = [...lines].every(line => {
         const rect = line.getBoundingClientRect();
         return rect.left >= -1 && rect.right <= viewport + 1 && line.scrollWidth <= line.clientWidth + 1;
@@ -184,7 +175,6 @@ test("the loader releases on time when hero media is slow", async ({ page }) => 
   });
   try {
     await page.goto(home, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-cinematic-loader]")).toHaveAttribute("data-active", "");
     await expect(page.locator("[data-cinematic-loader]")).toBeHidden({ timeout: 8000 });
     await expect(page.getByRole("link", { name: "Explore projects" })).toBeVisible();
   } finally {
@@ -216,10 +206,10 @@ test("About uses the academic record and three service details lead to real dest
   const about = page.locator("#about");
   await expect(about.getByRole("heading", {name:"Suez University"})).toBeVisible();
   await expect(about.getByRole("heading", {name:"Faculty of Science"})).toBeVisible();
-  await expect(about.locator(".cinema-golden-rule")).toContainText("Great software must also be safe software.");
-  await expect(about.locator(".cinema-principles li")).toHaveCount(4);
+  await expect(about.locator(".about-golden-rule")).toContainText("Great software must also be safe software.");
+  await expect(about.locator(".cinema-principles ol > li")).toHaveCount(4);
   await expect(about.locator(".cinema-timeline li")).toHaveCount(4);
-  await expect(about.locator(".cinema-about-portrait img")).toHaveAttribute("alt", /Mohamed Abdallah/);
+  await expect(about.locator(".about-scene-image")).toHaveAttribute("alt", /Mohamed Abdallah/);
   const services = page.locator("#services");
   await expect(services.locator(".cinema-service-card")).toHaveCount(3);
   for (const key of ["build", "system", "care"]) {
@@ -275,7 +265,7 @@ test("mobile QR, Services scroll and touch keep close controls within the viewpo
     await page.locator(".cinema-menu").getByRole("button", {name:"Portfolio QR"}).tap();
     const qr = page.getByRole("dialog", {name:"Portfolio QR"});
     await expect(qr).toBeVisible();
-    await qr.getByRole("button", {name:"Close"}).tap();
+    await page.touchscreen.tap(8, 8);
     await expect(trigger).toBeFocused();
     await page.locator("#explore-system").tap();
     const details = page.locator(".cinema-service-dialog");

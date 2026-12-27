@@ -46,12 +46,24 @@ describe("Intelligent Academic Level Engine", () => {
     expect(status.stages[3].status).toBe("current");
   });
 
-  it("does NOT auto-claim graduated after July 2029 without verification", () => {
-    const aug2029 = new Date("2029-08-01T12:00:00Z");
-    const status = getAcademicStatus(aug2029);
+  it("finishes Level 3 in June and starts Level 4 in August", () => {
+    expect(getAcademicStatus(new Date("2028-06-30T12:00:00Z")).stages[2]).toMatchObject({
+      status: "current", periodDetailedEn: "August 2027 — June 2028",
+    });
+    expect(getAcademicStatus(new Date("2028-07-01T12:00:00Z")).stages.map(stage => stage.status))
+      .toEqual(["completed", "completed", "completed", "upcoming"]);
+    expect(getAcademicStatus(new Date("2028-08-01T12:00:00Z")).stages[3]).toMatchObject({
+      status: "current", periodDetailedEn: "August 2028 — May 2029",
+    });
+  });
+
+  it("completes the final level in Cairo at the start of June 2029", () => {
+    expect(getAcademicStatus(new Date("2029-05-31T20:59:59Z")).stages[3].status).toBe("current");
+    const status = getAcademicStatus(new Date("2029-05-31T21:00:00Z"));
     expect(status.kind).toBe("completed_awaiting_confirmation");
     expect(status.isGraduated).toBe(false);
     expect(status.isCompleted).toBe(true);
+    expect(status.stages.every(stage => stage.status === "completed")).toBe(true);
   });
 
   it("only marks graduated when officially verified", () => {

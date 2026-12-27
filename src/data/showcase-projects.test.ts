@@ -13,7 +13,8 @@ describe("showcase project technologies", () => {
       title: "BUDI Portfolio", status: "available", demo: "https://budi-portfolio-dev.vercel.app",
       repo: "https://github.com/budiabdallah20/BUDI-Portfolio",
     });
-    expect(portfolio?.gallery).toHaveLength(4);
+    expect(portfolio?.gallery).toHaveLength(10);
+    expect(portfolio?.gallery[0]).toBe("/images/projects/budi-portfolio/ascension-hero.webp");
     expect(game?.status).toBe("in-progress");
     expect(game?.gallery).toHaveLength(9);
     expect(game?.tech).toContain("AsyncStorage");

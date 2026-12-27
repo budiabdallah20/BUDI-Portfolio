@@ -7,6 +7,7 @@ export type MemoryPhoto = {
   width: number;
   height: number;
   alt: Record<Lang, string>;
+  caption?: Record<Lang, string>;
   thumbnail: string;
   full: string;
 };

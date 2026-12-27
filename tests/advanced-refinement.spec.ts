@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { observeCinematicIntro, readCinematicIntro } from "./cinematic-intro-observer";
 
 test.use({
   baseURL: process.env.BUDI_TEST_BASE ?? "https://localhost:8443",
@@ -7,7 +8,7 @@ test.use({
 });
 
 const chapters = ["home", "about", "services", "projects", "skills", "contact"];
-const allChapters = ["home", "about", "my-setup", "budi-code", "services", "projects", "skills", "contact", "support", "footer", "father-prayer"];
+const allChapters = ["home", "about", "budi-code", "services", "projects", "skills", "contact", "support", "footer", "father-prayer"];
 
 test("the unqualified homepage mounts every chapter and supports native wheel and keyboard scrolling", async ({ page }) => {
   test.setTimeout(75000);
@@ -61,36 +62,33 @@ test("mobile modal dismissal and resize leave all chapters reachable on the plai
   await expect(page.locator("#skills")).toBeAttached();
 });
 
-test("the authentic loader mark is centered independently of its counter", async ({ page }) => {
+test("the authentic loader mark is centered at desktop and mobile widths", async ({ page }) => {
+  await observeCinematicIntro(page);
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 800 });
+    await page.addInitScript(() => sessionStorage.removeItem("budi:aperture:v1"));
     await page.goto("/en", { waitUntil: "domcontentloaded" });
     const loader = page.locator("[data-cinematic-loader]");
-    await expect(loader).toHaveAttribute("data-active", "", { timeout: 15000 });
-    const brand = loader.locator(".cinema-loader-brand > span");
-    const alignment = await brand.evaluate(mark => {
-      const rect = mark.getBoundingClientRect();
-      return { x: Math.abs(rect.x + rect.width / 2 - innerWidth / 2), y: Math.abs(rect.y + rect.height / 2 - innerHeight / 2) };
+    await expect.poll(() => readCinematicIntro(page), { timeout: 15000 }).toMatchObject({
+      hasButton: false,
+      brand: { segments: 4, fill: "rgb(245, 235, 221)" },
     });
-    expect(alignment.x).toBeLessThan(2);
-    expect(alignment.y).toBeLessThan(2);
-    await expect(brand).toHaveCSS("animation-name", "cinema-loader-zoom");
-    await expect(loader.getByRole("button")).toHaveCount(0);
+    const { brand } = (await readCinematicIntro(page))!;
+    expect(brand.x).toBeLessThan(2);
+    expect(brand.y).toBeLessThan(2);
     await expect(loader).toHaveCount(0, { timeout: 8000 });
     await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe("");
   }
 });
 
-test("chapter numerals, active navigation, services and skill proof remain usable", async ({ page }) => {
+test("chapter navigation, services and skill proof remain usable", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
   const backdrop = page.locator(".section-index-backdrop");
-  await expect(backdrop).toHaveCount(5);
-  await expect(backdrop.allTextContents()).resolves.toEqual(["02", "03", "04", "05", "06"]);
+  await expect(backdrop).toHaveCount(0);
   await expect(page.locator(".cinema-eyebrow").filter({ hasText: /^0[2-8] \/ / })).toHaveCount(0);
-  await expect(page.locator("#home .section-index-backdrop, #footer .section-index-backdrop")).toHaveCount(0);
-  await expect(page.locator(".cinema-desktop a").first()).toHaveCSS("color", "rgb(255, 147, 71)");
+  await expect(page.locator("#home .section-index-backdrop, #about .section-index-backdrop, #footer .section-index-backdrop")).toHaveCount(0);
   for (const id of chapters) {
     const link = page.locator('.cinema-desktop a[href="#' + id + '"]');
     await link.click();
@@ -104,27 +102,21 @@ test("chapter numerals, active navigation, services and skill proof remain usabl
   await expect(page.locator("#explore-system")).toBeFocused();
 
   const skill = page.locator("#skills [data-skill-card]").filter({ has: page.getByText("React", { exact: true }) });
-  const metric = await skill.locator(".proof-skill-use").textContent();
+  const metric = await skill.locator(".skill-museum-metric").textContent();
   await skill.click();
-  const details = page.getByRole("dialog", { name: "React" });
-  await expect(details.locator(".proof-skill-use")).toHaveText(metric!);
-  await expect(details.locator(".proof-related > li")).toHaveCount(Number.parseInt(metric!, 10));
+  const details = page.getByRole("article", { name: "React" });
+  await expect(details.locator(".skill-museum-metric")).toHaveText(metric!);
+  await expect(details.locator(".skill-museum-work > li")).toHaveCount(Number.parseInt(metric!, 10));
   await expect(details.getByText("How I used this skill").first()).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(skill).toBeFocused();
-  const empty = page.locator("#skills [data-skill-card]").filter({ hasNot: page.locator(".proof-skill-use") }).first();
+  const empty = page.locator("#skills [data-skill-card]").filter({ hasNot: page.locator(".skill-museum-metric") }).first();
   await empty.click();
   await expect(page.getByText("No documented projects for this skill.")).toBeVisible();
   await page.keyboard.press("Escape");
-  const nextSkill = page.locator("#skills [data-skill-card]").filter({ has: page.getByText("Next.js", { exact: true }) });
-  await skill.hover();
-  await expect.poll(() => skill.evaluate(node => getComputedStyle(node, "::before").opacity)).toBe("0.55");
-  await expect(nextSkill.locator(".proof-skill-logo")).toHaveCSS("opacity", "0.58");
-  await expect(nextSkill.locator("strong")).toHaveCSS("opacity", "1");
-  await nextSkill.hover();
-  await expect.poll(() => nextSkill.evaluate(node => getComputedStyle(node, "::before").opacity)).toBe("0.55");
-  await expect(skill.locator(".proof-skill-logo")).toHaveCSS("opacity", "0.58");
-  await expect(page.locator(":is(.cinema-hero, .cinema-header) :is(svg[class*='lucide-arrow'], svg.lucide-external-link):not(.home-brand-arrow)")).toHaveCount(0);
+  await skill.focus();
+  await expect(skill).toBeFocused();
+  await expect(skill).toBeVisible();
 });
 
 test("the compact support card opens the localized payment page with safe copy actions", async ({ page, context }) => {

@@ -21,11 +21,10 @@ export function AboutClubs() {
 
   return (
     <div className="cinema-about-clubs" data-cinema-reveal="body">
-      <h3>{lang === "fr" ? "En dehors du code" : "Beyond coding"}</h3>
-      <p>{lang === "fr" ? "Mes clubs de cœur" : "Clubs I support"}</p>
+      <h4>{lang === "fr" ? "Mes clubs de cœur" : "Clubs I support"}</h4>
       <ul>
         {clubs.map(club => <li key={club.theme} data-club={club.theme}>
-          <Image src={club.crest} alt="" width={34} height={38} unoptimized />
+          <Image src={club.crest} alt="" width={52} height={56} unoptimized />
           <div><strong>{club.name}</strong><span>{club.location[lang]}</span></div>
         </li>)}
       </ul>
@@ -71,7 +70,7 @@ export function AboutCounters() {
         <dd><CinematicCount value={languages.length} onView /></dd>
         <dd className="cinema-about-flags">
           <span className="sr-only">{t.about.statsLangSub}</span>
-          {languages.map((language, index) => <span key={language} title={names[index]}><LangFlag lang={language} /></span>)}
+          {languages.map((language, index) => <span key={language}><LangFlag lang={language} />{names[index]}</span>)}
         </dd>
       </div>
     </dl>

@@ -1,0 +1,173 @@
+import { test,expect } from "@playwright/test";
+test.use({baseURL:process.env.BUDI_TEST_BASE ?? "https://127.0.0.1:3185",reducedMotion:"reduce"});
+test.setTimeout(90000);
+
+test("multilingual local chats, public links, isolation and history deletion",async({page,browser})=>{
+ const sent:string[]=[];
+ page.on("request",request=>{if(request.method()==="POST"&&request.postData())sent.push(request.postData()!);});
+ await page.goto("/en",{waitUntil:"domcontentloaded"});
+ await page.getByRole("button",{name:"Ask BUDI"}).click();
+ const dialog=page.locator("#ask-budi");
+ const input=dialog.getByRole("textbox");
+ await input.fill("ايه مشروع رقيب؟");
+ await dialog.getByRole("button",{name:"Send",exact:true}).click();
+ await expect(dialog.locator(".ask-answer").last()).toContainText("نظام");
+ await expect(dialog.getByRole("link",{name:"Case study"})).toHaveAttribute("href","/en/projects/raqib");
+ await input.fill("طب لينكه");
+ await input.press("Enter");
+ await expect(dialog.locator(".ask-answer")).toHaveCount(2);
+ await input.fill("Bonjour, quels services ?");
+ await input.press("Enter");
+ await expect(dialog.locator(".ask-answer[lang=fr]")).toHaveCount(1);
+ expect(sent.join(" ")).not.toMatch(/رقيب|لينكه|Bonjour/);
+ await expect.poll(() => page.evaluate(() => localStorage.getItem("budi-ask-history-v2"))).toContain('"iv"');
+ const storage = await page.evaluate(() => ({ previous: localStorage.getItem("budi-ask-history-v1"), encrypted: localStorage.getItem("budi-ask-history-v2") }));
+ expect(storage.previous).toBeNull();
+ expect(storage.encrypted).not.toMatch(/رقيب|لينكه|Bonjour/);
+ await page.reload({waitUntil:"domcontentloaded"});
+ await page.getByRole("button",{name:"Ask BUDI"}).click();
+ await expect(dialog.locator(".ask-answer")).toHaveCount(3);
+ const isolated=await browser.newPage({reducedMotion:"reduce"});
+ await isolated.goto(new URL("/en",page.url()).href,{waitUntil:"domcontentloaded"});
+ await isolated.getByRole("button",{name:"Ask BUDI"}).click();
+ await expect(isolated.locator(".ask-answer")).toHaveCount(0);
+ await isolated.close();
+ await dialog.getByRole("button",{name:"Clear history"}).click();
+ await dialog.getByRole("button",{name:"Confirm deletion"}).click();
+ await expect(dialog.locator(".ask-answer")).toHaveCount(0);
+ await expect.poll(() => page.evaluate(() => localStorage.getItem("budi-ask-history-v2"))).toBeNull();
+});
+
+test("Egyptian contact requests offer the right deliberate handoff",async({page})=>{
+ await page.goto("/en",{waitUntil:"domcontentloaded"});
+ await page.getByRole("button",{name:"Ask BUDI"}).click();
+ const dialog=page.locator("#ask-budi");
+ const input=dialog.getByRole("textbox");
+ await input.fill("افتحلي واتساب");
+ await input.press("Enter");
+ await expect(dialog.getByRole("link",{name:"WhatsApp",exact:true})).toHaveAttribute("href",/^https:\/\/wa.me\//);
+ await input.fill("عايز ارن عليه");
+ await input.press("Enter");
+ await expect(dialog.getByRole("link",{name:"Call Mohamed"})).toHaveAttribute("href",/^tel:/);
+ await input.fill("افتحلي ايميل للعميل");
+ await input.press("Enter");
+ await expect(dialog.getByRole("link",{name:"Draft an email"})).toHaveAttribute("href",/^mailto:.*subject=/);
+});
+
+test("Egyptian biography answers combine profile facts and reference live portfolio projects",async({page})=>{
+ await page.route("**/api/ask-budi/session",route=>route.fulfill({status:204}));
+ await page.goto("/en",{waitUntil:"domcontentloaded"});
+ await page.getByRole("button",{name:"Ask BUDI"}).click();
+ const dialog=page.locator("#ask-budi");
+ const input=dialog.getByRole("textbox");
+ const reply=dialog.locator(".ask-answer[lang=ar]").last();
+ const ask=async(question:string)=>{
+  await input.fill(question);
+  await input.press("Enter");
+ };
+ await ask("محمد عنده كام سنة ومواليد سنة كام وفي كلية إيه وفي سنة كام؟");
+ await expect(reply).toContainText("24 أكتوبر 2006");
+ await expect(reply).toContainText("جامعة السويس");
+ await expect(reply).toContainText(/السنة (الأولى|التانية|التالتة|الرابعة)|خلّص المستويات|اتخرج/);
+ await ask("كان فين تالتة إعدادي؟");
+ await expect(reply).toContainText("بورتوفيق");
+ await expect(reply).toContainText("98%");
+ await ask("معدله التراكمي كام في أولى جامعة؟");
+ await expect(reply).toContainText("3.03 من 4");
+ await ask("إيه أسامي مشاريعه؟");
+ await expect(reply).toContainText(/RAQiB/i);
+ await expect(reply).toContainText(/LAMMA/i);
+});
+
+test("the filmstrip pauses on hover and Egyptian chat finds Maps and Instagram", async ({page}) => {
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await page.goto("/en",{waitUntil:"domcontentloaded"});
+ const frames=page.locator("#life-in-frames");
+ const rail=frames.locator(".life-in-frames-rail");
+ await frames.locator("h2").evaluate(el=>el.scrollIntoView({behavior:"instant",block:"center"}));
+ await expect(frames.locator(".life-in-frames-heading p, .life-in-frames-heading button, .life-photo-caption")).toHaveCount(0);
+ await expect.poll(()=>rail.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+ await rail.hover();
+ const paused=await rail.evaluate(el=>el.scrollLeft);
+ const whileHovered=await rail.evaluate(el=>new Promise<number>(resolve=>setTimeout(()=>resolve(el.scrollLeft),190)));
+ expect(whileHovered).toBe(paused);
+ await page.mouse.move(0,0);
+ await expect.poll(()=>rail.evaluate(el=>el.scrollLeft)).not.toBe(paused);
+ await page.getByRole("button",{name:"Ask BUDI"}).click();
+ const chat=page.locator("#ask-budi");
+ const input=chat.getByRole("textbox");
+ await input.fill("عامل ايه يا كبير؟");
+ await input.press("Enter");
+ await expect(chat.locator(".ask-answer").last()).toContainText("الحمد لله، وإنت عامل إيه؟");
+ await input.fill("محمد ساكن فين؟ ابعت اللوكيشن");
+ await input.press("Enter");
+ await expect(chat.locator(".ask-answer").last()).toContainText("السويس، مصر");
+ await expect(chat.getByRole("link",{name:"Google Maps"})).toHaveAttribute("href",/maps\.google\.com\/\?q=Suez,Egypt/);
+ await input.fill("وريني كدا انستاجرام بتاعه");
+ await input.press("Enter");
+ const instagram=chat.getByRole("link",{name:"Instagram",exact:true});
+ await expect(instagram).toHaveAttribute("href","https://www.instagram.com/mohamedabdallahh_18/");
+ await expect(instagram).toHaveAttribute("target","_blank");
+});
+
+test("persistent local moderation, approved photo selection, optional audio and notification validation",async({page,request})=>{
+ const pageErrors:string[]=[];
+ page.on("pageerror", error => pageErrors.push(error.message));
+ await page.addInitScript(() => {
+   const play = HTMLMediaElement.prototype.play;
+   const scheduleFrame = window.requestAnimationFrame.bind(window);
+   HTMLMediaElement.prototype.play = function () {
+     return play.call(this).then(() => {
+       window.requestAnimationFrame = callback => {
+         window.requestAnimationFrame = scheduleFrame;
+         return scheduleFrame(() => {
+           document.documentElement.dataset.testEarlyAudioFrame = "true";
+           callback(performance.now() - 50);
+         });
+       };
+     });
+   };
+ });
+ await page.goto("/en",{waitUntil:"domcontentloaded"});
+ await page.getByRole("button",{name:"Ask BUDI"}).click();
+ const dialog=page.locator("#ask-budi");
+ await dialog.getByRole("textbox").fill("انت يا بودي غبي");
+ await dialog.getByRole("button",{name:"Send",exact:true}).click();
+ await expect(dialog.getByRole("status")).toContainText("temporarily paused");
+ await page.reload({waitUntil:"domcontentloaded"});
+ await page.getByRole("button",{name:"Ask BUDI"}).click();
+ await expect(dialog.getByRole("status")).toContainText("temporarily paused");
+ await page.keyboard.press("Escape");
+ await expect(page.locator("#life-in-frames")).toHaveCount(1);
+ expect(await page.locator("#about + #life-in-frames + #services").count()).toBe(1);
+ await expect(page.locator("#life-in-frames .life-photo")).toHaveCount(7);
+ await expect(page.locator('#life-in-frames img[alt*="football court"]')).toHaveCount(0);
+ await page.locator("#life-in-frames .life-photo").first().click();
+ await expect(page.locator(".life-lightbox")).toBeVisible();
+ await page.keyboard.press("Escape");
+ await page.locator("#home").evaluate(node=>node.scrollIntoView({behavior:"instant"}));
+ const media=page.waitForResponse(response=>response.url().endsWith("/api/budi-sound"));
+ await page.getByRole("button",{name:"Play sound"}).click();
+ expect([200,206]).toContain((await media).status());
+ await expect(page.locator("html")).toHaveAttribute("data-test-early-audio-frame","true");
+ await expect(page.getByRole("button",{name:"Mute sound"})).toBeVisible();
+ const nextTrack=page.waitForResponse(response=>response.url().endsWith("/api/budi-sound?section=work"));
+ await page.locator("#projects").evaluate(node=>node.scrollIntoView({behavior:"instant"}));
+ expect([200,206]).toContain((await nextTrack).status());
+ await expect(page.getByRole("button",{name:"Mute sound"})).toHaveAttribute("data-sound-cue","work");
+ expect(pageErrors).toEqual([]);
+ await page.getByRole("button",{name:"Mute sound"}).click();
+ await expect(page.getByRole("button",{name:"Play sound"})).toBeVisible();
+ const origin=process.env.BUDI_TEST_BASE ?? "https://127.0.0.1:3185";
+ const data={sessionId:crypto.randomUUID(),consent:true};
+ const headers={origin};
+ expect((await request.post("/api/ask-budi/session",{headers,data:{...data,messages:"private"}})).status()).toBe(400);
+ expect(await (await request.post("/api/ask-budi/session",{headers,data})).json()).toEqual({outcome:"simulated"});
+ expect(await (await request.post("/api/ask-budi/session",{headers,data})).json()).toEqual({outcome:"duplicate"});
+ await page.goto("/en/milestones");
+ await expect(page.getByRole("heading",{name:"BUDI Milestones",exact:true})).toBeVisible();
+ await expect(page.locator("#certificates")).toContainText("officially issued");
+ await page.goto("/en/quality");
+ await expect(page.getByRole("heading",{name:"Quality Proof"})).toBeVisible();
+});

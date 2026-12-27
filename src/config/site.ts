@@ -22,7 +22,7 @@ export const publicIdentity = {
 export const siteConfig = {
   name: "Mohamed Abdallah",
   shortName: "BUDI",
-  title: "BUDI — Mohamed Abdallah, Frontend Developer",
+  title: "Mohamed Abdallah — Frontend Developer | BUDI",
   description: publicIdentity.en.description,
   url: canonicalOrigin(process.env.NEXT_PUBLIC_SITE_URL),
   locale: "en_US",

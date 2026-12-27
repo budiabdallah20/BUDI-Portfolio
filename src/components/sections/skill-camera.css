@@ -1,0 +1,178 @@
+/* Skills: section-title system, frameless study split, camera zoom on exhibit open. */
+
+/* --- Header: numbered eyebrow + display title with serif italic accent --- */
+#skills .skill-museum-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 0 0 1rem;
+  font-size: .8125rem;
+}
+#skills .skill-museum-eyebrow .ln { inline-size: 3rem; block-size: 1px; background: var(--budi-line); }
+#skills .skill-museum-eyebrow .num { color: var(--budi-red-light); font-weight: 500; }
+#skills .skill-museum-eyebrow span:last-child {
+  color: var(--budi-muted);
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+#skills .skill-museum-header h2 {
+  font: 700 clamp(2.9rem, 5vw, 4.5rem)/1 var(--cinema-display);
+  letter-spacing: -.02em;
+  color: var(--budi-cream);
+  margin: 0;
+}
+#skills .skill-museum-header h2 em {
+  font-family: var(--budi-serif);
+  font-style: italic;
+  font-weight: 400;
+  background: linear-gradient(95deg, #f6efe9 5%, #efb49e 52%, #dd7059 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- Frameless study: split layout, no panels, no frames --- */
+#skills .skill-museum-study-layout {
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+#skills .skill-museum-study-stage {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: clamp(1rem, 3vw, 2rem) 0;
+  min-block-size: 0;
+}
+#skills .skill-museum-study-stage .skill-museum-object {
+  inline-size: clamp(8rem, 20vw, 14rem);
+  block-size: clamp(8rem, 20vw, 14rem);
+}
+#skills .skill-museum-study-stage .skill-museum-object img,
+#skills .skill-museum-study-stage .skill-museum-object svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+#skills .skill-museum-study-copy {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+@media (max-width: 650px) {
+  #skills .skill-museum-study-layout { grid-template-columns: 1fr; gap: 1.5rem; }
+  #skills .skill-museum-study-stage { padding-block-end: 0; }
+  #skills .skill-museum-study-stage .skill-museum-object {
+    inline-size: clamp(6rem, 34vw, 8.5rem);
+    block-size: clamp(6rem, 34vw, 8.5rem);
+  }
+  #skills .skill-museum-study-copy { border-block-start: 0; padding: 0; }
+}
+
+/* --- Camera zoom choreography --- */
+@media (prefers-reduced-motion: no-preference) {
+  #skills .skill-camera-out {
+    animation: skill-camera-out 520ms cubic-bezier(.55, 0, .85, .35) forwards;
+    will-change: transform, opacity, filter;
+  }
+  @keyframes skill-camera-out {
+    to { transform: scale(2.6); opacity: 0; filter: blur(6px); }
+  }
+
+  #skills .skill-camera-in {
+    animation: skill-camera-in 700ms cubic-bezier(.2, .8, .25, 1) both;
+    will-change: transform, opacity, filter;
+  }
+  @keyframes skill-camera-in {
+    from { opacity: 0; transform: scale(.72); filter: blur(10px); }
+    to { opacity: 1; transform: scale(1); filter: blur(0); }
+  }
+
+  #skills .skill-camera-back {
+    animation: skill-camera-back 280ms ease-in both;
+  }
+  @keyframes skill-camera-back {
+    to { opacity: 0; transform: scale(.82); filter: blur(4px); }
+  }
+
+  /* Replace the old scoreboard reveals inside the study with the camera move. */
+  #skills .skill-camera-in .skill-museum-study-stage,
+  #skills .skill-camera-in .skill-museum-study-copy { animation: none; }
+  #skills .skill-camera-in .skill-museum-study-stage .skill-museum-object {
+    animation: skill-icon-zoom 850ms cubic-bezier(.17, .77, .23, 1.15) both;
+  }
+  @keyframes skill-icon-zoom {
+    from { scale: .25; opacity: .2; filter: blur(6px); }
+    to { scale: 1; opacity: 1; filter: blur(0); }
+  }
+  #skills .skill-camera-in .skill-museum-study-copy {
+    animation: skill-copy-in 600ms ease-out 180ms both;
+  }
+  @keyframes skill-copy-in {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #skills .skill-camera-out,
+  #skills .skill-camera-in,
+  #skills .skill-camera-back,
+  #skills .skill-camera-in .skill-museum-study-stage .skill-museum-object,
+  #skills .skill-camera-in .skill-museum-study-copy { animation: none; }
+}
+
+/* Organized study reading: labelled sections, ruled project rows, metric chip. */
+#skills .skill-study-label {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 0 0 .8rem;
+  color: var(--budi-red-light);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+#skills .skill-study-label .ln { inline-size: 2rem; block-size: 1px; background: var(--budi-red-light); }
+#skills .skill-museum-study-copy .skill-study-lead {
+  margin-block: 0 1.6rem;
+  color: var(--budi-cream);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.65;
+}
+#skills .skill-museum-study-copy h3 {
+  margin-block: 1.8rem .8rem;
+  padding-block-start: 1.4rem;
+  border-block-start: 1px solid var(--budi-line);
+  color: var(--budi-cream);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+#skills .skill-museum-metric {
+  padding: .3rem .7rem;
+  border-radius: 999px;
+  border: 1px solid rgb(254 249 181 / .4);
+  background: rgb(254 249 181 / .1);
+  color: var(--budi-accent);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+#skills .skill-museum-work li { padding-block: 1.1rem; }
+#skills .skill-museum-work li strong { font-size: 1.08rem; color: var(--budi-cream); }
+#skills .skill-museum-work p { margin-block: .45rem .3rem; }
+#skills .skill-museum-work p b { color: var(--budi-accent); }
+#skills .skill-museum-work a {
+  color: var(--budi-accent);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+#skills .skill-museum-work a:is(:hover,:focus-visible) { color: var(--budi-paper); }

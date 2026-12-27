@@ -1,4 +1,4 @@
-.cinema-page :is(.cinema-about,.cinema-services,#projects,#skills) {
+.cinema-page :is(.cinema-about,.cinema-services,#projects) {
   padding-block: var(--cinema-section-space);
 }
 .cinema-page .cinema-stats:has(> div:only-child) {
@@ -18,7 +18,7 @@
   border-color: var(--cinema-line);
   border-inline-start-color: var(--cinema-highlight);
   border-radius: var(--cinema-control-radius);
-  background: linear-gradient(145deg,#20160f55,#111114);
+  background: linear-gradient(145deg,#50000155,var(--budi-surface));
 }
 .cinema-about-grid .cinema-about-approach { gap: .95rem; padding-block-start: 0; }
 .cinema-about .cinema-about-clubs { margin-block-start: .8rem; }
@@ -27,9 +27,9 @@
 .cinema-about .cinema-learning { padding: .8rem .9rem; background: var(--cinema-glass); }
 .cinema-learning h3 { font-size: 1rem; font-weight: 650; }
 .cinema-learning ul { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-start: .6rem; }
-.cinema-learning li { padding: .28rem .5rem; border: 1px solid #ff93473e; border-radius: .35rem; color: var(--cinema-muted); font-size: .83rem; }
+.cinema-learning li { padding: .28rem .5rem; border: 1px solid #fef9b53e; border-radius: .35rem; color: var(--cinema-muted); font-size: .83rem; }
 .cinema-about .cinema-timeline li[data-status="current"] .cinema-timeline-card { border-color: var(--cinema-highlight); }
-.cinema-about .born-to-build { background: radial-gradient(ellipse at 0 0,#ff934714,transparent 65%), var(--cinema-surface); }
+.cinema-about .born-to-build { background: radial-gradient(ellipse at 0 0,#fef9b514,transparent 65%), var(--cinema-surface); }
 .cinema-about .born-to-build dd { font-variant-numeric: tabular-nums; }
 .cinema-about .budi-code li { border-color: var(--cinema-line-strong); }
 
@@ -67,12 +67,12 @@
 
 .cinema-page .cinema-services .cinema-service-card {
   border-color: var(--cinema-line);
-  background: radial-gradient(ellipse at 0 0,#ff934710,transparent 68%), var(--cinema-surface);
+  background: radial-gradient(ellipse at 0 0,#fef9b510,transparent 68%), var(--cinema-surface);
   border-radius: var(--cinema-control-radius);
   gap: .8rem;
   transition: border-color var(--cinema-hover);
 }
-.cinema-page .cinema-services .cinema-service-card:is(:hover,:focus-within) { border-color: #ff934785; }
+.cinema-page .cinema-services .cinema-service-card:is(:hover,:focus-within) { border-color: #fef9b585; }
 .cinema-page .cinema-service-card .cinema-service-meta { gap: .55rem; color: var(--cinema-highlight); letter-spacing: .05em; }
 .cinema-page .cinema-service-card .cinema-service-meta svg { flex: none; }
 .cinema-page .cinema-service-card .cinema-service-contact {
@@ -91,7 +91,7 @@
   .cinema-about-grid .cinema-about-story { align-items: start; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cinema-page :is(.proof-project,.proof-skill-grid > li,.cinema-service-entry)[data-cinema-reveal="service"][data-in-view] {
+  .cinema-page :is(.proof-project,.cinema-service-entry)[data-cinema-reveal="service"][data-in-view] {
     animation-name: refinement-card-enter;
   }
 }

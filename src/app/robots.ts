@@ -2,17 +2,11 @@ import { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 
 export default function robots(): MetadataRoute.Robots {
+  const disallow = ["/admin", "/api/", "/birthday"];
   return {
     rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        // The console, the splash and the gift page must never enter a
-        // search index — /admin is a PIN wall, not content. (The per-page
-        // `robots: { index: false }` metadata is the second line of defence;
-        // this keeps crawlers from fetching /admin at all.)
-        disallow: ["/admin", "/api/", "/birthday"],
-      },
+      { userAgent: "*", allow: "/", disallow },
+      { userAgent: "OAI-SearchBot", allow: "/", disallow },
     ],
     sitemap: `${siteConfig.url}/sitemap.xml`,
   };

@@ -17,7 +17,10 @@ export default function Icon(): ImageResponse {
         }}
       >
         <svg width="64" height="64" viewBox="0 0 84 84">
-          <path d={BUDI_MARK_PATH} transform="translate(13)" fill="#ff6a00" fillRule="evenodd" />
+          <g transform="translate(5 1) scale(1.29 .97)" fillRule="evenodd">
+            <path d={BUDI_MARK_PATH} fill="none" stroke="#49121e" strokeWidth={4} strokeLinejoin="round" />
+            <path d={BUDI_MARK_PATH} fill="#fff1d6" />
+          </g>
         </svg>
       </div>
     ),

@@ -10,32 +10,41 @@ import type {
   AdminSettings,
   AdminSkill,
 } from "@/components/admin/store";
-import { publicContentSignal, supabaseAnon } from "./supabase/server";
+import { publicContentSignal, supabaseAnon, supabaseService } from "./supabase/server";
+
+const publicSettingKeys = [
+  "maintenance", "showLoader", "contactEmail", "workStatus", "workNote",
+  "workNoteFr", "workUntil",
+] as const satisfies readonly (keyof AdminSettings)[];
+const legacyImageKeys = ["heroImage", "aboutImage"] as const;
+type PublicSettings = Pick<AdminSettings, (typeof publicSettingKeys)[number]> &
+  Partial<Pick<AdminSettings, (typeof legacyImageKeys)[number]>>;
+export type SupportSettings = Pick<AdminSettings, "vodafoneState" | "vodafoneNumber" | "vodafoneAt" |
+  "taptapState" | "taptapAt" | "instapayState" | "instapayHandle" | "instapayAt">;
 
 export interface RemoteContent {
   services: AdminService[];
   skills: AdminSkill[];
   projects: AdminProject[];
   certs: AdminCert[];
-  settings: AdminSettings | null;
+  settings: PublicSettings | null;
   visitsTotal: number;
   likes: Record<string, number>;
 }
 
-export function homeContent(content: RemoteContent | null): RemoteContent | null {
-  if (!content) return null;
-  const settings = content.settings;
-  return {
-    ...content,
-    settings: settings ? { ...settings, vodafoneNumber: "", instapayHandle: "" } : null,
-  };
+export function publicSettings(settings: PublicSettings | null, settingsImages = false): PublicSettings | null {
+  if (!settings) return null;
+  const keys = settingsImages ? [...publicSettingKeys, ...legacyImageKeys] : publicSettingKeys;
+  return Object.fromEntries(keys.map(key => [key, settings[key]])) as PublicSettings;
 }
 
-export async function fetchSupportSettings(): Promise<AdminSettings | null> {
+export async function fetchSupportSettings(): Promise<SupportSettings | null> {
   try {
-    const { data, error } = await supabaseAnon().from("settings").select("*").eq("id", "site").abortSignal(publicContentSignal()).maybeSingle();
+    const { data, error } = await supabaseService().from("settings")
+      .select("id,vodafoneState,vodafoneNumber,vodafoneAt,taptapState,taptapAt,instapayState,instapayHandle,instapayAt")
+      .eq("id", "site").abortSignal(publicContentSignal()).maybeSingle();
     if (error) return null;
-    return (await previewRows("settings", data ? [data as AdminSettings] : []))[0] ?? null;
+    return (await previewRows("settings", data ? [data as SupportSettings] : []))[0] ?? null;
   } catch {
     return null;
   }
@@ -46,18 +55,22 @@ export async function fetchSupportSettings(): Promise<AdminSettings | null> {
  * Returns null on ANY failure — every section falls back to its baked-in
  * content, so the site renders identically with or without a database.
  */
-export async function fetchContent({ engagement = true }: { engagement?: boolean } = {}): Promise<RemoteContent | null> {
+export async function fetchContent({ engagement = true, settingsImages = false }: {
+  engagement?: boolean;
+  settingsImages?: boolean;
+} = {}): Promise<RemoteContent | null> {
   try {
     const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim();
     const key = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
     if (!url || !key) return null;
     const sb = supabaseAnon();
     const signal = publicContentSignal();
+    const settingColumns = ["id", ...publicSettingKeys, ...(settingsImages ? legacyImageKeys : [])];
     const [services, skills, projects, settings, visits, likes] = await Promise.all([
       sb.from("services").select("*").order("title").abortSignal(signal),
       sb.from("skills").select("*").abortSignal(signal),
       sb.from("projects").select("*").abortSignal(signal),
-      sb.from("settings").select("*").eq("id", "site").abortSignal(signal).maybeSingle(),
+      sb.from("settings").select(settingColumns.join(",")).eq("id", "site").abortSignal(signal).maybeSingle(),
       engagement ? sb.from("visits").select("count").abortSignal(signal) : { data: [], error: null },
       engagement ? sb.from("likes").select("id,count").abortSignal(signal) : { data: [], error: null },
     ]);
@@ -78,7 +91,7 @@ export async function fetchContent({ engagement = true }: { engagement?: boolean
       skills: onlyLive(await previewRows("skills", (skills.data ?? []) as AdminSkill[])).filter(museumSkillAllowed),
       projects: onlyLive(await previewRows("projects", (projects.data ?? []) as AdminProject[])).filter(isPublicStudioProject),
       certs: showPublicCertificates ? [...publishedCredentials] : [],
-      settings: (await previewRows("settings", settings.data ? [settings.data as AdminSettings] : []))[0] ?? null,
+      settings: publicSettings((await previewRows("settings", settings.data ? [settings.data as unknown as PublicSettings] : []))[0] ?? null, settingsImages),
       visitsTotal: (visits.data ?? []).reduce((n, r) => n + (r.count ?? 0), 0),
       likes: Object.fromEntries((likes.data ?? []).map((r) => [r.id, r.count ?? 0])),
     };

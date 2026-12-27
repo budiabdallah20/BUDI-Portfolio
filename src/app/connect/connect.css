@@ -1,0 +1,106 @@
+/* Standalone QR contact card (/connect). Self-contained, phone-first. */
+
+.connect-page {
+  min-block-size: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  background:
+    radial-gradient(ellipse at 50% -10%, #6e0205, transparent 55%),
+    radial-gradient(ellipse at 85% 110%, #35090f, transparent 50%),
+    #0a0405;
+  color: #f6efe9;
+}
+
+.connect-card {
+  inline-size: min(30rem, 100%);
+  border: 1px solid rgb(246 239 233 / .14);
+  border-radius: 26px;
+  overflow: hidden;
+  background: linear-gradient(170deg, rgb(254 249 181 / .06), transparent 42%), #120607;
+  box-shadow: 0 30px 80px rgb(0 0 0 / .55), inset 0 1px 0 rgb(254 249 181 / .1);
+}
+
+.connect-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #1d1215; }
+.connect-photo img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center 26%;
+}
+.connect-photo-shade {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 42%;
+  background: linear-gradient(to top, rgb(18 6 7 / .85), transparent);
+  pointer-events: none;
+}
+
+.connect-body { padding: clamp(1.4rem, 5vw, 2.2rem); text-align: center; }
+.connect-body h1 {
+  margin: 0;
+  font-family: var(--font-display, "Space Grotesk", sans-serif);
+  font-size: clamp(1.7rem, 6vw, 2.3rem);
+  letter-spacing: -.02em;
+}
+.connect-role { margin: .45rem 0 0; color: #fef9b5; font-weight: 650; }
+.connect-location { margin: .25rem 0 0; color: #c5b4b2; font-size: .88rem; }
+
+.connect-actions {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: .6rem;
+  margin-block-start: 1.5rem;
+}
+.connect-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 52px;
+  padding: .7rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgb(254 249 181 / .4);
+  color: #fef9b5;
+  font-weight: 700;
+  font-size: .92rem;
+  text-decoration: none;
+  transition: transform 200ms ease, background-color 200ms ease, color 200ms ease;
+}
+.connect-action--primary { background: #fef9b5; color: #1a0505; border-color: #fef9b5; }
+.connect-action:is(:hover,:focus-visible) { transform: translateY(-2px); background: #e21218; border-color: #e21218; color: #fff; }
+.connect-action--primary:is(:hover,:focus-visible) { background: #e21218; color: #fff; }
+
+.connect-socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.connect-socials a {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 50%;
+  border: 1px solid rgb(246 239 233 / .2);
+  transition: transform 200ms ease;
+}
+.connect-socials a:is(:hover,:focus-visible) { transform: translateY(-3px) scale(1.06); }
+.connect-socials a[data-bleach="true"] img { filter: brightness(0) invert(1); }
+
+.connect-foot {
+  margin: 1.7rem 0 0;
+  padding-block-start: 1.2rem;
+  border-block-start: 1px solid rgb(246 239 233 / .12);
+  color: #c5b4b2;
+  font-size: .8rem;
+  line-height: 1.8;
+}
+.connect-foot a { color: #fef9b5; font-weight: 650; }
+
+@media (prefers-reduced-motion: reduce) {
+  .connect-action, .connect-socials a { transition: none; }
+}

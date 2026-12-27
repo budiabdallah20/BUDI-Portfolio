@@ -15,17 +15,13 @@ test("canonical work, career evidence and no unsupported credentials", async ({ 
   const visible = work.locator(".proof-project:visible");
   const all = await cards.count();
   expect(all).toBeGreaterThan(0);
-  await expect(work.locator(".proof-count strong [aria-hidden]")).toHaveText(String(all).padStart(2, "0"));
-  await expect(page.locator(".cinema-stats dd [aria-hidden]").first()).toHaveText(String(all).padStart(2,"0"));
-  const filters = work.locator(".work-filters button");
-  for (const filter of await filters.all()) {
-    await filter.click();
-    await expect(filter).toHaveAttribute("aria-pressed","true");
-    expect(await visible.count()).toBeGreaterThan(0);
-  }
-  await filters.first().click();
+  const live = await cards.locator(".proof-project-meta [data-display-state=live]").count();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  await expect(work.locator(".workx-counters strong")).toHaveText([pad(all), pad(live)]);
+  await expect(work.locator(".work-filters")).toHaveCount(0);
+  expect(await visible.count()).toBe(all);
   const archive = page.locator("#certificates");
-  await expect(page.locator(".cinema-stats dd")).toHaveCount(1);
+  await expect(page.locator("#home .cinema-stats")).toHaveCount(0);
   await expect(archive).toHaveCount(0);
   await expect(page.locator("a[href*='#certificates']")).toHaveCount(0);
 });
@@ -77,10 +73,11 @@ test("support method actions and footer anchors work in mobile RTL", async ({ pa
   await page.goto("/fr#support");
   await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered","true",{timeout:20000});
   const footer=page.locator("#footer");
-  await expect(footer.locator("nav a")).toHaveCount(10);
-  for (const id of ["budi-now", "my-setup", "father-prayer"]) {
+  for (const id of ["projects"]) {
     await expect(footer.locator('nav a[href="#' + id + '"]')).toBeVisible();
   }
+  await expect(footer.locator('nav a[href="#my-setup"]')).toHaveCount(0);
+  await expect(footer.getByRole("button", { name: "Une prière pour mon père" })).toBeVisible();
   await expect(footer.locator("a[href='/images/museum/credits.html']")).toBeVisible();
   await expect(footer.locator("a[href='/security']")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth<=innerWidth)).toBe(true);

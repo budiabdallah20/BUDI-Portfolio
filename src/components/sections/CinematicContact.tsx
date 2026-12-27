@@ -1,15 +1,13 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
-import SectionIndexBackdrop from "@/components/home/SectionIndexBackdrop";
-import { Copy } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
+import { ArrowUpRight, Copy, Mail } from "lucide-react";
 import Image from "next/image";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { useCinematicReveals } from "@/components/home/useCinematicReveals";
-import type { SiteAvailability } from "@/components/WorkStatus";
+import { isAvailableInCairo, type SiteAvailability } from "@/components/WorkStatus";
+import { useNow } from "@/hooks/useNow";
 import { socialLinks } from "@/data/portfolio";
 import { studioServiceContactAnchor, studioScopeContactAnchor, studioServices } from "@/data/studio-services";
-import ProofHeading from "./ProofHeading";
 import "./cinematic-finale.css";
 
 const whatsApp = socialLinks.find(link => link.label === "WhatsApp");
@@ -29,7 +27,8 @@ const initialHash = () => "";
 export default function CinematicContact({ email, availability }: { email: string; availability?: SiteAvailability }) {
   const { lang } = useLanguage();
   const fr = lang === "fr";
-  const section = useRef<HTMLElement>(null);
+  const now = useNow(60_000);
+  const workStatus = now ? (isAvailableInCairo(now) ? "available" : "unavailable") : availability?.status;
   const hash = useSyncExternalStore(subscribe, currentHash, initialHash);
   const service = studioServices.find(item => hash === studioServiceContactAnchor(item.key) || hash === studioScopeContactAnchor(item.key));
   const subject = service?.[lang].name;
@@ -39,26 +38,24 @@ export default function CinematicContact({ email, availability }: { email: strin
   const [feedback, setFeedback] = useState<"copied" | "blocked">();
   const emailLabel = fr ? "Envoyer un e-mail" : "Send an email";
   const copyLabel = fr ? "Copier l’adresse e-mail" : "Copy email address";
-  useCinematicReveals(section);
 
   async function copyEmail() {
     try { await navigator.clipboard.writeText(email); setFeedback("copied"); }
     catch { setFeedback("blocked"); }
   }
 
-  return <section ref={section} id="contact" className="cinema-section finale-section" aria-labelledby="contact-heading">
-    <SectionIndexBackdrop section="contact" />
+  return <section id="contact" className="cinema-section finale-section" aria-labelledby="contact-heading">
     <div className="cinema-section-inner finale-contact-grid">
-      <div>
-        <ProofHeading id="contact-heading" eyebrow={fr ? "Contact" : "Contact"}
-          lines={fr ? ["Faisons le", "premier pas"] : ["Make the", "first move"]} />
+      <div className="finale-contact-title">
+        <p className="finale-kicker">Contact</p>
+        <h2 id="contact-heading">{fr ? <>Parlons de <em>votre projet.</em></> : <>Let’s talk about <em>your project.</em></>}</h2>
         <div className="finale-contact-intro" data-cinema-reveal="body">
           <p>{fr ? "Parlez-moi de ce que vous souhaitez construire ou améliorer." : "Tell me what you want to build or improve."}</p>
-          {availability && <p className="finale-availability" data-state={availability.status}>
-            {availability.status === "available" ? fr ? "Disponible pour de nouveaux projets" : "Available for new projects"
+          {workStatus && <p className="finale-availability" data-state={workStatus}>
+            {workStatus === "available" ? fr ? "Disponible pour de nouveaux projets" : "Available for new projects"
               : fr ? "Indisponible pour le moment" : "Currently unavailable"}
           </p>}
-          <a className="proof-primary finale-contact-primary" href={emailHref}>{emailLabel}</a>
+          <a className="proof-primary finale-contact-primary" href={emailHref}><Mail size={17} aria-hidden="true" />{emailLabel}</a>
         </div>
       </div>
       <aside className="finale-contact-panel" aria-label={fr ? "Coordonnées et réseaux" : "Contact channels"} data-cinema-reveal="body">
@@ -79,6 +76,7 @@ export default function CinematicContact({ email, availability }: { email: strin
             <li key={link.label}><a href={link.href} target="_blank" rel="noopener noreferrer" style={{ "--brand": link.badgeColor } as React.CSSProperties}>
               {link.image && <span className="finale-channel-icon"><Image src={link.image} width={21} height={21} alt="" /></span>}
               <span>{link.label}</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
             </a></li>)}
         </ul>
         <a className="finale-support-link" href={`/${lang}/support`}>{fr ? "Soutenir le travail" : "Support the work"}</a>

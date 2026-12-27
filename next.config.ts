@@ -47,6 +47,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   outputFileTracingExcludes: { "/*": ["./.agent/life-in-frames/**/*"] },
+  outputFileTracingIncludes: { "/api/budi-sound": ["./assets/budi-audio/*.mp3"] },
   // Dev-only allow-list: the LAN/Wi-Fi hosts `next dev` advertises. Without
   // it the font proxy 403s and the HMR socket dies for every non-localhost
   // visitor. Production ignores this option entirely.
@@ -69,6 +70,14 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [...SECURITY_HEADERS],
+      },
+      {
+        source: "/:privateRoute(admin|birthday)/:path*",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
+      {
+        source: "/api/admin/:path*",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
       },
     ];
   },

@@ -19,23 +19,17 @@ for (const width of [320, 375, 430, 768, 1024, 1440, 1920]) {
     await expect(card).toHaveCount(1);
     await expect(card.getByRole("img", { name: "FINORA", exact: true })).toBeVisible();
     await expect(card).not.toContainText(/Suez|Faculty|Currently learning|Currently studying/i);
-    await expect(card).toHaveCSS("border-inline-start-color", "rgb(255, 147, 71)");
+    await expect(card).toContainText(lang === "fr" ? "En développement" : "In development");
     const clock = page.locator("#cairo-clock time");
     await expect(clock).toHaveText(/\d{2}:\d{2}/);
 
     const about = page.locator("#about");
-    await expect(about.locator(".cinema-about-portrait img")).toBeVisible();
-    await expect(about.locator("#my-setup")).toContainText("HP ProBook");
-    await expect(about.locator("#my-setup")).toContainText(lang === "fr" ? "SSD de 512 Go" : "512 GB SSD");
-    await expect(about.locator("#my-setup .human-hardware-card")).toHaveCount(1);
-    await expect(about.locator("#my-setup")).not.toContainText(/Tablet|Tablette/);
+    await expect(about.locator(".about-scene-image")).toBeVisible();
+    await expect(about.locator("#my-setup")).toHaveCount(0);
     await expect(about.locator(".cinema-principles h3")).toHaveText(lang === "fr" ? "Ma méthode" : "How I work");
     await expect(about.locator(".cinema-timeline ol li")).toHaveCount(4);
     const clubs = about.locator(".cinema-about-clubs");
-    expect(await clubs.evaluate(node => node.nextElementSibling?.id)).toBe("my-setup");
-    const clubsBounds = await clubs.boundingBox();
-    const setupBounds = await about.locator("#my-setup").boundingBox();
-    expect(setupBounds!.y).toBeGreaterThanOrEqual(clubsBounds!.y + clubsBounds!.height - 1);
+    await expect(clubs).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(page.locator("#my-inspirations, #in-loving-memory, #pin-wall, #budi-fm, .human-signoff")).toHaveCount(0);
     const first = page.locator("#projects .human-milestone-label");
@@ -45,13 +39,13 @@ for (const width of [320, 375, 430, 768, 1024, 1440, 1920]) {
   });
 }
 
-test("FINORA falls back to its name and the logo stays BUDI orange", async ({ page }) => {
+test("FINORA falls back to its name and the navbar links home", async ({ page }) => {
   await page.route("**/images/personal/finora-lockup.svg", route => route.abort());
   await page.goto("/en#budi-now");
   const card = page.locator("#budi-now");
   await expect(card.getByRole("heading", { name: /FINORA/ })).toBeVisible();
   await expect(card.getByRole("img", { name: "FINORA" })).toHaveCount(0);
-  await expect(page.locator(".cinema-header .cinema-brand svg stop").first()).toHaveCSS("stop-color", "rgb(255, 113, 0)");
+  await expect(page.locator(".cinema-header .cinema-brand")).toHaveAttribute("href", "#home");
 });
 
 test("the first-website milestone is documented only in the BUDI Portfolio case", async ({ page, request }) => {
@@ -70,26 +64,29 @@ test("removed public notes endpoints and memorial images are unavailable", async
   }
 });
 
-test("standalone prayer remains selectable if the clipboard is unavailable", async ({ page }) => {
+test("the prayer opens on request and stays selectable if the clipboard is unavailable", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined }));
   await page.goto("/en#father-prayer");
-  const prayer = page.locator("#father-prayer");
+  const trigger = page.getByRole("button", { name: "A Prayer for My Father" });
+  const prayer = page.getByRole("dialog", { name: "A Prayer for My Father" });
+  await expect(prayer).toBeHidden();
+  await trigger.click();
   await prayer.getByRole("button", { name: "Copy the Arabic prayer" }).click();
   await expect(prayer.getByRole("status")).toContainText("You can select");
   expect(await page.evaluate(() => getSelection()?.toString())).toContain("الفردوس الأعلى");
+  await page.keyboard.press("Escape");
+  await expect(prayer).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
 
-test("welcome uses the selected language and visitor time, closes with Escape, and shows once", async ({ browser, baseURL }) => {
+test("the French home preserves its localized greeting with the welcome popup paused", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, locale: "ar-EG", timezoneId: "America/New_York", reducedMotion: "reduce", ignoreHTTPSErrors: true });
   try {
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date("2026-12-14T23:00:00Z"));
     await page.goto("/fr");
-    const welcome = page.locator('.signature-welcome[lang="fr"]');
-    await expect(welcome.getByText("Bonsoir, explorateur.")).toBeVisible();
-    await expect(welcome.locator(".signature-welcome-progress")).toHaveCSS("animation-name", "none");
-    await page.keyboard.press("Escape");
-    await expect(welcome).toHaveCount(0);
+    await expect(page.locator(".hero-smart-greeting")).toBeVisible();
+    await expect(page.locator(".signature-welcome")).toHaveCount(0);
     await page.reload();
     await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true", { timeout: 25000 });
     await expect(page.locator(".signature-welcome")).toHaveCount(0);
@@ -98,16 +95,10 @@ test("welcome uses the selected language and visitor time, closes with Escape, a
   }
 });
 
-test("welcome dismisses automatically and the close button pauses the timer while focused", async ({ page }) => {
+test("the welcome popup does not interrupt keyboard navigation", async ({ page }) => {
   await page.goto("/en");
-  const welcome = page.locator(".signature-welcome");
-  const close = welcome.getByRole("button", { name: "Dismiss welcome message" });
-  await expect(close).toBeVisible({ timeout: 20000 });
-  await close.focus();
-  await expect(welcome).toHaveAttribute("data-paused", "true");
+  await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true");
   await page.getByRole("link", { name: "Skip to content" }).focus();
-  await expect(welcome).toHaveAttribute("data-paused", "false");
-  const started = Date.now();
-  await expect(welcome).toHaveCount(0, { timeout: 8000 });
-  expect(Date.now() - started).toBeGreaterThan(5000);
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await expect(page.locator(".signature-welcome")).toHaveCount(0);
 });

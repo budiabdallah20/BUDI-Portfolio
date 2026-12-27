@@ -1,0 +1,167 @@
+.milestone-page {
+  --ink: #fff3db;
+  --quiet: #e3c9b8;
+  --gold: #fff2a6;
+  --silver: #e8e7ef;
+  --rule: #edb49345;
+  background: radial-gradient(ellipse at 18% 0, #510809 0, transparent 44rem), #160607;
+  color: var(--ink);
+  min-block-size: 100svh;
+  padding: clamp(1rem, 4vw, 3.5rem) clamp(1rem, 6vw, 6rem) 6rem;
+}
+
+.milestone-page :where(a, select):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+.milestone-header, .milestone-section { max-inline-size: 78rem; margin-inline: auto; }
+.milestone-topline, .milestone-topline nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  flex-wrap: wrap;
+}
+.milestone-topline a, .milestone-index a { min-block-size: 44px; display: inline-flex; align-items: center; }
+.milestone-topline a { color: var(--gold); }
+.milestone-topline [aria-current] { text-decoration: underline; text-underline-offset: .35em; }
+.milestone-header h1, .milestone-section h2 {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.06em;
+  line-height: 1.03;
+  color: var(--gold);
+  text-wrap: balance;
+}
+.milestone-header h1 { font-size: clamp(3rem, 9vw, 8rem); margin-block: clamp(2rem, 6vw, 5rem) .6rem; }
+.milestone-header > p { font-size: clamp(1rem, 2vw, 1.25rem); color: var(--quiet); margin-block: 0 2.5rem; }
+.milestone-index { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--rule); }
+.milestone-index a { justify-content: space-between; gap: .55rem; padding: .9rem; color: var(--ink); }
+.milestone-index a + a { border-inline-start: 1px solid var(--rule); }
+.milestone-index span, .milestone-course-status { color: var(--gold); font-variant-numeric: tabular-nums; }
+.milestone-page a:hover { color: var(--gold); text-decoration: underline; text-underline-offset: .22em; }
+.milestone-index a:hover { background: #ffe6b312; }
+.milestone-section { padding-block-start: clamp(3.6rem, 8vw, 7rem); scroll-margin-block-start: 1rem; }
+.milestone-section h2 { font-size: clamp(2rem, 5.8vw, 4.8rem); margin-block: 0 1.25rem; }
+.milestone-kicker, .milestone-feature-label { color: var(--quiet); margin-block-end: .35rem; }
+.milestone-page[dir="rtl"] :is(h1, h2) { font-family: system-ui, sans-serif; letter-spacing: normal; line-height: 1.3; }
+
+.milestone-medals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--rule);
+  background: radial-gradient(ellipse at 45% 10%, #75250c68, transparent 72%);
+  margin-block: 1rem;
+}
+.milestone-medals > div {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-content: end;
+  justify-items: start;
+  padding: clamp(.65rem, 3vw, 2.5rem);
+  position: relative;
+  min-block-size: clamp(7rem, 17vw, 13rem);
+  min-inline-size: 0;
+}
+.milestone-medals > div + div { border-inline-start: 1px solid var(--rule); }
+.milestone-medals dt { grid-row: 2; color: var(--quiet); }
+.milestone-medals dd { align-self: end; margin: 0; font-size: clamp(2.5rem, 8vw, 6.4rem); line-height: .95; letter-spacing: -.08em; color: var(--gold); font-variant-numeric: tabular-nums; }
+.milestone-medals [data-metal="silver"] dd { color: var(--silver); }
+.milestone-medal-shape {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset-block-start: clamp(.65rem, 3vw, 1.8rem);
+  inset-inline-end: clamp(.5rem, 3vw, 2rem);
+  inline-size: clamp(1.75rem, 6vw, 4.75rem);
+  aspect-ratio: 1;
+  border: 1px solid #ffe99c;
+  border-radius: 50%;
+  color: #4a2411;
+  background: linear-gradient(142deg, #8f5125, #f8da7a 27%, #b87329 50%, #ffe6a0 76%, #9a541a);
+  box-shadow: inset 0 0 0 .22rem #8c4d2370, 0 0 1.5rem #e7ad3e35;
+  rotate: -10deg;
+}
+.milestone-medal-shape span {
+  display: grid;
+  place-items: center;
+  inline-size: 68%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-weight: 800;
+  font-size: clamp(.85rem, 2.3vw, 1.7rem);
+}
+[data-metal="silver"] .milestone-medal-shape {
+  color: #34323d;
+  border-color: #f6f4fa;
+  background: linear-gradient(142deg, #636078, #eef2ff 27%, #9d9aa6 50%, #f8f8ff 76%, #6f6a7a);
+  box-shadow: inset 0 0 0 .22rem #635e7e61, 0 0 1.5rem #d6c9ff25;
+}
+.milestone-placements { display: flex; flex-wrap: wrap; gap: .5rem 2rem; list-style: none; padding: 0; margin-block: 1rem 1.35rem; color: var(--quiet); }
+.milestone-placements strong { color: var(--ink); }
+.milestone-results { inline-size: 100%; border-collapse: collapse; text-align: start; }
+.milestone-results :is(th, td) { border-block-end: 1px solid var(--rule); text-align: start; padding: .85rem .4rem; vertical-align: top; }
+.milestone-results thead { color: var(--quiet); font-size: .86rem; }
+.milestone-results small, .milestone-results [data-medal] { display: block; }
+.milestone-results small { color: var(--quiet); margin-block-start: .25rem; font-weight: 400; }
+.milestone-results [data-medal="gold"] { color: var(--gold); }
+.milestone-results [data-medal="silver"] { color: var(--silver); }
+
+.milestone-section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: .75rem; }
+.milestone-section-heading select { margin-inline-start: .4rem; background: #2c1113; color: var(--ink); padding: .5rem; border: 1px solid var(--rule); }
+.milestone-event {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  border-block-start: 1px solid var(--rule);
+  padding: 1.6rem clamp(.45rem, 2vw, 1.5rem);
+  scroll-margin-block-start: 1rem;
+}
+.milestone-event[data-featured] {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  background: radial-gradient(ellipse at 92% 12%, #245239 0, #19372c 27%, transparent 78%), #171710;
+  border-color: #83c49c94;
+  margin-block-end: .8rem;
+  padding: clamp(1.4rem, 5vw, 3.3rem);
+}
+.milestone-feature-label { color: #c7ffd7; }
+.milestone-event[data-accent="film"] { background: linear-gradient(110deg, #6d0d1740, transparent 66%); }
+.milestone-event[data-accent="art"] { background: linear-gradient(110deg, #44205849, #8f44132b 45%, transparent 85%); }
+.milestone-event h3, .milestone-courses h3, .milestone-certificate h3 { font-size: clamp(1.15rem, 2.7vw, 2rem); margin-block: 0 .55rem; text-wrap: balance; }
+.milestone-event[data-featured] h3 { font-size: clamp(1.75rem, 5.2vw, 4.4rem); max-inline-size: 20ch; line-height: 1.04; }
+.milestone-event-meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; color: var(--gold); margin-block-end: .45rem; }
+.milestone-organizer { color: var(--quiet); font-size: .9rem; margin-block-start: .25rem; }
+.milestone-position { display: inline-block; color: var(--gold); font: 650 .82rem/1.5 var(--font-mono), monospace; margin-block-end: .45rem; }
+.milestone-description { color: var(--quiet); max-inline-size: 64ch; line-height: 1.65; margin-block-start: .3rem; }
+.milestone-courses { list-style: none; padding-inline: 1.2rem 0; margin: 0; border-inline-start: 1px solid var(--rule); }
+.milestone-courses > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 26%); gap: .55rem 1.5rem; padding-block: 1.25rem; position: relative; }
+.milestone-courses .milestone-artwork { grid-area: 1 / 2 / 3 / 3; }
+.milestone-courses > li + li { border-block-start: 1px solid var(--rule); }
+.milestone-courses > li::before { content: ""; position: absolute; inset-inline-start: -1.47rem; inset-block-start: 1.6rem; inline-size: .48rem; aspect-ratio: 1; border-radius: 50%; background: var(--gold); }
+.milestone-courses > li:hover::before { box-shadow: 0 0 .9rem #ffe6989a; }
+.milestone-certificates-empty, .milestone-certificate { border-block-start: 1px solid var(--rule); padding-block-start: 1.35rem; }
+.milestone-certificates-empty p { color: var(--quiet); margin-block-end: .5rem; }
+.milestone-certificates-empty a, .milestone-certificate a, .milestone-courses a { color: var(--gold); text-decoration: underline; text-underline-offset: .22em; margin-inline-end: .9rem; }
+
+@media (max-width: 45rem) {
+  .milestone-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .milestone-index a:nth-child(3) { border-inline-start: 0; }
+  .milestone-index a:nth-child(n+3) { border-block-start: 1px solid var(--rule); }
+  .milestone-event, .milestone-event[data-featured], .milestone-courses > li { grid-template-columns: 1fr; }
+  .milestone-courses .milestone-artwork { grid-area: auto; }
+  .milestone-results { font-size: .85rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .milestone-page { scroll-behavior: smooth; }
+  .milestone-event, .milestone-medal-shape { transition: background-color .2s ease, rotate .2s ease, translate .2s ease; }
+  .milestone-event:not([data-featured]):hover { background-color: #fff0d90b; }
+  .milestone-medals > div:hover .milestone-medal-shape { rotate: 0deg; translate: 0 -.15rem; }
+  @supports (animation-timeline: view()) {
+    .milestone-event { animation: milestone-enter linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+  }
+  @keyframes milestone-enter { from { opacity: .4; translate: 0 .9rem; } to { opacity: 1; translate: 0; } }
+}

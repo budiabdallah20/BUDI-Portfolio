@@ -13,12 +13,12 @@ test("bookmark never scrolls until requested, and then moves focus", async ({ pa
   await expect(page.locator("#skills")).toBeFocused();
 });
 
-test("surprise selects a visible destination and updates focus", async ({ page }) => {
+test("the Hero discovery link opens the signature and updates focus", async ({ page }) => {
   await page.goto("/en");
-  await page.getByRole("button", { name: "Surprise Me" }).click();
-  await expect(page).toHaveURL(/#(?:about|my-setup|budi-code|projects|skills|services)$/);
-  const hash = new URL(page.url()).hash;
-  await expect(page.locator(hash)).toBeFocused();
+  await expect(page.getByRole("button", { name: "Surprise Me" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Meet the person behind BUDI" }).click();
+  await expect(page).toHaveURL(/#signature$/);
+  await expect(page.locator("#signature")).toBeFocused();
 });
 
 test("visitor greeting and owner clock are separate; verse and prayer both render", async ({ browser }) => {
@@ -36,29 +36,17 @@ test("visitor greeting and owner clock are separate; verse and prayer both rende
 });
 
 for (const width of [390, 1440]) {
-  test(`principle cards connect and respect motion preferences at ${width}px`, async ({ page }) => {
+  test(`principle statements stay readable with reduced motion at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/en#budi-code");
     const section = page.locator("#budi-code");
     const cards = section.locator("ol > li");
     await expect(cards).toHaveCount(5);
-    await expect(section).toHaveAttribute("data-in-view", "");
-    const connectors = await cards.evaluateAll(elements => elements.map(element => {
-      const style = getComputedStyle(element, "::after");
-      return [style.content, style.width, style.height, style.animationName];
-    }));
-    for (const [content, connectorWidth, height, animation] of connectors.slice(0, 4)) {
-      expect(content).toBe('""');
-      expect(parseFloat(width === 390 ? height : connectorWidth) > 2 || parseFloat(height) > 2).toBe(true);
-      expect(animation).toBe("code-wire-light");
-    }
-    expect(connectors[4][0]).toBe("none");
     const phrase = cards.getByRole("heading", { name: "Build with purpose." });
-    await expect(phrase).toHaveCSS("animation-name", "code-phrase-light");
+    await expect(phrase).toBeVisible();
     await page.emulateMedia({ reducedMotion: "reduce" });
-    expect(await cards.first().evaluate(element => getComputedStyle(element, "::after").animationName)).toBe("none");
-    await expect(phrase).not.toHaveCSS("text-shadow", "none");
+    await expect(phrase).toBeVisible();
     await expect(phrase).toHaveCSS("animation-name", "none");
   });
 }

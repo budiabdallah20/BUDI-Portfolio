@@ -11,6 +11,7 @@ afterEach(() => {
 it("renders the existing public content fallbacks when the provider stalls", async () => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.test");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "fixture-key");
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "fixture-service-key");
   vi.stubEnv("BUDI_NOW_DATABASE", "1");
 
   const stalledFetch = vi.fn<typeof fetch>((_input, init) => new Promise((_resolve, reject) => {

@@ -21,9 +21,9 @@ export default function CaseGallery({ images, title, fr }: {
   return <section id="gallery" aria-labelledby="case-gallery-heading">
     <h2 id="case-gallery-heading">{label}</h2>
     <div className="case-media-grid">
-      {frames.map(({ src, caption }, index) => <button key={src} type="button" aria-haspopup="dialog" aria-label={caption}
+      {frames.map(({ src, caption }, index) => <button key={src} type="button" aria-haspopup="dialog"
         onClick={event => { setActive(index); setOpen(true); viewer.show(event.currentTarget); }}>
-        <ProjectVisual source={src} title={title} caption={caption} />
+        <ProjectVisual source={src} title={title} caption="" />
         <span>{caption}</span>
       </button>)}
     </div>

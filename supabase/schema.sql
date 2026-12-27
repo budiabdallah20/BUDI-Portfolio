@@ -365,7 +365,13 @@ drop policy if exists "public read visible" on certs;
 create policy "public read visible" on certs for select using (visible = true);
 
 drop policy if exists "public read settings" on settings;
-create policy "public read settings" on settings for select using (true);
+revoke select on table settings from public, anon, authenticated;
+grant select (
+  id, maintenance, "showLoader", "contactEmail", "workStatus", "workNote",
+  "workNoteFr", "workUntil", "heroImage", "aboutImage", updated_at
+) on table settings to anon, authenticated;
+create policy "public read settings" on settings for select to anon, authenticated
+  using (id = 'site');
 
 drop policy if exists "public read visits" on visits;
 create policy "public read visits" on visits for select using (true);

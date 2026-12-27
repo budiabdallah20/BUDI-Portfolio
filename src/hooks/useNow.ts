@@ -8,12 +8,23 @@ export function useNow(intervalMs = 1000): Date | null {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    const tick = () => setNow(new Date());
-    const frame = window.requestAnimationFrame(tick);
-    const id = window.setInterval(tick, intervalMs);
+    let timer: number;
+    function sync() {
+      window.clearTimeout(timer);
+      if (document.visibilityState === "hidden") return;
+      const instant = new Date();
+      setNow(instant);
+      timer = window.setTimeout(sync, intervalMs - instant.getTime() % intervalMs);
+    }
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("focus", sync);
+    window.addEventListener("pageshow", sync);
     return (): void => {
-      window.cancelAnimationFrame(frame);
-      window.clearInterval(id);
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("pageshow", sync);
     };
   }, [intervalMs]);
 

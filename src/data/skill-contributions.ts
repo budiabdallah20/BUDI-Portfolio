@@ -22,7 +22,7 @@ const contributions: Record<string, Contribution> = {
   "budi-portfolio": {
     securitylayers: ["Content Security Policy and same-origin mutation checks protect the site. Guestbook RLS exposes approved notes only.", "La politique de sécurité du contenu et le contrôle de l’origine protègent le site. Le mur rend publiques uniquement les notes approuvées."],
     next: ["The App Router serves the localized homepage and individual project case studies.", "L’App Router dessert la page d’accueil localisée et les études de cas."],
-    react: ["React powers the project category filters and keyboard-operable skill and service dialogs.", "React gère les filtres des projets et les fenêtres de compétences et de services utilisables au clavier."],
+    react: ["React powers category filters, the keyboard-accessible Skills Museum, and service details.", "React gère les filtres de catégories, le musée des compétences accessible au clavier et les détails des services."],
     typescript: ["TypeScript connects the typed project and service records to the portfolio components.", "TypeScript relie les fiches typées des projets et services aux composants du portfolio."],
     supabase: ["Supabase supplies the portfolio projects, services and settings read by the server.", "Supabase fournit les projets, services et réglages du portfolio lus par le serveur."],
   },

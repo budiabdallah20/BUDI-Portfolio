@@ -1,22 +1,22 @@
 "use client";
 
-import { useMemo, useRef, useState, type CSSProperties } from "react";
-import SectionIndexBackdrop from "@/components/home/SectionIndexBackdrop";
+import { useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Code2, GitBranch, Wrench, X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 import TechnologyIcon from "@/components/TechnologyIcon";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { homeSectionHref, type HomeVisibility } from "@/config/home-visibility";
 import { atelierServices } from "@/data/atelier-services";
 import { projectAnchor, projectSlug } from "@/data/showcase-projects";
 import { studioServiceContactAnchor } from "@/data/studio-services";
+import type { Localized } from "@/data/human-side";
+import ServiceMethod from "./ServiceMethod";
 import type { RemoteContent } from "@/lib/content";
-import CinematicCount from "./CinematicCount";
 import { cinematicServices } from "./cinematic-services-data";
 import { useCinematicDialog } from "./useCinematicDialog";
-import { useCinematicReveals } from "./useCinematicReveals";
+import { useServiceTimeline } from "./useServiceTimeline";
+import "./red-chapter-services.css";
 
-const icons = { build: Code2, system: GitBranch, care: Wrench };
 const audience = {
   build: { en: "New websites and web apps", fr: "Nouveaux sites et applications web" },
   system: { en: "Teams with fragmented workflows", fr: "Équipes aux processus dispersés" },
@@ -24,13 +24,13 @@ const audience = {
 } as const;
 const copy = {
   en: {
-    eyebrow: "Services", title: "What I build.", count: "Services", detail: "View details",
+    eyebrow: "Services", title: ["What I", "build"], detail: "View details",
     close: "Close service details", deliver: "Scope and deliverables", process: "How the work runs",
     tech: "Related technologies", related: "Work and technology", scope: "Delivery", evidence: "Related project", caseStudy: "Read case study",
     viewProject: "View project",
   },
   fr: {
-    eyebrow: "Services", title: "Ce que je crée.", count: "Services", detail: "Voir les détails",
+    eyebrow: "Services", title: ["Ce que", "je crée"], detail: "Voir les détails",
     close: "Fermer la fiche du service", deliver: "Périmètre et livrables", process: "Méthode de travail",
     tech: "Technologies associées", related: "Projets et technologies", scope: "Réalisation", evidence: "Projet associé", caseStudy: "Lire l’étude de cas",
     viewProject: "Voir le projet",
@@ -39,8 +39,8 @@ const copy = {
 
 type Entry = ReturnType<typeof cinematicServices>[number];
 
-export default function CinematicServices({ content, visibility, email }: {
-  content: RemoteContent | null; visibility: HomeVisibility; email: string;
+export default function CinematicServices({ content, visibility, email, learning }: {
+  content: RemoteContent | null; visibility: HomeVisibility; email: string; learning: readonly Localized[];
 }) {
   const { lang } = useLanguage();
   const text = copy[lang];
@@ -53,47 +53,53 @@ export default function CinematicServices({ content, visibility, email }: {
   const project = active?.project;
   const serviceCopy = active?.service[lang];
   const method = active && atelierServices[active.service.key][lang];
-  useCinematicReveals(section);
+  useServiceTimeline(section);
 
   return <section ref={section} id="services" className="cinema-section cinema-services" aria-labelledby="services-heading">
-    <SectionIndexBackdrop section="services" />
     <div className="cinema-section-inner">
-      <header className="cinema-services-heading" data-cinema-reveal="heading">
-        <div><p className="cinema-eyebrow">{text.eyebrow}</p>
-          <h2 id="services-heading" className="cinema-section-title"><span className="cinema-section-line"><span>{text.title}</span></span></h2>
-        </div>
-        <p className="cinema-service-count"><strong><CinematicCount value={entries.length} onView /></strong><span>{text.count}</span></p>
+      <header className="cinema-services-heading">
+        <p className="cinema-eyebrow">{text.eyebrow}</p>
+        <h2 id="services-heading" className="cinema-section-title">{text.title[0]} <em>{text.title[1]}</em></h2>
       </header>
 
-      <div className="cinema-service-grid">
+      <ol className="cinema-service-grid svc-timeline" data-step-timeline>
         {entries.map((entry, index) => {
           const { service, skills } = entry;
           const localized = service[lang];
-          const Icon = icons[service.key];
-          return <div className="cinema-service-entry" data-cinema-reveal="service" key={service.key} style={{ "--section-delay": `${index * 105}ms` } as CSSProperties}>
-            <article id={`service-${service.key}`} className="cinema-service-card" aria-labelledby={`service-${service.key}-title`}>
-              <div className="cinema-service-meta"><span>{audience[service.key][lang]}</span><Icon size={28} strokeWidth={1.5} aria-hidden="true" /></div>
-              <div><h3 id={`service-${service.key}-title`}>{localized.name}</h3><p>{localized.description}</p></div>
-              <ul className="cinema-service-tech">
-                {skills.map(skill => <li key={skill.name}><TechnologyIcon name={skill.name} src={skill.logo} size={18} fallback={false} />{skill.name}</li>)}
-              </ul>
-              <button id={`explore-${service.key}`} type="button" aria-haspopup="dialog" aria-controls="cinema-service-dialog"
-                aria-label={`${text.detail} · ${localized.name}`} onClick={event => {
-                  flushSync(() => setSelected(service.key));
-                  show(event.currentTarget);
-                }}>{text.detail}</button>
-              <a className="cinema-service-contact" href={visibility.contact ? `#${studioServiceContactAnchor(service.key)}` :
-                `mailto:${email}?subject=${encodeURIComponent(localized.name)}`}>{localized.action}</a>
+          return <li className="cinema-service-entry" data-cinema-reveal="service" key={service.key}>
+            <article id={`service-${service.key}`} className="cinema-service-card svc-card" aria-labelledby={`service-${service.key}-title`}>
+              <div className="svc-left red-service-name"><p>{audience[service.key][lang]}</p><h3 id={`service-${service.key}-title`}>{localized.name}</h3></div>
+              <div className="svc-year" aria-hidden="true">{number.format(index + 1)}</div>
+              <span className="svc-rail" aria-hidden="true"><span className="svc-node" /></span>
+              <div className="svc-right">
+                <div className="red-service-scope">
+                  <p>{localized.description}</p>
+                  {skills.length > 0 && <ul className="cinema-service-tech">
+                    {skills.map(skill => <li key={skill.name}><TechnologyIcon name={skill.name} src={skill.logo} size={16} fallback={false} />{skill.name}</li>)}
+                  </ul>}
+                </div>
+                <div className="red-service-actions">
+                <button id={`explore-${service.key}`} type="button" aria-haspopup="dialog" aria-controls="cinema-service-dialog"
+                  aria-label={`${text.detail} · ${localized.name}`} onClick={event => {
+                    flushSync(() => setSelected(service.key));
+                    show(event.currentTarget);
+                  }}>{text.detail}<ArrowUpRight size={16} aria-hidden="true" /></button>
+                <a className="cinema-service-contact" href={visibility.contact ? `#${studioServiceContactAnchor(service.key)}` :
+                  `mailto:${email}?subject=${encodeURIComponent(localized.name)}`}>{localized.action}</a>
+                </div>
+              </div>
             </article>
-          </div>;
+          </li>;
         })}
-      </div>
+      </ol>
+
+      <ServiceMethod learning={learning} />
 
       <dialog ref={dialog} id="cinema-service-dialog" className="cinema-dialog cinema-service-dialog" data-lenis-prevent aria-labelledby="cinema-service-title"
         onClose={restore} onPointerDown={backdropStart} onClick={backdropClick}>
         <div className="cinema-dialog-inner">
           <div className="cinema-dialog-bar">
-            <p className="cinema-eyebrow">{active?.service.shot} / {serviceCopy?.label}</p>
+            <p className="cinema-eyebrow">{serviceCopy?.label}</p>
             <button type="button" data-dialog-focus aria-label={text.close} onClick={() => close()}><X size={22} /></button>
           </div>
           {active && serviceCopy && method && <div className="cinema-service-detail" data-service-detail={active.service.key}>

@@ -34,8 +34,3 @@
   .command-results small { display: none; }
   .cinema-header-inner .cinema-command-trigger { inline-size: 44px; }
 }
-
-.cinema-business-card { display: grid; gap: .6rem; justify-items: center; margin-block: 1rem; text-align: center; }
-.cinema-business-card .budi-signature { inline-size: 3.4rem; }
-.cinema-business-card > div:not(.portfolio-share) { display: flex; justify-content: center; flex-wrap: wrap; gap: .65rem; }
-.cinema-business-card a { display: inline-flex; align-items: center; min-height: 44px; color: #ffb17d; }

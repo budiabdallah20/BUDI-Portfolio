@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { publicIdentity, siteConfig } from "@/config/site";
 import { publicHttpsUrl } from "@/data/human-side";
 import type { Lang } from "@/i18n/dictionaries";
+import type { MilestoneLanguage } from "@/data/milestones";
 
 const socialImage = "/opengraph-image";
 
@@ -30,5 +31,11 @@ export function localizedPageMetadata(lang: Lang, suffix: string, title: string,
 
 export function homeMetadata(lang: Lang) {
   const identity = publicIdentity[lang];
-  return localizedPageMetadata(lang, "", "BUDI Portfolio", identity.description);
+  const title = lang === "en" ? siteConfig.title : `${siteConfig.author} — ${identity.role} | ${siteConfig.shortName}`;
+  return localizedPageMetadata(lang, "", title, identity.description);
+}
+
+export function milestoneAlternates(lang: MilestoneLanguage): NonNullable<Metadata["alternates"]> {
+  const path = (locale: MilestoneLanguage) => `${siteConfig.url}/${locale}/milestones`;
+  return { canonical: path(lang), languages: { en:path("en"), fr:path("fr"), ar:path("ar"), "x-default":path("en") } };
 }

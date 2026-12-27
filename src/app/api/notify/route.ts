@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { checkAdmin } from "@/app/api/admin/_guard";
 import { insertNotification, type NotifyType } from "@/lib/notify";
 import { supabaseService } from "@/lib/supabase/server";
+import { readSmallJson } from "@/lib/request-json";
 
 const TYPES: NotifyType[] = ["visit", "error", "prayer", "birthday", "appointment", "info"];
 
@@ -24,7 +25,7 @@ export async function GET(req: Request): Promise<NextResponse> {
       ok: true,
       items: (list.data as unknown[] | null) ?? [],
       unread: unread.count ?? 0,
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "Unavailable" }, { status: 503 });
   }
@@ -39,17 +40,17 @@ export async function POST(req: Request): Promise<NextResponse> {
       { status: gate.status, headers: gate.retryAfterSec ? { "Retry-After": String(gate.retryAfterSec) } : undefined },
     );
   }
-  let body: { type?: unknown; title?: unknown; body?: unknown; url?: unknown; push?: unknown } = {};
-  try {
-    body = (await req.json()) as typeof body;
-  } catch {
+  const input = await readSmallJson(req, 4096);
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
     return NextResponse.json({ error: "Bad JSON" }, { status: 400 });
   }
+  const body = input as { type?: unknown; title?: unknown; body?: unknown; url?: unknown; push?: unknown };
   const type: NotifyType = TYPES.includes(body.type as NotifyType) ? (body.type as NotifyType) : "info";
   const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
   if (title === "") return NextResponse.json({ error: "Title required" }, { status: 400 });
   const text = typeof body.body === "string" ? body.body.trim().slice(0, 500) : "";
-  const url = typeof body.url === "string" && body.url.startsWith("/") ? body.url.slice(0, 300) : "/admin";
+  const url = typeof body.url === "string" && /^\/(?![\/\\])/.test(body.url) &&
+    new URL(body.url, req.url).origin === new URL(req.url).origin ? body.url.slice(0, 300) : "/admin";
   await insertNotification({ type, title, body: text, url });
   if (body.push === true) {
     try {
@@ -71,12 +72,11 @@ export async function PATCH(req: Request): Promise<NextResponse> {
       { status: gate.status, headers: gate.retryAfterSec ? { "Retry-After": String(gate.retryAfterSec) } : undefined },
     );
   }
-  let body: { id?: unknown; all?: unknown } = {};
-  try {
-    body = (await req.json()) as typeof body;
-  } catch {
+  const input = await readSmallJson(req, 2048);
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
     return NextResponse.json({ error: "Bad JSON" }, { status: 400 });
   }
+  const body = input as { id?: unknown; all?: unknown };
   try {
     const sb = supabaseService();
     if (body.all === true) {

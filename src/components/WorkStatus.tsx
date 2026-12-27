@@ -1,4 +1,5 @@
-import type { AdminSettings, RailState, WorkStatus } from "@/components/admin/store";
+import type { RailState, WorkStatus } from "@/components/admin/store";
+import type { RemoteContent, SupportSettings } from "@/lib/content";
 
 /**
  * Work-availability + payment rails — the single source every badge reads.
@@ -31,7 +32,7 @@ export interface SitePayments {
 
 /** Fallbacks keep every badge meaningful when the cloud row is missing/old. */
 export function availabilityFromSettings(
-  s: AdminSettings | null | undefined,
+  s: RemoteContent["settings"] | undefined,
 ): SiteAvailability {
   return {
     status: s?.workStatus === "unavailable" ? "unavailable" : "available",
@@ -59,7 +60,7 @@ function rail(
   return { state: st, account, at };
 }
 
-export function paymentsFromSettings(s: AdminSettings | null | undefined): SitePayments {
+export function paymentsFromSettings(s: SupportSettings | null | undefined): SitePayments {
   const r = (s ?? {}) as Record<string, unknown>;
   const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
   const wallet = str(r.vodafoneNumber) || "01065228072";
@@ -122,4 +123,48 @@ export function workDeadlineSuffix(a: SiteAvailability, lang: "en" | "fr"): stri
 export function railDateSuffix(at: string, lang: "en" | "fr"): string {
   const date = formatBadgeDate(at, lang);
   return date ? ` · ${date}` : "";
+}
+
+/**
+ * Owner's daily availability window in Cairo time: available from noon
+ * (12:00) until 23:00, unavailable from 23:00 through the small hours and
+ * the morning until noon again. Pure function of the given instant.
+ */
+export function cairoHourOf(date: Date = new Date()): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Cairo",
+    hour: "numeric",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const hour = Number(parts.find(part => part.type === "hour")?.value ?? 0);
+  return Number.isFinite(hour) ? hour % 24 : 0;
+}
+
+export function isAvailableInCairo(date: Date = new Date()): boolean {
+  const hour = cairoHourOf(date);
+  return hour >= 12 && hour < 23;
+}
+
+export type DayPartKey = "morning" | "afternoon" | "evening" | "night";
+
+/** Cairo-time greeting bucket: morning 05–12, afternoon 12–17, evening 17–22, night otherwise. */
+export function cairoDayPart(date: Date = new Date()): DayPartKey {
+  const hour = cairoHourOf(date);
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 22) return "evening";
+  return "night";
+}
+
+/**
+ * Public availability = the Cairo daily window. Dashboard notes/deadlines
+ * are preserved: when the window says unavailable, the owner's note (if
+ * any) still explains why on the badge.
+ */
+export function dynamicAvailability(
+  s: RemoteContent["settings"] | undefined,
+  date: Date = new Date(),
+): SiteAvailability {
+  const base = availabilityFromSettings(s);
+  return { ...base, status: isAvailableInCairo(date) ? "available" : "unavailable" };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowUpRight, Download, Languages, Mail, Search, X } from "lucide-react";
 import { isHomeAnchorVisible, type HomeVisibility } from "@/config/home-visibility";
 import { siteConfig } from "@/config/site";
@@ -28,9 +28,9 @@ export function useCommandShortcut(setOpen: (open: boolean) => void) {
   }, [setOpen]);
 }
 
-export default function CommandPalette({ open, onClose, visibility, targets = [], email = profile.email, trigger }: {
+export default function CommandPalette({ open, onClose, visibility, targets = [], email = profile.email }: {
   open: boolean; onClose: () => void; visibility?: HomeVisibility;
-  targets?: readonly CommandTarget[]; email?: string; trigger?: RefObject<HTMLButtonElement | null>;
+  targets?: readonly CommandTarget[]; email?: string;
 }) {
   const { t, lang, switchLanguage } = useLanguage();
   const fr = lang === "fr";
@@ -63,7 +63,7 @@ export default function CommandPalette({ open, onClose, visibility, targets = []
 
   useEffect(() => {
     const active = document.activeElement;
-    if (open && !panel.dialog.current?.open) panel.show(active instanceof HTMLElement && active !== document.body ? active : trigger?.current ?? document.body);
+    if (open && !panel.dialog.current?.open) panel.show(active instanceof HTMLElement ? active : document.body);
     if (!open && panel.dialog.current?.open) panel.close();
   });
 

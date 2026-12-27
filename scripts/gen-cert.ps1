@@ -21,11 +21,7 @@ req_extensions = v3_req
 x509_extensions = v3_req
 
 [dn]
-C = IQ
-ST = Baghdad
-L = Baghdad
-O = BUDI Portfolio (Local Dev)
-OU = Development
+O = BUDI Portfolio Local Development
 CN = localhost
 
 [v3_req]
@@ -52,13 +48,15 @@ if (-not $openssl) {
 }
 if (-not (Test-Path $openssl)) { throw "openssl not found" }
 
-& $openssl req -x509 -nodes -days 825 -newkey rsa:2048 `
+& $openssl req -x509 -nodes -days 180 -newkey rsa:2048 `
   -keyout certs\localhost.key -out certs\localhost.crt `
   -config certs\openssl.cnf -extensions v3_req
 
-# Trust it on this machine (requires admin). Ignore failure on non-admin runs.
-try { certutil -addstore -f "Root" "certs\localhost.crt" | Out-Null; Write-Host "Trusted root installed." }
-catch { Write-Warning "Could not install trusted root (run as admin). Browser will show a warning." }
+if ($LASTEXITCODE -ne 0) { throw "OpenSSL certificate generation failed." }
+$owner = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+icacls.exe "certs\localhost.key" /inheritance:r /grant:r "*${owner}:(F)" "*S-1-5-18:(F)" | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Could not restrict the local TLS key." }
+Import-Certificate -FilePath "certs\localhost.crt" -CertStoreLocation "Cert:\CurrentUser\Root" | Out-Null
 
 Write-Host "Certificate ready: certs\localhost.crt / certs\localhost.key"
 Write-Host "LAN IP included: $lanIp"

@@ -34,7 +34,7 @@ test("the case gallery supports keyboard stepping and restores focus", async ({ 
   await expect(page.locator("video")).toHaveCount(0);
 });
 
-test("a touch skill card opens its dialog while keyboard focus illuminates it without animation", async ({ browser, baseURL }) => {
+test("a touch exhibit opens its inline study and restores focus without animation", async ({ browser, baseURL }) => {
   const context = await browser.newContext({
     baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce",
   });
@@ -44,15 +44,15 @@ test("a touch skill card opens its dialog while keyboard focus illuminates it wi
     await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true", { timeout: 20000 });
     const react = page.locator("[data-skill-card]").filter({ has: page.getByText("React", { exact: true }) });
     await react.tap();
-    const detail = page.getByRole("dialog", { name: "React" });
+    const detail = page.getByRole("article", { name: "React" });
     await expect(detail).toBeVisible();
-    await detail.getByRole("button", { name: "Close skill details" }).tap();
+    await detail.getByRole("button", { name: "Back to exhibition" }).tap();
     await expect(react).toBeFocused();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
     await expect(react).toBeFocused();
-    await expect.poll(() => react.evaluate(node => getComputedStyle(node, "::before").opacity)).toBe("0.55");
-    await expect(react).toHaveCSS("transition-duration", "0s");
+    await expect.poll(() => react.evaluate(node => getComputedStyle(node, "::before").opacity)).toBe("1");
+    await expect(react.locator(".skill-museum-mark")).toHaveCSS("transition-duration", "0s");
   } finally {
     await context.close();
   }

@@ -1,0 +1,40 @@
+.portfolio-pointer { display: none; }
+
+@media (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .portfolio-pointer {
+    position: fixed;
+    display: block;
+    inset: 0 auto auto 0;
+    z-index: 95;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .portfolio-pointer[data-visible] { opacity: 1; }
+  .portfolio-pointer::before,
+  .portfolio-pointer::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    translate: -50% -50%;
+    border-radius: 50%;
+  }
+  .portfolio-pointer::before {
+    inline-size: 1.45rem;
+    block-size: 1.45rem;
+    border: 1px solid #f8dcaab8;
+    box-shadow: 0 0 0 1px #26060c9c;
+    transition: scale 180ms ease, border-color 180ms ease;
+  }
+  .portfolio-pointer::after {
+    inline-size: 3px;
+    block-size: 3px;
+    background: #ffefcf;
+    box-shadow: 0 0 .55rem #ffcea3;
+  }
+  .portfolio-pointer[data-active="true"]::before {
+    scale: 1.45;
+    border-color: #fff1c9;
+  }
+}
+.portfolio-pointer-companion { position: absolute; inset: 7px auto auto 12px; inline-size: 24px; block-size: 26px; filter: drop-shadow(0 2px 4px #210914a0); transition: translate .18s ease; }
+.portfolio-pointer[data-active="true"] .portfolio-pointer-companion { translate: 3px -2px; }

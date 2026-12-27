@@ -25,11 +25,6 @@ export const firstPortfolioGitRecord = "2026-10-09";
 export function FooterDetails({ lang }: { lang: Lang }) {
   const fr = lang === "fr";
   return <div className="budi-footer-details">
-    <figure className="budi-verse">
-      <blockquote lang="ar" dir="rtl">﴿ وَأَنْ لَيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ ﴾</blockquote>
-      <p>{fr ? "Et chacun n’aura que le fruit de ses efforts." : "And that each person will have only what they strove for."}</p>
-      <figcaption><a href="https://quran.com/53/39" lang="ar" dir="rtl">سورة النجم — الآية ٣٩</a><span aria-hidden="true">53:39</span></figcaption>
-    </figure>
     <div className="budi-built-since">
       <p className="human-kicker">{fr ? "Depuis les débuts" : "Built Since"}</p>
       <p>{fr ? "Historique Git conservé depuis " : "Git history on record since "}<time dateTime={firstPortfolioGitRecord}>{

@@ -27,22 +27,6 @@ export const BLOCKED_HOST_SUFFIXES = [
   ".onion",
 ] as const;
 
-/** Private / loopback / link-local / metadata IPv4 ranges. */
-function isPrivateIPv4(host: string): boolean {
-  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
-  if (!m) return false;
-  const [a, b] = [Number(m[1]), Number(m[2])];
-  return (
-    a === 0 ||
-    a === 10 ||
-    a === 127 ||
-    (a === 169 && b === 254) || // link-local + cloud metadata (169.254.169.254)
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168) ||
-    a >= 224 // multicast / reserved
-  );
-}
-
 /**
  * True for anything that could reach an internal network:
  * IP literals (v4 or bracketed v6), localhost, or a blocked suffix.

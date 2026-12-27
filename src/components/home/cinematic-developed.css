@@ -5,7 +5,6 @@
 }
 
 .cinema-loader { z-index: 950; left: 0; right: auto; inline-size: 100vw; }
-.cinema-loader-count { min-inline-size: 3ch; text-align: end; }
 
 .cinema-cv-qr { gap: .3rem; }
 .cinema-header .cinema-cv-qr .cinema-qr-trigger {
@@ -23,13 +22,6 @@
 .cinema-header .cinema-qr-trigger:is(:hover,:focus-visible) { color: var(--cinema-orange-highlight, #ff9347); }
 .cinema-qr-trigger:is(:hover,:focus-visible)::before, .cinema-qr-trigger:is(:hover,:focus-visible)::after { transform: translate(-3px,-3px); opacity: 1; }
 .cinema-qr-trigger:active { scale: .95; }
-.cinema-qr-dialog .cinema-dialog-bar { background: #121214; }
-.cinema-qr-frame {
-  position: relative; display: block; padding: .8rem; border: 1px solid var(--cinema-line); border-radius: 12px;
-  transition: border-color var(--cinema-card-motion);
-}
-.cinema-qr-image:is(:hover,:focus-visible) .cinema-qr-frame { border-color: var(--cinema-orange); }
-.cinema-qr-frame img { display: block; background: white; border-radius: 0; }
 
 .cinema-stage-light {
   position: absolute; inset: 0; pointer-events: none;

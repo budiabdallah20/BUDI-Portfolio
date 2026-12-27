@@ -1,24 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import SectionIndexBackdrop from "@/components/home/SectionIndexBackdrop";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Search, X } from "lucide-react";
+import Link from "next/link";
 import TechnologyIcon from "@/components/TechnologyIcon";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { useCinematicDialog } from "@/components/home/useCinematicDialog";
-import { useCinematicReveals } from "@/components/home/useCinematicReveals";
 import { skillMatchesTech } from "@/lib/skill-usage";
 import { editorialSkills } from "@/data/editorial-skills";
-import Image from "next/image";
-import Link from "next/link";
-import { lamma } from "@/data/lamma-project";
-import { projectCoverFor } from "@/data/project-covers";
 import { skillContribution } from "@/data/skill-contributions";
 import { projectSlug, showcaseProjects } from "@/data/showcase-projects";
 import type { RemoteContent } from "@/lib/content";
-import ProofHeading from "./ProofHeading";
-import "./proof-archive.css";
+import "./skills-museum.css";
+import "./skill-camera.css";
+
+const exhibitHash = "#exhibit-";
+
+type Exhibit = ReturnType<typeof editorialSkills>[number];
+
+function ExhibitObject({ skill }: { skill: Exhibit }) {
+  return <span className="skill-museum-object" data-technology={skill.technology} aria-hidden="true">
+    <TechnologyIcon name={skill.name} src={skill.logo} size={48} loading="lazy" />
+  </span>;
+}
 
 export default function EditorialSkills({ content }: { content: RemoteContent | null }) {
   const { lang } = useLanguage();
@@ -31,95 +34,175 @@ export default function EditorialSkills({ content }: { content: RemoteContent | 
       projects: projects.filter(project => project.tech.some(tag => skillMatchesTech(skill.name, tag))),
     })).sort((a, b) => b.projects.length - a.projects.length || order.compare(a.name, b.name) || a.anchor.localeCompare(b.anchor, "en"));
   }, [content, lang]);
-  const section = useRef<HTMLElement>(null);
-  const [query, setQuery] = useState("");
   const [activeKey, setActiveKey] = useState<string>();
-  const modal = useCinematicDialog();
+  const [zoomOut, setZoomOut] = useState(false);
+  const [zoomBack, setZoomBack] = useState(false);
+  const zoomOrigin = useRef({ x: 50, y: 50 });
+  const zoomTimers = useRef<number[]>([]);
+  const gallery = useRef<HTMLDivElement>(null);
+  const studio = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const origin = useRef<HTMLButtonElement>(null);
   const active = entries.find(entry => entry.anchor === activeKey);
-  const term = query.trim().toLocaleLowerCase(lang);
-  const label = fr ? "Compétences" : "Skills";
-  const closeLabel = fr ? "Fermer la fiche" : "Close skill details";
-  const searchLabel = fr ? "Rechercher une technologie" : "Search technologies";
-  const projectMetric = (value: number) => `${String(value).padStart(2, "0")} ${fr ? (value === 1 ? "projet" : "projets") : (value === 1 ? "project" : "projects")}`;
-  const matches = (entry: typeof entries[number]) => entry.name.toLocaleLowerCase(lang).includes(term);
-  const visible = entries.filter(matches);
-  const canonicalAnchors = new Set(entries.map(skill => skill.anchor));
-  useCinematicReveals(section);
+  const anchors = new Set(entries.map(entry => entry.anchor));
+
+  function projectMetric(count: number) {
+    const label = fr ? (count === 1 ? "projet" : "projets") : (count === 1 ? "project" : "projects");
+    return `${count} ${label}`;
+  }
+
+  function changeView(key: string | undefined, restoreGallery = true) {
+    if (key === activeKey) return;
+    const marked = origin.current;
+    flushSync(() => setActiveKey(key));
+    const target = key ? studio.current : marked && !marked.closest("[hidden]") ? marked : gallery.current;
+    const focus = key ? heading.current : target;
+    if (key || restoreGallery) {
+      target?.scrollIntoView({ block: "start", behavior: "instant" });
+      focus?.focus({ preventScroll: true });
+    }
+    if (!key && restoreGallery && focus) {
+      // A native history traversal can focus the hash target after popstate.
+      requestAnimationFrame(() => {
+        if (focus.isConnected && !studio.current &&
+            (document.activeElement === document.body || document.activeElement === gallery.current?.closest("#skills"))) {
+          focus.focus({ preventScroll: true });
+        }
+      });
+    }
+  }
+
+  const syncLocation = useEffectEvent(() => {
+    const hash = location.hash;
+    const key = hash.startsWith(exhibitHash) ? hash.slice(exhibitHash.length) : undefined;
+    const entry = entries.find(item => item.anchor === key);
+    const previous = activeKey;
+    const opener = origin.current;
+    if (entry) {
+      if (entry.anchor !== activeKey) changeView(entry.anchor);
+      return;
+    }
+    const returnsToGallery = !hash || hash === "#skills" || (opener && hash === `#${opener.id}`);
+    if (previous) changeView(undefined, Boolean(returnsToGallery));
+
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target && gallery.current?.contains(target) && (target.closest("[hidden]") || previous)) {
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+    } else if (target && previous && hash !== "#skills") {
+      requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: "instant" }));
+    }
+  });
 
   useEffect(() => {
-    const reveal = () => {
-      const target = document.getElementById(location.hash.slice(1));
-      if (target?.closest("#skills") && target.closest("[hidden]")) setQuery("");
+    const sync = () => syncLocation();
+    const frame = requestAnimationFrame(sync);
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
     };
-    window.addEventListener("hashchange", reveal);
-    return () => window.removeEventListener("hashchange", reveal);
   }, []);
 
-  useEffect(() => {
-    if (query) return;
-    const target = document.getElementById(location.hash.slice(1));
-    if (target?.closest("#skills") && !target.closest("[hidden]") && target.getBoundingClientRect().top < 0) {
-      target.scrollIntoView({ behavior: "instant" });
-    }
-  }, [query]);
+  useEffect(() => () => { zoomTimers.current.forEach(timer => window.clearTimeout(timer)); }, []);
 
-  return <section ref={section} id="skills" className="cinema-section proof-section" aria-labelledby="skills-heading">
-    <SectionIndexBackdrop section="skills" />
-    <div className="cinema-section-inner">
-      <ProofHeading id="skills-heading" eyebrow={`${label}`} lines={fr ? ["Mes outils", "de travail"] : ["Tools of", "the trade"]}
-        count={entries.length} countLabel={label} />
-      {entries.length >= 10 && <label className="proof-search">
-        <Search size={19} aria-hidden="true" /><span className="sr-only">{searchLabel}</span>
-        <input type="search" placeholder={searchLabel} value={query} onChange={event => setQuery(event.target.value)} />
-      </label>}
-      <span className="sr-only" role="status">{visible.length} {label}</span>
-      <ul className="proof-skill-grid">
-        {entries.map((skill, index) => (
-          <li key={skill.anchor} id={skill.legacyAnchor && !canonicalAnchors.has(skill.legacyAnchor) ? skill.legacyAnchor : undefined}
-            hidden={!matches(skill)} data-cinema-reveal="service"
-            style={{ "--section-delay": `${(index % 4) * 75}ms`, "--skill-brand": skill.accent } as React.CSSProperties}>
-            <button type="button" id={skill.anchor} className="proof-skill-card" data-skill-card data-project-count={skill.projects.length}
-              aria-haspopup="dialog" aria-controls="proof-skill-dialog"
-              onClick={event => { flushSync(() => setActiveKey(skill.anchor)); modal.show(event.currentTarget); }}>
-              <span className="proof-skill-logo" data-tech={skill.technology}><TechnologyIcon name={skill.name} src={skill.logo} /></span>
-              <strong>{skill.name}</strong>
-              {skill.projects.length > 0 && <span className="proof-skill-use">{projectMetric(skill.projects.length)}</span>}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {!visible.length && <p className="proof-empty">{fr ? "Aucune technologie correspondante." : "No matching technologies."}</p>}
-      <dialog id="proof-skill-dialog" className="cinema-dialog proof-skill-dialog" aria-labelledby="proof-skill-title" data-lenis-prevent ref={modal.dialog}
-        onClose={modal.restore} onPointerDown={modal.backdropStart} onClick={modal.backdropClick}>
-        <div className="cinema-dialog-inner">
-          <div className="cinema-dialog-bar">
-            <div className="proof-skill-title">
-              {active && <TechnologyIcon name={active.name} src={active.logo} size={36} />}
-              <h3 id="proof-skill-title">{active?.name}</h3>
-            </div>
-            <button type="button" data-dialog-focus aria-label={closeLabel} onClick={() => modal.close()}><X size={21} aria-hidden="true" /></button>
+  function show(key: string, opener: HTMLButtonElement) {
+    origin.current = opener;
+    history.pushState(history.state, "", exhibitHash + key);
+    const galleryEl = gallery.current;
+    if (!galleryEl || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      changeView(key);
+      return;
+    }
+    // Camera push-in: scale the whole hall toward the chosen exhibit, then
+    // land on the study screen which settles from the same point.
+    const g = galleryEl.getBoundingClientRect();
+    const b = opener.getBoundingClientRect();
+    zoomOrigin.current = {
+      x: ((b.left + b.width / 2 - g.left) / Math.max(g.width, 1)) * 100,
+      y: ((b.top + b.height / 2 - g.top) / Math.max(g.height, 1)) * 100,
+    };
+    setZoomOut(true);
+    zoomTimers.current.push(window.setTimeout(() => {
+      setZoomOut(false);
+      changeView(key);
+    }, 520));
+  }
+
+  function returnToGallery() {
+    history.replaceState(history.state, "", "#skills");
+    if (!active || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      changeView(undefined);
+      return;
+    }
+    setZoomBack(true);
+    zoomTimers.current.push(window.setTimeout(() => {
+      setZoomBack(false);
+      changeView(undefined);
+    }, 280));
+  }
+
+  return (
+    <section id="skills" className="cinema-section skills-museum" data-exhibit-open={Boolean(active)} aria-labelledby={active ? "skill-museum-study-title" : "skills-heading"}>
+      <div className="skill-museum-shell">
+        <header className="skill-museum-header" hidden={Boolean(active)} data-cinema-reveal="skill-heading">
+          <div>
+            <p className="skill-museum-eyebrow" aria-hidden="true"><span className="ln" /><span className="num">04</span><span>{fr ? "Compétences" : "Skills"}</span></p>
+            <h2 id="skills-heading">{fr ? "Mes outils" : "Tools I"} <em>{fr ? "au quotidien" : "build with"}</em></h2>
+            <p>{fr ? "Explorez les outils que j’utilise et leur rôle dans mes projets." : "Explore the tools I build with and how I use them in real projects."}</p>
           </div>
-          {active && <div className="proof-skill-dialog-body">
-            <p>{active.detail || (fr ? "Aucune description publiée pour cette compétence." : "A description has yet to be published for this skill.")}</p>
-            <h4>{fr ? "Projets associés" : "Related work"} {active.projects.length > 0 && <span className="proof-skill-use">{projectMetric(active.projects.length)}</span>}</h4>
-            {active.projects.length ? <ul className="proof-related">{active.projects.map(project => {
-              const logo = project.lamma ? lamma.icon : project.raqib ? "/images/projects/raqib-wordmark.svg" : project.budi ? "/brand/budi-light.svg" : project.repo && projectCoverFor(project.repo);
-              const contribution = skillContribution(project, active.name, lang);
-              return <li key={project.key}>
-                <div className="proof-related-mark" aria-hidden="true">
-                  {logo ? <Image src={logo} alt="" width={44} height={44} /> : <span>{project.title.slice(0, 2).toUpperCase()}</span>}
-                </div>
-                <div>
+        </header>
+        <div ref={gallery} tabIndex={-1} hidden={Boolean(active)} className={zoomOut ? "skill-camera-out" : undefined}
+          style={zoomOut ? { transformOrigin: `${zoomOrigin.current.x}% ${zoomOrigin.current.y}%` } : undefined}>
+          <div className="skill-museum-hall" hidden={!entries.length}>
+            <ul className="skill-museum-shelves">
+              {entries.map(skill => (
+                <li key={skill.anchor} id={skill.legacyAnchor && !anchors.has(skill.legacyAnchor) ? skill.legacyAnchor : undefined}>
+                  <button type="button" id={skill.anchor} className="skill-museum-exhibit" data-skill-card data-project-count={skill.projects.length}
+                    onClick={event => show(skill.anchor, event.currentTarget)}>
+                    <ExhibitObject skill={skill} />
+                    <span className="skill-museum-label"><strong>{skill.name}</strong></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {active && <article ref={studio} className={`skill-museum-study${zoomBack ? " skill-camera-back" : ""}`} aria-labelledby="skill-museum-study-title" onKeyDown={event => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            returnToGallery();
+          }
+        }}>
+          <div className="skill-museum-study-nav">
+            <button type="button" className="skill-museum-back" onClick={returnToGallery}>{fr ? "Toutes les compétences" : "All skills"}</button>
+          </div>
+          <div className="skill-museum-study-layout skill-camera-in" key={active.anchor}
+            style={{ transformOrigin: `${zoomOrigin.current.x}% 40%` }}>
+            <div className="skill-museum-study-stage">
+              <ExhibitObject skill={active} />
+              <h2 id="skill-museum-study-title" tabIndex={-1} ref={heading}>{active.name}</h2>
+            </div>
+            <div className="skill-museum-study-copy">
+              <p className="skill-study-label" aria-hidden="true"><span className="ln" />{fr ? "À propos" : "About this skill"}</p>
+              <p className="skill-study-lead">{active.detail || (fr ? "Aucune description publiée pour cette compétence." : "A description has yet to be published for this skill.")}</p>
+              <h3>{fr ? "Projets associés" : "Related work"}{active.projects.length > 0 && <span className="skill-museum-metric">{projectMetric(active.projects.length)}</span>}</h3>
+              {active.projects.length ? <ul className="skill-museum-work">{active.projects.map(project => {
+                const contribution = skillContribution(project, active.name, lang);
+                return <li key={project.key}>
                   <strong>{project.title}</strong>
                   <p><b>{fr ? "Contribution" : "How I used this skill"}</b> {contribution || (fr ? "Les détails de cette contribution seront ajoutés prochainement." : "Contribution details coming soon.")}</p>
-                  <Link href={`/${lang}/projects/${encodeURIComponent(projectSlug(project))}`}
-                    onClick={() => modal.close({ restoreFocus: false })}>{fr ? "Lire l’étude de cas" : "Read case study"}</Link>
-                </div>
-              </li>;
-            })}</ul> : <p>{fr ? "Aucun projet documenté pour cette compétence." : "No documented projects for this skill."}</p>}
-          </div>}
-        </div>
-      </dialog>
-    </div>
-  </section>;
+                  <Link href={`/${lang}/projects/${encodeURIComponent(projectSlug(project))}`}>{fr ? "Lire l’étude de cas" : "Read case study"}</Link>
+                </li>;
+              })}</ul> : <p>{fr ? "Aucun projet documenté pour cette compétence." : "No documented projects for this skill."}</p>}
+            </div>
+          </div>
+        </article>}
+      </div>
+    </section>
+  );
 }

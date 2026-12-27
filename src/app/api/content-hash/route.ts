@@ -4,7 +4,7 @@ import { publishedCredentials } from "@/data/certificate-archive";
 import { previewMode, previewState } from "@/lib/preview-content";
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { supabaseAnon } from "@/lib/supabase/server";
+import { publicContentSignal, supabaseAnon } from "@/lib/supabase/server";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { RATE_LIMITS } from "@/lib/security/limits";
 
@@ -22,13 +22,14 @@ let pendingFingerprint: ReturnType<typeof readFingerprint> | undefined;
 
 async function readFingerprint() {
   const sb = supabaseAnon();
+  const signal = publicContentSignal();
   const [services, skills, projects, settings, likes] = await Promise.all([
-    sb.from("services").select("updated_at"),
-    sb.from("skills").select("updated_at"),
-    sb.from("projects").select("id,title,github,visible,updated_at"),
-    sb.from("settings").select("updated_at"),
+    sb.from("services").select("updated_at").abortSignal(signal),
+    sb.from("skills").select("updated_at").abortSignal(signal),
+    sb.from("projects").select("id,title,github,visible,updated_at").abortSignal(signal),
+    sb.from("settings").select("updated_at").abortSignal(signal),
     // likes has no updated_at — the COUNT SUM is its fingerprint.
-    sb.from("likes").select("count"),
+    sb.from("likes").select("count").abortSignal(signal),
   ]);
   const failed = [services, skills, projects, settings, likes].some((r) => r.error);
   if (failed) {
@@ -77,8 +78,7 @@ export async function GET(req: Request): Promise<NextResponse> {
     // can reuse the active read while keeping their own rate-limit checks.
     pendingFingerprint ??= readFingerprint().finally(() => { pendingFingerprint = undefined; });
     return NextResponse.json(await pendingFingerprint);
-  } catch (e) {
-    console.error("[api/content-hash] unreachable:", e instanceof Error ? e.message : e);
+  } catch {
     return NextResponse.json({ error: "Content unavailable" }, { status: 500 });
   }
 }

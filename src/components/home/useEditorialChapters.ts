@@ -31,6 +31,7 @@ export function useEditorialChapters(
     let frame = 0;
     let layoutDirty = true;
     let previous: typeof initialChapter | undefined;
+    let hashTarget: HTMLElement | undefined;
 
     const update = () => {
       frame = 0;
@@ -54,7 +55,7 @@ export function useEditorialChapters(
         if (y + 1 >= maxScroll) current = chapters[chapters.length - 1].section;
       }
       const anchor = "#" + current.id;
-      const floating = previous?.floating ? y > 54 : y >= 90;
+      const floating = previous?.floating ? y > 42 : y >= 48;
       if (previous?.anchor === anchor && previous.floating === floating) return;
       previous = { anchor, floating };
       setNavigation(previous);
@@ -69,13 +70,31 @@ export function useEditorialChapters(
       schedule();
     }
 
+    function followHash() {
+      hashTarget = chapters.find(({ section }) => "#" + section.id === location.hash)?.section;
+      schedule();
+    }
+
+    function settleHash() {
+      const target = hashTarget;
+      hashTarget = undefined;
+      if (!target || location.hash !== "#" + target.id) return;
+
+      const padding = parseFloat(getComputedStyle(scroller).scrollPaddingBlockStart) || 0;
+      const margin = parseFloat(getComputedStyle(target).scrollMarginBlockStart) || 0;
+      const drift = Math.abs(target.getBoundingClientRect().top - padding - margin);
+      // A section above the destination can grow while the native smooth scroll is running.
+      if (drift > 2 && drift <= 48) target.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+
     const layout = new ResizeObserver(remeasure);
     layout.observe(page);
     layout.observe(header);
     chapters.forEach(({ section }) => layout.observe(section));
 
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("hashchange", schedule);
+    window.addEventListener("hashchange", followHash);
+    document.addEventListener("scrollend", settleHash);
     window.addEventListener("resize", remeasure);
     window.addEventListener("pageshow", remeasure);
     schedule();
@@ -86,7 +105,8 @@ export function useEditorialChapters(
         if (needsTabIndex) section.removeAttribute("tabindex");
       });
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("hashchange", schedule);
+      window.removeEventListener("hashchange", followHash);
+      document.removeEventListener("scrollend", settleHash);
       window.removeEventListener("resize", remeasure);
       window.removeEventListener("pageshow", remeasure);
     };

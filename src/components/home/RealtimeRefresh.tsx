@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { supabaseBrowser } from "@/lib/supabase/client";
 /** Realtime is optional: polling remains active even if its setup fails. */
-export default function RealtimeRefresh(): null {
+export default function RealtimeRefresh({ deferred = false }: { deferred?: boolean }): null {
  const router=useRouter();const fingerprint=useRef<string|null>(null);
+ const needsInitialRefresh=useRef(deferred);
  useEffect(()=>{
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()) return;
   let stopped=false,inFlight=false,timer=0; let unsubscribe:(()=>void)|undefined;
   const controller=new AbortController();
   const check=async ():Promise<void>=>{
@@ -16,18 +17,22 @@ export default function RealtimeRefresh(): null {
     if(!res.ok||stopped)return;
     const json=await res.json() as {at?:string;counts?:object;likes?:number;preview?:string};
     const next=JSON.stringify([json.at,json.counts,json.likes,json.preview]);
-    if(fingerprint.current!==null&&next!==fingerprint.current){window.clearTimeout(timer);timer=window.setTimeout(()=>{if(!stopped)router.refresh();},350);}
+    if(needsInitialRefresh.current || (fingerprint.current!==null&&next!==fingerprint.current)){
+      needsInitialRefresh.current=false;
+      window.clearTimeout(timer);timer=window.setTimeout(()=>{if(!stopped)router.refresh();},350);
+    }
     fingerprint.current=next;
    }catch{/* Retry on the next poll; never replace good content with an error. */}finally{inFlight=false;}
   };
-  const poller=window.setInterval(()=>void check(),2500);
+  const poller=window.setInterval(()=>void check(),12000);
   const onFocus=():void=>{void check();};
   document.addEventListener("visibilitychange",onFocus);window.addEventListener("focus",onFocus);void check();
-  try{
+  const connect=window.setTimeout(()=>void import("@/lib/supabase/client").then(({supabaseBrowser})=>{
+   if(stopped)return;
    const sb=supabaseBrowser();let channel=sb.channel("site-content");
    for(const table of ["services","skills","projects","settings","likes"]){channel=channel.on("postgres_changes",{event:"*",schema:"public",table},()=>void check());}
    channel.subscribe();unsubscribe=()=>{void sb.removeChannel(channel);};
-  }catch{/* The independent poller continues. */}
-  return()=>{stopped=true;controller.abort();window.clearInterval(poller);window.clearTimeout(timer);document.removeEventListener("visibilitychange",onFocus);window.removeEventListener("focus",onFocus);unsubscribe?.();};
+  }).catch(()=>undefined),4000);
+  return()=>{stopped=true;controller.abort();window.clearInterval(poller);window.clearTimeout(timer);window.clearTimeout(connect);document.removeEventListener("visibilitychange",onFocus);window.removeEventListener("focus",onFocus);unsubscribe?.();};
  },[router]);return null;
 }

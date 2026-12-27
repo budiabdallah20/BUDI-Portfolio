@@ -4,9 +4,9 @@
  * Official Academic Schedule:
  * - Level 1: August 2025 – July 2026
  * - Level 2: August 2026 – July 2027
- * - Level 3: August 2027 – July 2028
- * - Level 4: August 2028 – July 2029
- * - After July 2029: Studies completed / graduation status awaiting confirmation
+ * - Level 3: August 2027 – June 2028
+ * - Level 4: August 2028 – May 2029
+ * - After May 2029: Studies completed / graduation status awaiting confirmation
  *   (Never claim official graduation without explicit verification).
  */
 
@@ -67,15 +67,15 @@ export interface AcademicOptions {
 
 const START_YEAR = 2025;
 const ROLLOVER_MONTH = 7; // August (0-indexed: 7 = August)
-const FINAL_YEAR = 2029;
 const DEFAULT_TIMEZONE = "Africa/Cairo";
 
 const LEVEL_YEAR_NAMES = [
-  { en: "First Level", fr: "Niveau Un", start: 2025, end: 2026 },
-  { en: "Second Level", fr: "Niveau Deux", start: 2026, end: 2027 },
-  { en: "Third Level", fr: "Niveau Trois", start: 2027, end: 2028 },
-  { en: "Fourth Level", fr: "Niveau Quatre", start: 2028, end: 2029 },
+  { en: "First Level", fr: "Niveau Un", start: 2025, end: 2026, endMonth: 6, endEn: "July", endFr: "Juillet" },
+  { en: "Second Level", fr: "Niveau Deux", start: 2026, end: 2027, endMonth: 6, endEn: "July", endFr: "Juillet" },
+  { en: "Third Level", fr: "Niveau Trois", start: 2027, end: 2028, endMonth: 5, endEn: "June", endFr: "Juin" },
+  { en: "Fourth Level", fr: "Niveau Quatre", start: 2028, end: 2029, endMonth: 4, endEn: "May", endFr: "Mai" },
 ] as const;
+const finalLevel = LEVEL_YEAR_NAMES[3];
 
 /**
  * Get the current year, month, and day in the Africa/Cairo timezone.
@@ -134,12 +134,10 @@ export function getAcademicStatus(options?: AcademicOptions | Date): AcademicSta
     };
   }
 
-  // After July 2029 check:
-  // August 1, 2029 or later
-  const isPostFinalPeriod = cairoYear > FINAL_YEAR || (cairoYear === FINAL_YEAR && cairoMonth >= ROLLOVER_MONTH);
+  const isPostFinalPeriod = cairoYear > finalLevel.end || (cairoYear === finalLevel.end && cairoMonth > finalLevel.endMonth);
 
   if (isPostFinalPeriod) {
-    const stages = buildStages(4, isVerifiedGrad);
+    const stages = buildStages(4, true);
     if (isVerifiedGrad) {
       return {
         kind: "graduated",
@@ -183,13 +181,13 @@ export function getAcademicStatus(options?: AcademicOptions | Date): AcademicSta
   const level = Math.min(4, Math.max(1, calculatedLevel)) as AcademicLevel;
 
   const currentLevelInfo = LEVEL_YEAR_NAMES[level - 1];
-  const academicYearEn = `August ${currentLevelInfo.start} — July ${currentLevelInfo.end}`;
-  const academicYearFr = `Août ${currentLevelInfo.start} — Juillet ${currentLevelInfo.end}`;
+  const academicYearEn = `August ${currentLevelInfo.start} — ${currentLevelInfo.endEn} ${currentLevelInfo.end}`;
+  const academicYearFr = `Août ${currentLevelInfo.start} — ${currentLevelInfo.endFr} ${currentLevelInfo.end}`;
+  const termEnded = !opts.manualOverrideLevel && cairoYear === currentLevelInfo.end && cairoMonth > currentLevelInfo.endMonth;
 
   // Calculate progress percentage inside current academic year
-  // Current academic year runs from August 1 (start year) to August 1 (end year)
   const academicYearStart = new Date(Date.UTC(currentLevelInfo.start, ROLLOVER_MONTH, 1)).getTime();
-  const academicYearEnd = new Date(Date.UTC(currentLevelInfo.end, ROLLOVER_MONTH, 1)).getTime();
+  const academicYearEnd = new Date(Date.UTC(currentLevelInfo.end, currentLevelInfo.endMonth + 1, 1)).getTime();
   const currentUtc = now.getTime();
   const clampedProgress = Math.min(100, Math.max(0, Math.round(((currentUtc - academicYearStart) / (academicYearEnd - academicYearStart)) * 100)));
 
@@ -197,12 +195,12 @@ export function getAcademicStatus(options?: AcademicOptions | Date): AcademicSta
   const nextLevel = level < 4 ? level + 1 : null;
   const nextTransitionEn = nextLevel
     ? `Level 0${nextLevel} Transition: August ${currentLevelInfo.end}`
-    : `Academic Completion: July ${FINAL_YEAR}`;
+    : `Academic Completion: ${finalLevel.endEn} ${finalLevel.end}`;
   const nextTransitionFr = nextLevel
     ? `Transition Niveau 0${nextLevel} : Août ${currentLevelInfo.end}`
-    : `Fin des études : Juillet ${FINAL_YEAR}`;
+    : `Fin des études : ${finalLevel.endFr} ${finalLevel.end}`;
 
-  const stages = buildStages(level, false);
+  const stages = buildStages(level, false, termEnded);
 
   return {
     kind: "studying",
@@ -220,11 +218,11 @@ export function getAcademicStatus(options?: AcademicOptions | Date): AcademicSta
   };
 }
 
-function buildStages(currentLevel: AcademicLevel, allCompleted: boolean): AcademicStage[] {
+function buildStages(currentLevel: AcademicLevel, allCompleted: boolean, termEnded = false): AcademicStage[] {
   return LEVEL_YEAR_NAMES.map((info, idx) => {
     const stageLevel = (idx + 1) as AcademicLevel;
     let status: AcademicStageStatus = "upcoming";
-    if (allCompleted || stageLevel < currentLevel) {
+    if (allCompleted || stageLevel < currentLevel || (stageLevel === currentLevel && termEnded)) {
       status = "completed";
     } else if (stageLevel === currentLevel) {
       status = "current";
@@ -235,8 +233,8 @@ function buildStages(currentLevel: AcademicLevel, allCompleted: boolean): Academ
       labelEn: info.en,
       labelFr: info.fr,
       period: `${info.start} — ${info.end}`,
-      periodDetailedEn: `August ${info.start} — July ${info.end}`,
-      periodDetailedFr: `Août ${info.start} — Juillet ${info.end}`,
+      periodDetailedEn: `August ${info.start} — ${info.endEn} ${info.end}`,
+      periodDetailedFr: `Août ${info.start} — ${info.endFr} ${info.end}`,
       status,
     };
   });

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import dynamicComponent from "next/dynamic";
 import EditorialLanding from "@/components/home/EditorialLanding";
 import { homeMetadata } from "@/lib/public-metadata";
 import LinkedData from "@/components/seo/LinkedData";
 import { profileLinkedData } from "@/lib/linked-data";
 import { completeHomeVisibility } from "@/config/home-visibility";
-import { fetchContent, homeContent } from "@/lib/content";
+import { readHomeSnapshot } from "@/lib/home-snapshot";
 import { getAcademicStatus } from "@/lib/education";
 import { isLang } from "@/i18n/dictionaries";
 import { siteNowContent } from "@/lib/budi-now-content";
@@ -15,17 +14,12 @@ import { Prayer } from "@/components/personal/Remembrance";
 import LifeInFrames from "@/components/personal/LifeInFrames";
 import { approvedMemoryPhotos, lifeInFramesEnabled } from "@/data/life-in-frames";
 import { previewMemoryPhotos } from "@/lib/memory-preview";
+import { liveFramePhotos } from "@/data/live-frame";
+import MilestoneHighlights from "@/components/intelligence/MilestoneHighlights";
+import { connectQrImage } from "@/lib/connect-qr";
+import { dynamicAvailability } from "@/components/WorkStatus";
 
-const LegacyHome = dynamicComponent(() => import("@/components/home/HomeShell"));
-
-/**
- * ALWAYS fresh — zero stale cache, by owner demand: every dashboard edit
- * (skill hide, badge, hero/about image, anything) must appear on the live
- * site within seconds, no refresh. So this page renders on every request
- * straight from Supabase instead of serving ISR snapshots.
- * Cost: one server render + a few DB reads per visit — negligible at
- * portfolio traffic, and crawlers still get full SSR HTML for SEO.
- */
+/** Keep SSR and let the browser pick up dashboard changes without a reload. */
 export const dynamic = "force-dynamic";
 
 interface LangRouteParams {
@@ -52,15 +46,27 @@ export default async function HomePage({
   if (!isLang(lang)) notFound();
   const visibility = completeHomeVisibility;
   const profile = <LinkedData value={profileLinkedData(lang)} />;
-  if (process.env.BUDI_PORTFOLIO_LAYOUT === "legacy") return <>{profile}<LegacyHome content={homeContent(await fetchContent())} visibility={visibility} /></>;
-  const [content, now, preview] = await Promise.all([fetchContent({ engagement: false }), siteNowContent.read(), previewMemoryPhotos()]);
-  const photos = lifeInFramesEnabled ? (preview.length ? preview : approvedMemoryPhotos) : [];
-  return <>{profile}<EditorialLanding content={homeContent(content)} visibility={visibility} academic={getAcademicStatus()}
+  const [snapshot, now, preview, connectQr] = await Promise.all([
+    readHomeSnapshot(), siteNowContent.read(), previewMemoryPhotos(), connectQrImage(lang),
+  ]);
+  const extraPhotos = preview.length ? preview : lifeInFramesEnabled ? approvedMemoryPhotos : [];
+  const photos = [
+    ...liveFramePhotos.map(photo => ({ ...photo, id: photo.src, thumbnail: photo.src, full: photo.src })),
+    // This portrait is already present in the original strip.
+    ...extraPhotos.filter(photo => photo.id !== "red-jacket"),
+  ];
+  const academic = getAcademicStatus();
+  const { content, deferred } = snapshot;
+  const mode = process.env.BUDI_ASK_EMAIL_MODE;
+  return <>{profile}<EditorialLanding content={content} deferredContent={deferred} visibility={visibility} academic={academic} connectQr={connectQr}
+    availability={dynamicAvailability(content?.settings)}
+    intelligence={{emailNotifications:mode==="test" || mode==="live" ? mode : null, sound:process.env.BUDI_SOUND_ENABLED!=="0"}}
     year={new Intl.DateTimeFormat("en", { timeZone: "Africa/Cairo", year: "numeric" }).format()}
     personal={{
       learning: now.learning,
       now: <BudiNow lang={lang} data={now} />,
       prayer: <Prayer lang={lang} />,
-      gallery: photos.length ? <LifeInFrames photos={photos} lang={lang} preview={preview.length > 0} /> : null,
+      gallery: <LifeInFrames photos={photos} lang={lang} />,
+      milestones: <MilestoneHighlights lang={lang} />,
     }} /></>;
 }

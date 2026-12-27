@@ -1,0 +1,65 @@
+.milestone-artwork { min-inline-size: 0; }
+.milestone-artwork-poster {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #100b0b;
+  border: 1px solid #f6d1ae33;
+  aspect-ratio: 16 / 10;
+}
+.milestone-artwork-poster img { display: block; inline-size: 100%; block-size: 100%; min-block-size: 0; object-fit: contain; }
+.milestone-artwork[data-artwork="green-ai-hackathon"] .milestone-artwork-poster {
+  inline-size: min(100%, clamp(10rem, 15vw, 14rem));
+  aspect-ratio: 2 / 3;
+  background: transparent;
+}
+.milestone-artwork[data-artwork="artopia"] .milestone-artwork-poster { background: #301217; }
+.milestone-artwork[data-artwork="vs-film"] .milestone-artwork-poster { background: #24241a; }
+.milestone-artwork .milestone-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: .4rem;
+  list-style: none;
+  margin: .55rem 0 0;
+  padding: 0;
+}
+.milestone-artwork .milestone-logos li {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(2.8rem, 8vw, 6rem);
+  min-block-size: 2.85rem;
+  padding: .25rem;
+  border: 0;
+  border-radius: .16rem;
+  color: #230e10;
+  background: #fdf6ea;
+  text-align: center;
+  font-size: .78rem;
+  font-weight: 650;
+}
+.milestone-artwork .milestone-logos img { display: block; inline-size: 100%; block-size: 2.35rem; object-fit: contain; }
+.milestone-artwork[data-kind="course"] .milestone-logos { margin: 0; }
+.milestone-artwork[data-kind="course"] .milestone-logos li { inline-size: clamp(5rem, 11vw, 8rem); min-block-size: 4rem; padding: .55rem; }
+.milestone-win-marks { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-block-start: .8rem; }
+.milestone-win-marks img { inline-size: 3.5rem; block-size: 3.5rem; padding: .2rem; background: #fdf6ea; border-radius: .2rem; object-fit: contain; }
+.milestone-win-marks .milestone-win-medal {
+  display: grid;
+  place-items: center;
+  inline-size: 3.4rem;
+  aspect-ratio: 1;
+  border: 1px solid #ffeca0;
+  border-radius: 50%;
+  opacity: 1;
+  color: #432007;
+  background: linear-gradient(135deg, #88502a, #fff1a9 31%, #c79745 57%, #fbe790 73%, #94501a);
+  box-shadow: inset 0 0 0 .24rem #9658277a;
+  font-size: 1.25rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .milestone-win-medal { transition: transform .28s ease, box-shadow .28s ease; }
+  .milestone-win-marks:hover .milestone-win-medal {
+    transform: rotate(-8deg) translateY(-2px);
+    box-shadow: inset 0 0 0 .24rem #9658277a, 0 .4rem 1.6rem #fecb5a65;
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-27T01:13:40.689Z",
+  "environment": "Local optimized HTTPS build · Lighthouse 12.8.2 · Chrome Headless Shell 131",
+  "revision": "edc0506 + working tree",
+  "checks": [
+    {
+      "name": "TypeScript",
+      "status": "pass"
+    },
+    {
+      "name": "ESLint",
+      "status": "pass"
+    },
+    {
+      "name": "Production build",
+      "status": "pass"
+    },
+    {
+      "name": "Vitest",
+      "status": "pass",
+      "passed": 157,
+      "failed": 0
+    },
+    {
+      "name": "Targeted browser checks · 13 initial passes and one verified retry",
+      "status": "pass",
+      "passed": 14,
+      "failed": 0
+    },
+    {
+      "name": "Dependency audit",
+      "status": "pass"
+    }
+  ],
+  "lighthouse": [
+    {
+      "device": "mobile",
+      "performance": 62,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 5329,
+      "cls": 0.007648439865870491,
+      "tbtMs": 473
+    },
+    {
+      "device": "desktop",
+      "performance": 94,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1219,
+      "cls": 0.005045819838770151,
+      "tbtMs": 92
+    }
+  ]
+}

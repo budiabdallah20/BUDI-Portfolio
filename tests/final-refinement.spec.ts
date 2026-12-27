@@ -57,15 +57,13 @@ test("LAMMA and AL SHEIKH have responsive cards and case studies with upcoming d
   expect((await request.get("/en/projects/lamma")).status()).toBe(200);
 });
 
-test("the editorial welcome is keyboard dismissible and appears once in a tab", async ({ page }) => {
+test("the editorial welcome stays paused on a fresh tab and on refresh", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
-  const close = page.getByRole("button", { name: "Dismiss welcome message" });
-  await expect(close).toBeVisible();
-  await close.focus();
-  await page.keyboard.press("Enter");
-  await expect(close).toHaveCount(0);
+  const popup = page.locator(".signature-welcome");
+  await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true");
+  await expect(popup).toHaveCount(0);
   await page.reload();
   await expect(page.locator(".cinema-page")).toHaveAttribute("data-entered", "true");
-  await expect(close).toHaveCount(0);
+  await expect(popup).toHaveCount(0);
 });

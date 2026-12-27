@@ -69,6 +69,7 @@ export function LanguageProvider({ children }: { children: ReactNode }): React.J
 
   // 2) Persist every change: DOM + localStorage (+ cookie fallback).
   useEffect(() => {
+    if (pathname === "/ar/milestones" || pathname === "/connect") return;
     document.documentElement.lang = lang;
     try {
       window.localStorage.setItem(STORAGE_KEY, lang);
@@ -83,7 +84,7 @@ export function LanguageProvider({ children }: { children: ReactNode }): React.J
     } catch {
       /* cookies blocked — ignore */
     }
-  }, [lang]);
+  }, [lang, pathname]);
 
   // 3) Follow language changes from other tabs.
   useEffect(() => {

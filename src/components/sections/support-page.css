@@ -1,11 +1,11 @@
 .support-page,
 .support-entry {
-  --support-canvas: #08080a;
-  --support-surface: #111114;
-  --support-ink: #f3f1ea;
-  --support-muted: #b0aca5;
-  --support-accent: #ff9347;
-  --support-line: rgb(243 241 234 / .16);
+  --support-canvas: var(--budi-black);
+  --support-surface: var(--budi-surface);
+  --support-ink: var(--budi-cream);
+  --support-muted: var(--budi-muted);
+  --support-accent: var(--budi-rose);
+  --support-line: var(--budi-line);
   color: var(--support-ink);
 }
 .support-entry {
@@ -23,7 +23,7 @@
   padding: clamp(1rem, 3vw, 1.7rem);
   border: 1px solid var(--support-line);
   border-radius: var(--cinema-control-radius, .65rem);
-  background: radial-gradient(ellipse at 0 0, #ff934715, transparent 70%), #141216b8;
+  background: var(--budi-surface);
 }
 .support-entry-mark { display: grid; justify-items: center; gap: .2rem; color: var(--support-accent); }
 .support-entry-mark .budi-signature { inline-size: 3.5rem; }
@@ -36,24 +36,24 @@
   inline-size: fit-content;
   min-block-size: 44px;
   padding: .55rem .85rem;
-  border: 1px solid #ff934773;
-  border-radius: .55rem;
+  border: 1px solid var(--support-line);
+  border-radius: .25rem;
   color: var(--support-accent);
-  background: #ff93470b;
+  background: var(--budi-wine);
   font-weight: 650;
   font-size: .86rem;
   line-height: 1.3;
 }
-.support-entry-link:is(:hover, :focus-visible) { background: #ff93472c; color: #fff1e5; }
-:is(.support-page,.support-entry) :focus-visible { outline: 2px solid var(--support-accent); outline-offset: 3px; }
+.support-entry-link:is(:hover, :focus-visible) { background: var(--budi-oxblood); color: var(--budi-cream); }
+:is(.support-page,.support-entry) :focus-visible { outline: 2px solid var(--budi-focus); outline-offset: 3px; }
 
 .support-page {
   --cinema-ink: var(--support-ink);
   --cinema-muted: var(--support-muted);
   --cinema-line: var(--support-line);
-  --cinema-display: var(--font-impact), "Arial Narrow", sans-serif;
+  --cinema-display: var(--font-display);
   min-block-size: 100svh;
-  background: var(--support-canvas);
+  background: radial-gradient(ellipse at 86% 0, var(--budi-oxblood), transparent 42rem), var(--support-canvas);
   color-scheme: dark;
 }
 .support-page-shell { inline-size: min(100% - clamp(2rem, 8vw, 7rem), 77rem); margin-inline: auto; padding-block-end: 3rem; }
@@ -74,10 +74,10 @@
 .support-page .finale-donation-card:is(:hover,:focus-within) { border-color: color-mix(in srgb, var(--provider-color) 70%, var(--support-line)); }
 .support-page .finale-donation-actions { flex-wrap: wrap; }
 .support-page .finale-donation-actions :is(a,button) { min-block-size: 44px; }
-.support-page .finale-donation-actions a { background: var(--support-accent); border-color: var(--support-accent); color: #120c09; }
-.support-page .finale-donation-actions a:is(:hover,:focus-visible) { background: #ffb780; box-shadow: none; }
+.support-page .finale-donation-actions a { background: var(--budi-cream); border-color: var(--budi-cream); color: var(--budi-wine); }
+.support-page .finale-donation-actions a:is(:hover,:focus-visible) { background: var(--budi-focus); box-shadow: none; }
 .support-page .finale-donation-actions .finale-copy:enabled:hover { border-color: var(--support-accent); }
-.support-page .finale-donation-card[data-ready="true"] .finale-transfer-status { color: #a8db72; border-color: #a8db724d; }
+.support-page .finale-donation-card[data-ready="true"] .finale-transfer-status { color: var(--budi-success); border-color: var(--support-line); }
 .support-page .finale-donation-title h3 { overflow-wrap: anywhere; }
 .support-page .finale-transfer-details dd { overflow-wrap: anywhere; user-select: text; }
 .support-page .finale-donation-note { margin-block: 1.2rem 1.8rem; color: var(--support-muted); }
@@ -89,4 +89,105 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .support-page .finale-donation-card { transition: none; }
+}
+
+.support-page {
+  --support-canvas: var(--budi-black);
+  --support-surface: var(--budi-surface);
+  --support-ink: var(--budi-accent);
+  --support-muted: var(--budi-muted);
+  --support-accent: var(--budi-accent);
+  --support-line: var(--budi-line);
+  background: radial-gradient(ellipse at 82% 7%, #500001 0, transparent 39rem), var(--budi-black);
+}
+.support-page .support-entry-link { border-radius: 999px; background: transparent; }
+.support-page .support-entry-link:is(:hover,:focus-visible) { color: var(--budi-black); background: var(--support-accent); }
+.support-page-intro {
+  position: relative;
+  isolation: isolate;
+  min-block-size: clamp(19rem, 40vw, 37rem);
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  border-block-end: 1px solid var(--support-line);
+  margin-block-end: clamp(1.7rem, 5vw, 4rem);
+}
+.support-page-intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: 2%;
+  inset-block-start: 12%;
+  width: clamp(10rem, 35vw, 27rem);
+  aspect-ratio: 1;
+  border: 1px solid #fef9b568;
+  border-radius: 48% 52% 46% 54%;
+  rotate: -21deg;
+  background: radial-gradient(circle at 37% 28%, #fef9b54b, #d20a1245 49%, var(--budi-black) 81%);
+  box-shadow: inset 0 0 3rem #fef9b533, 0 0 5rem #d20a1230;
+  opacity: .8;
+}
+.support-page h1 { font-size: clamp(3rem, 10vw, 9.5rem); font-weight: 790; line-height: .92; letter-spacing: -.08em; text-wrap: balance; }
+.support-page h1 em { color: var(--support-accent); font: italic 400 1.02em/.95 Georgia, serif; }
+.support-page .finale-donation-card { border: 0; border-block-start: 1px solid var(--support-line); border-radius: 0; background: none; }
+.support-page .finale-donation-card:is(:hover,:focus-within) { background: linear-gradient(165deg, #fef9b510, transparent 70%); }
+.support-page .finale-donation-actions a { color: var(--budi-black); background: var(--support-accent); border-color: var(--support-accent); }
+@media (max-width: 650px) { .support-page-intro::before { opacity: .4; } }
+
+:is(.support-page-brand, .support-entry-mark) .budi-signature-mark path { fill: var(--budi-accent); }
+:is(.support-page-brand, .support-entry-mark) .budi-signature-mark svg { filter: none; }
+.budi-legal .support-page-shell { max-inline-size: 53rem; padding-block: 2.25rem 4rem; }
+.budi-legal h1 { font-size: clamp(2.5rem, 7vw, 5rem); margin-block: 2rem 2.5rem; }
+.budi-legal section { border-block-start: 1px solid var(--support-line); padding-block: 1.25rem; }
+.budi-legal section h2 { font-size: 1.35rem; font-weight: 700; }
+.budi-legal section p { color: var(--support-muted); line-height: 1.7; margin-block: .55rem 0; }
+.support-page .support-page-intro {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr);
+  align-items: center;
+  gap: clamp(1rem, 5vw, 5rem);
+  overflow: visible;
+}
+.support-page .support-page-intro::before { content: none; }
+.support-page .support-page-intro h1 { font-size: clamp(3.25rem, 8vw, 8.4rem); }
+.support-orbit {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  inline-size: min(100%, 23rem);
+  aspect-ratio: 1;
+  border: 1px solid #f3c58f91;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 24%, #a33649, #521423 43%, #17090d 74%);
+  box-shadow: inset 0 0 3.4rem #360811, 0 0 4rem #871a3338;
+}
+.support-orbit-ring {
+  position: absolute;
+  inset: 17% -11%;
+  border: 1px solid #ffd89f89;
+  border-radius: 50%;
+  transform: rotate(-28deg);
+  box-shadow: 0 0 2rem #f1aa6d2e;
+}
+.support-orbit-ring::after {
+  content: "";
+  position: absolute;
+  inset: 53% auto auto -4px;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: #fff2cd;
+  box-shadow: 0 0 15px #ffe0a4;
+}
+.support-orbit .budi-signature { inline-size: 47%; }
+.support-orbit .budi-signature-mark path { fill: #fff4d3; }
+.support-orbit .budi-signature-mark svg { filter: drop-shadow(0 4px 12px #150309a0); }
+.support-page .support-primary-link { margin-block-start: 1.35rem; background: var(--budi-accent); color: var(--budi-black); }
+.support-page .finale-donation-title p { color: var(--support-muted); }
+.support-page-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .85rem; padding-block-start: 1.1rem; border-block-start: 1px solid var(--support-line); }
+.support-page-end p { font: italic 1.4rem/1.3 Georgia, serif; }
+@media (max-width: 680px) {
+  .support-page .support-page-intro { grid-template-columns: 1fr; }
+  .support-orbit { inline-size: min(63%, 15rem); }
 }

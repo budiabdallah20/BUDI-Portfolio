@@ -104,28 +104,6 @@
 .budi-verse figcaption { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.6rem; margin-top:.4rem; font-size:.74rem; color:#dfc59e; }
 .budi-verse a { font-family:"Human Cairo",system-ui,sans-serif; text-underline-offset:.2em; }
 .budi-built-since p:last-child { color:#d7c4cb; font-size:.78rem; }
-.budi-surprise { margin-block:.45rem; }
-.budi-surprise button, .budi-bookmark button { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; font-weight:650; padding-inline:.65rem; border:1px solid #784659; border-radius:.3rem; color:#fff; background:#160f13; }
-.cinema-hero .budi-surprise button {
-  padding-inline: .75rem;
-  border-color: var(--cinema-line-strong);
-  border-radius: var(--cinema-control-radius);
-  background: var(--cinema-surface);
-  font-size: .88rem;
-  transition: border-color var(--cinema-hover), background-color var(--cinema-hover);
-}
-.cinema-hero .budi-surprise button:is(:hover,:focus-visible) { border-color: var(--cinema-highlight); background-color: var(--cinema-raised); color: var(--cinema-ink); }
-.budi-surprise button:is(:hover,:focus-visible), .budi-bookmark button:is(:hover,:focus-visible) { border-color:#c8ff00; color:#e3ffa4; }
-.budi-surprise svg { color:#ffab7a; }
-@media (prefers-reduced-motion:no-preference) {
-  .budi-surprise button svg { transition:transform .24s ease; }
-  .budi-surprise button:active svg { transform:rotate(-16deg) scale(.86); }
-}
-.budi-bookmark { position:fixed; z-index:85; inset:auto .7rem .7rem auto; inline-size:min(22rem,calc(100% - 1.4rem)); padding:.65rem .85rem; background:#120e11; border:1px solid #88516a; border-radius:.55rem; color:#fff; box-shadow:0 .35rem 1.5rem #0007; }
-.budi-bookmark[lang="ar"] { font-family:"Human Cairo",system-ui,sans-serif; }
-.budi-bookmark p { margin-block-end:.4rem; font-size:.85rem; }
-.budi-bookmark > div { display:flex; flex-wrap:wrap; gap:.25rem; }
-.budi-bookmark button { font-size:.75rem; }
 @media (max-width:620px) {
   .budi-code ol { grid-template-columns:minmax(0,1fr); }
   .budi-code li, .budi-code li:first-child, .budi-code li:nth-child(2) { grid-column:auto; }

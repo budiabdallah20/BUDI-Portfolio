@@ -1,34 +1,61 @@
 # BUDI Portfolio
 
-The portfolio of **Mohamed Abdallah (BUDI)**, a frontend developer from Suez, Egypt. It presents four projects through bilingual case studies with screenshots, technology references, and source or demo links where available.
+**Mohamed Abdallah** is a frontend developer based in Suez, Egypt. This bilingual portfolio brings together project case studies, a technical skills exhibit, milestones, and a contact card.
 
-[Visit the portfolio](https://budi-portfolio-dev.vercel.app/en) · [Version française](https://budi-portfolio-dev.vercel.app/fr) · [View the CV](https://budi-portfolio-dev.vercel.app/documents/cv.html)
+[Live portfolio](https://budi-portfolio-dev.vercel.app/en) · [Version française](https://budi-portfolio-dev.vercel.app/fr) · [CV](https://budi-portfolio-dev.vercel.app/documents/cv.html) · [Contact card](https://budi-portfolio-dev.vercel.app/connect)
 
-[![BUDI Portfolio homepage with the orange wordmark and portrait](public/images/projects/budi-portfolio/refinement-hero.webp)](https://budi-portfolio-dev.vercel.app/en)
+[![BUDI Portfolio homepage with burgundy lighting, a portrait and cream typography](docs/showcase/home.webp)](https://budi-portfolio-dev.vercel.app/en)
 
 ## Selected work
 
-| Case study | What it covers |
+| Project | Case study |
 | --- | --- |
-| [BUDI Portfolio](https://budi-portfolio-dev.vercel.app/en/projects/budi-portfolio) | This site’s bilingual architecture, visual identity, and project navigation. |
-| [RAQiB](https://budi-portfolio-dev.vercel.app/en/projects/raqib) | An academic operations project with student, faculty, and administration workflows. |
-| [AL SHEIKH](https://budi-portfolio-dev.vercel.app/en/projects/al-sheikh) | A restaurant platform covering the customer menu, order flow, and management workspace. |
-| [LAMMA](https://budi-portfolio-dev.vercel.app/en/projects/lamma) | An Arabic party game for groups, with mobile game screens and session flows. |
+| BUDI Portfolio | [Bilingual portfolio, motion and local assistant](https://budi-portfolio-dev.vercel.app/en/projects/budi-portfolio) |
+| RAQiB | [Student, faculty and administration workflows](https://budi-portfolio-dev.vercel.app/en/projects/raqib) |
+| AL SHEIKH | [Restaurant ordering and management](https://budi-portfolio-dev.vercel.app/en/projects/al-sheikh) |
+| LAMMA | [Arabic party game and mobile session flows](https://budi-portfolio-dev.vercel.app/en/projects/lamma) |
 
-Use **Ctrl+K** or **⌘K** on the homepage to find a project, technology, or section. The site also includes [Support](https://budi-portfolio-dev.vercel.app/en/support) and a [public security overview](https://budi-portfolio-dev.vercel.app/security).
+## Screens from the release
 
-## Local development
+| Section | Preview |
+| --- | --- |
+| About and academic journey | ![About Mohamed and his academic journey](docs/showcase/about.webp) |
+| Life in Frames | ![Life in Frames filmstrip](docs/showcase/frames.webp) |
+| Services and process | ![Development services and delivery process](docs/showcase/services.webp) |
+| Projects | ![Scroll-driven project showcase](docs/showcase/projects.webp) |
+| Skills | ![Technology skills exhibit](docs/showcase/skills.webp) |
+| Milestones | ![Courses, events and awards](docs/showcase/milestones.webp) |
+| Contact | ![Portfolio contact section](docs/showcase/contact.webp) |
+| Footer | ![Milestones, contact and legal links in the footer](docs/showcase/footer.webp) |
+| Support | ![Support page and payment options](docs/showcase/support.webp) |
+| Legal | ![Portfolio privacy and terms](docs/showcase/legal.webp) |
 
-The app uses **Next.js App Router, React, TypeScript, and Tailwind CSS**, with Supabase for managed content. Use Node.js 22 or newer and npm.
+## Architecture and stack
+
+| Layer | Implementation |
+| --- | --- |
+| Routing and rendering | Next.js 16 App Router, React 19, TypeScript, server-rendered EN and FR pages, localized metadata and sitemap |
+| Design system | Tailwind CSS 4, Radix UI and Lucide icons, with bespoke burgundy typography and CSS layouts |
+| Motion and media | CSS transitions, GSAP ScrollTrigger around the project rail, React Motion and Lenis in the codebase, responsive WebP and AVIF, opt-in audio and native browser speech |
+| Data | Supabase PostgreSQL for managed content, public read restrictions, bundled fallback content and client refresh |
+| Ask BUDI | Local matching against portfolio knowledge. AES-GCM via Web Crypto for browser conversation storage, with the key in IndexedDB |
+| Sharing and integration | QRCode, QR contact route, Web Push and optional Resend session notifications |
+| Quality and hosting | ESLint, TypeScript, Vitest, Playwright, Sharp, GitHub Actions and Vercel |
+
+Pages and API handlers live in [src/app](src/app). The portfolio sections are in [src/components](src/components), public content in [src/data](src/data), and database migrations in [supabase/migrations](supabase/migrations). Browser features initialize after the server-rendered content, including the project rail and assistant. Requests for audio require visitor interaction. The welcome can be read aloud using an available browser voice.
+
+## Run locally
+
+Use Node.js 24 and npm. The site can render bundled public content without database credentials.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The public portfolio has bundled fallback content, so you can explore it locally without a Supabase project. Use [`.env.example`](.env.example) to configure `.env.local` when connecting your own backend. Keep server-only credentials out of Git and configure production credentials in Vercel.
+Open [localhost:3000](http://localhost:3000). For the Windows HTTPS preview on port 3185, run `npm run preview:intelligence`. Use [the environment template](.env.example) for optional integrations and keep credentials in local environment files or Vercel variables. Review the database migrations before applying them to a managed Supabase instance.
 
-## Validation
+## Checks
 
 ```bash
 npm run lint
@@ -37,10 +64,4 @@ npm test
 npm run build
 ```
 
-GitHub Actions runs these checks on `main`. For browser regression tests, start the app and run `npx playwright test tests` with `BUDI_TEST_BASE` pointing at its URL.
-
-## Search and project documentation
-
-The public site serves English and French URLs with canonical and alternate-language metadata, profile and case-study structured data, and an XML sitemap. The search report records observed search results separately from crawl checks.
-
-[Sitemap](https://budi-portfolio-dev.vercel.app/sitemap.xml) · [Search visibility tests and next steps](docs/BUDI-REFINEMENT/SEARCH-VISIBILITY-BASELINE.md) · [Release report](docs/BUDI-REFINEMENT/FINAL-RELEASE-REPORT.md) · [Asset credits](ASSET_CREDITS.md)
+Browser tests use Playwright against a running instance. Set `BUDI_TEST_BASE` for the target origin. [Quality Proof](https://budi-portfolio-dev.vercel.app/en/quality) lists dated lab checks. See [Privacy & terms](https://budi-portfolio-dev.vercel.app/en/legal) and [asset credits](https://budi-portfolio-dev.vercel.app/images/museum/credits.html) for usage and attribution.

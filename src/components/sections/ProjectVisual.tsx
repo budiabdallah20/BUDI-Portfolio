@@ -37,7 +37,7 @@ export function ProjectVisual({ source, title, category, caption, phone, eager, 
       <div className="project-visual-mat" data-device={phone ? "paired" : undefined}>
         <div className="project-visual-screen">
           <div className="project-visual-fallback" aria-hidden="true">
-            <span>{category}</span><strong>{title}</strong>
+            <span>{category}</span>{" "}<strong>{title}</strong>
           </div>
           {source && <ProjectImage key={source} src={source} alt={identity ? "" : caption} sizes={sizes} eager={eager} stamp={identity} />}
         </div>

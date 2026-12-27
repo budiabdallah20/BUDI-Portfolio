@@ -3,26 +3,63 @@ import { expect, test } from "@playwright/test";
 const baseURL = process.env.BUDI_TEST_BASE || "http://127.0.0.1:3019";
 test.use({ baseURL, reducedMotion: "reduce", launchOptions: { executablePath: process.env.BUDI_TEST_CHROMIUM } });
 
-test("BUDI is the only featured project and verified project counts order one skills grid", async ({ page }) => {
+test("BUDI is the only featured project and verified project counts order the exhibition", async ({ page }) => {
   await page.goto("/en");
   const projects = page.locator("#projects article.proof-project");
   await expect(projects.first()).toContainText("BUDI Portfolio");
   await expect(page.locator("#projects [data-featured=true]")).toHaveCount(1);
-  await expect(page.locator("#skills .proof-skill-grid")).toHaveCount(1);
-  await expect(page.locator("#skills .proof-skill-group")).toHaveCount(0);
-  const skills = await page.locator("[data-skill-card]").evaluateAll(nodes => nodes.map(node => ({
-    count: Number((node as HTMLElement).dataset.projectCount),
-    name: node.querySelector("strong")!.textContent!,
-  })));
+  await expect(page.locator("#skills .skill-museum-shelves")).toHaveCount(1);
+  const shelves = await page.locator(".skill-museum-shelves").evaluateAll(nodes => nodes.map(node =>
+    Array.from(node.querySelectorAll<HTMLElement>("[data-skill-card]"), skill => ({
+      count: Number(skill.dataset.projectCount),
+      name: skill.querySelector("strong")!.textContent!,
+    })),
+  ));
   const order = new Intl.Collator("en", { sensitivity: "base", numeric: true });
-  expect(skills).toEqual([...skills].sort((a, b) => b.count - a.count || order.compare(a.name, b.name)));
-  expect(skills.some(skill => skill.count === 0)).toBe(true);
+  for (const skills of shelves) expect(skills).toEqual([...skills].sort((a, b) => b.count - a.count || order.compare(a.name, b.name)));
+  expect(shelves.flat().some(skill => skill.count === 0)).toBe(true);
+});
+
+test("the museum filters exhibits and keeps the detail view in browser history", async ({ page }) => {
+  await page.goto("/en#skills");
+  const search = page.getByRole("searchbox", { name: "Search technologies" });
+  await search.fill("react");
+  await expect(page.locator(".skill-museum-exhibit:visible")).toHaveCount(2);
+  await expect(page.locator(".skill-museum-counter-number")).toHaveText("2");
+  const react = page.locator(".skill-museum-exhibit").filter({ has: page.getByText("React", { exact: true }) });
+  await react.click();
+  await expect(page.locator("#skill-museum-study-title")).toHaveText("React");
+  await page.getByRole("button", { name: "Next technology" }).click();
+  await expect(page.locator("#skill-museum-study-title")).toHaveText("React Native");
+  await expect(page).toHaveURL(/#exhibit-work-skill-reactnative$/);
+  await page.goBack();
+  await expect(react).toBeFocused();
+  await expect(search).toHaveValue("react");
+  await page.goForward();
+  await expect(page.locator("#skill-museum-study-title")).toHaveText("React Native");
+  await page.getByRole("button", { name: "Previous technology" }).click();
+  await expect(page.locator("#skill-museum-study-title")).toHaveText("React");
+  await page.getByRole("button", { name: "Back to exhibition" }).click();
+  await expect(page).toHaveURL(/#skills$/);
+  await expect(react).toBeFocused();
+  await expect(search).toHaveValue("react");
+});
+
+test("the exhibition return stays at skills after entering from the plain home URL", async ({ page }) => {
+  await page.goto("/en");
+  const react = page.locator("#work-skill-react");
+  await react.click();
+  await page.getByRole("button", { name: "Back to exhibition" }).click();
+  await expect(page).toHaveURL(/\/en#skills$/);
+  await expect(react).toBeFocused();
+  await expect(react).toBeInViewport();
 });
 
 test("the Command Center protects text inputs and supports keyboard navigation and focus return", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator("[data-entered=true]")).toBeAttached();
-  const opener = page.getByRole("button", { name: "Command Center" });
+  await expect(page.getByRole("button", { name: "Command Center" })).toHaveCount(0);
+  const opener = page.locator(".cinema-header-inner .cinema-brand");
   await opener.focus();
   await page.keyboard.press("Control+k");
   const dialog = page.getByRole("dialog", { name: "Command Center" });
@@ -37,7 +74,8 @@ test("the Command Center protects text inputs and supports keyboard navigation a
   await skillSearch.focus();
   await page.keyboard.press("Control+k");
   await expect(dialog).toBeHidden();
-  await opener.click();
+  await opener.focus();
+  await page.keyboard.press("Control+k");
   await search.fill("raqib");
   const matches = dialog.getByRole("option", { name: /^raqib/i });
   await expect(matches.first()).toHaveAttribute("aria-selected", "true");

@@ -1,0 +1,69 @@
+:root {
+  --budi-burgundy: #500001;
+  --budi-accent: #fef9b5;
+  --budi-paper: #f6efe9;
+  --budi-red-light: #e21218;
+  --budi-red-hot: #d20a12;
+  --budi-red-mid: #6e0205;
+  --budi-red-shadow: #3c0103;
+  --rebirth-canvas: #0a0405;
+  --rebirth-midnight: var(--budi-red-shadow);
+  --rebirth-cobalt: var(--budi-burgundy);
+  --rebirth-electric: var(--budi-red-hot);
+  --rebirth-link: var(--budi-accent);
+  --rebirth-ink: var(--budi-accent);
+  --rebirth-muted: rgb(246 239 233 / .75);
+  --rebirth-line: rgb(254 249 181 / .17);
+  --rebirth-ease: cubic-bezier(.22, 1, .36, 1);
+
+  /* Compatibility for existing section styles and related routes. */
+  --budi-crimson: var(--rebirth-electric);
+  --budi-scarlet: var(--rebirth-electric);
+  --budi-red-deep: var(--rebirth-cobalt);
+  --budi-oxblood: var(--rebirth-cobalt);
+  --budi-wine: var(--rebirth-midnight);
+  --budi-black: var(--rebirth-canvas);
+  --budi-surface: #120607;
+  --budi-cream: var(--rebirth-ink);
+  --budi-muted: var(--rebirth-muted);
+  --budi-line: var(--rebirth-line);
+  --budi-focus: var(--budi-accent);
+  --budi-success: var(--budi-accent);
+  --budi-rose: var(--rebirth-link);
+  --budi-serif: Georgia, "Times New Roman", serif;
+  --budi-gutter: max(clamp(1rem, 4vw, 4.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  --budi-section-space: clamp(3rem, 6.5vw, 6.5rem);
+}
+
+html:has(.red-chapter) {
+  background: var(--rebirth-canvas);
+  scroll-padding-block-start: calc(4.25rem + env(safe-area-inset-top));
+  scrollbar-color: var(--budi-burgundy) var(--rebirth-canvas);
+}
+
+body:has(.red-chapter) { background: var(--rebirth-canvas); }
+
+.cinema-page.red-chapter {
+  --cinema-anton: var(--cinema-onest);
+  --cinema-canvas: var(--rebirth-canvas);
+  --cinema-deep: var(--rebirth-canvas);
+  --cinema-surface: var(--budi-surface);
+  --cinema-raised: #24090b;
+  --cinema-ink: var(--rebirth-ink);
+  --cinema-muted: var(--rebirth-muted);
+  --cinema-orange: var(--rebirth-link);
+  --cinema-highlight: var(--rebirth-link);
+  --cinema-lime: var(--budi-focus);
+  --cinema-glass: var(--budi-surface);
+  --cinema-line: var(--rebirth-line);
+  --cinema-line-strong: rgb(254 249 181 / .33);
+  --cinema-control-radius: .25rem;
+  --cinema-content-width: 82.5rem;
+  --cinema-section-space: var(--budi-section-space);
+  --cinema-accent-text: var(--rebirth-ink);
+  --cinema-gutter: var(--budi-gutter);
+  --cinema-nav-height: calc(4.25rem + env(safe-area-inset-top));
+  --cinema-display: var(--cinema-onest), system-ui, sans-serif;
+  background: var(--rebirth-canvas);
+  color: var(--rebirth-ink);
+}

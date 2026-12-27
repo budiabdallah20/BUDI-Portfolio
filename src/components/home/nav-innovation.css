@@ -1,0 +1,86 @@
+/* Navbar innovations: scroll progress line, gradient CV pill, designed QR frame. */
+
+/* --- Scroll progress strip pinned to the header's bottom edge --- */
+.cinema-scroll-progress {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 3px;
+  background: rgb(254 249 181 / .12);
+  overflow: hidden;
+  z-index: 6;
+  pointer-events: none;
+}
+.cinema-scroll-progress > span {
+  display: block;
+  block-size: 100%;
+  background: linear-gradient(90deg, var(--budi-red-light), #ffb03a, var(--budi-accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  will-change: transform;
+}
+
+/* --- CV pill: gradient ring + travelling shine --- */
+.cinema-page.red-chapter .cinema-header .cinema-utilities .cinema-nav-cv,
+.cinema-page.red-chapter .cinema-header .cinema-menu .cinema-nav-cv {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-color: transparent;
+  background-image:
+    linear-gradient(#160607, #160607),
+    linear-gradient(120deg, var(--budi-accent), var(--budi-red-light) 55%, #ffb03a);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  color: var(--budi-accent);
+  font-weight: 800;
+  letter-spacing: .16em;
+  transition: transform 220ms ease;
+}
+.cinema-page.red-chapter .cinema-header .cinema-utilities .cinema-nav-cv::after,
+.cinema-page.red-chapter .cinema-header .cinema-menu .cinema-nav-cv::after {
+  content: "";
+  position: absolute;
+  inset-block: -25%;
+  inset-inline-start: -35%;
+  inline-size: 38%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / .38), transparent);
+  transform: skewX(-18deg) translateX(-240%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cinema-page.red-chapter .cinema-header .cinema-utilities .cinema-nav-cv:is(:hover,:focus-visible),
+  .cinema-page.red-chapter .cinema-header .cinema-menu .cinema-nav-cv:is(:hover,:focus-visible) { transform: translateY(-1px); }
+  .cinema-page.red-chapter .cinema-header .cinema-utilities .cinema-nav-cv:is(:hover,:focus-visible)::after,
+  .cinema-page.red-chapter .cinema-header .cinema-menu .cinema-nav-cv:is(:hover,:focus-visible)::after { transform: skewX(-18deg) translateX(520%); transition: transform 650ms ease; }
+}
+
+.cinema-qr-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(30rem, calc(100vw - 2rem), calc(100dvh - 2rem));
+  block-size: min(30rem, calc(100vw - 2rem), calc(100dvh - 2rem));
+  max-inline-size: none;
+  max-block-size: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.cinema-qr-dialog::backdrop { background: rgb(5 5 5 / .84); }
+.cinema-qr-matte {
+  border: 1px solid #b37573;
+  padding: clamp(.55rem, 2.2vw, .95rem);
+  border-radius: .85rem;
+  background: linear-gradient(145deg, #65212a, #280b13 80%);
+  box-shadow: inset 0 0 0 3px #e4a39c30, 0 .85rem 3rem #0008;
+}
+.cinema-qr-code {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  image-rendering: pixelated;
+}

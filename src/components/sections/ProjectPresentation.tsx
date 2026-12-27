@@ -8,7 +8,7 @@ import Logo from "@/components/Logo";
 import { techLogo } from "@/data/techLogos";
 import type { showcaseProjects } from "@/data/showcase-projects";
 export type Project = ReturnType<typeof showcaseProjects>[number];
-export const budiHero = "/images/projects/budi-portfolio/refinement-hero.webp";
+export const budiHero = budiPortfolio.gallery[0];
 export const raqibHero = "/images/projects/death-raqib-desktop.webp";
 export const raqibPhone = "/images/projects/death-raqib-mobile.webp";
 export function isProjectMedia(source: string | undefined): source is string {
@@ -23,14 +23,14 @@ export function projectMedia(project: Project) {
 }
 const extraMarks: Record<string,string> = { Prisma:"/icons/tech/prisma.svg", Supabase:"/icons/tech/supabase.svg" };
 export const portfolioFeatures = {
-  en: ["English and French project and skill galleries with filters", "Case studies with project screenshots and links to related skills", "Contact, résumé and a dedicated support page"],
-  fr: ["Galeries de projets et de compétences filtrables, en anglais et en français", "Études de cas avec captures des projets et liens vers les compétences associées", "Coordonnées, CV et page dédiée au soutien"],
+  en: ["English and French homepage with a live Cairo clock and responsive project showcase", "Project case studies, skills, public achievements and verified football results", "Ask BUDI answers questions from an approved local knowledge base and stores chat history in the browser", "Scannable QR contact card, CV, support and dated engineering measurements"],
+  fr: ["Accueil en anglais et en français avec horloge du Caire et galerie adaptée à l’écran", "Études de cas, compétences, réalisations publiques et résultats de football confirmés", "Ask BUDI répond à partir de données approuvées et conserve l’historique dans le navigateur", "Carte de contact QR, CV, soutien et mesures techniques datées"],
 };
 
 const stories = {
   budi: {
-    en: ["Make projects easy to find and show the decisions behind each one.", "Use dark editorial layouts, clear navigation and restrained motion to put the work first.", "Localized Next.js App Router pages render a React interface with Supabase-managed content and local fallback data.", "Use GSAP and CSS for visual transitions while keeping the same content and reading order with reduced motion."],
-    fr: ["Rendre les projets faciles à trouver et expliquer les décisions qui les ont façonnés.", "Mettre les projets au premier plan avec une mise en page éditoriale sombre, une navigation claire et des animations sobres.", "Les pages localisées de Next.js App Router affichent une interface React avec du contenu géré dans Supabase et des données locales de secours.", "Utiliser GSAP et CSS pour les transitions visuelles et préserver le contenu et l’ordre de lecture en mouvement réduit."],
+    en: ["Present the decisions and evidence behind personal projects, with a short route from browsing work to making contact.", "Use a cinematic opening, anchored sections and project case studies that explain the work, its state and the technologies involved.", "Next.js renders the core pages and metadata on the server. Supabase supplies public content when available, with bundled fallbacks. The browser runs the clock, motion and the portfolio assistant.", "Load the scroll animation near the project section and retain a native gallery in reduced-motion mode. Keep chat history in the browser and render the contact card on a direct public route."],
+    fr: ["Présenter les décisions et les éléments concrets derrière chaque projet, et faciliter la prise de contact.", "Associer une ouverture cinématique, une navigation par sections et des études de cas qui expliquent les projets, leur état et leurs technologies.", "Next.js rend les pages et les métadonnées sur le serveur. Supabase fournit les contenus publics quand il est disponible, avec des données intégrées de secours. Le navigateur gère l’horloge, les animations et l’assistant.", "Charger l’animation près de la galerie et garder une galerie native en mouvement réduit. Conserver l’historique de l’assistant dans le navigateur et fournir une page de contact directe."],
   },
   dental: {
     en: ["Booking, patient administration and billing are connected parts of a clinic’s work.", "Bring those workflows together while offering patients online booking.", "Patient booking and staff administration cover appointments, patient records and billing.", "Separate the patient-facing booking flow from the operational tools used by the practice."],
@@ -48,14 +48,24 @@ function getDemo(project: Project, lang: "en" | "fr") {
   return project.budi ? `${budiPortfolio.url}/${lang}` : project.demo;
 }
 
+export function projectDisplayState(project: Project) {
+  if (project.demoComingSoon) return "development";
+  if (project.status !== "available") return project.status === "maintenance" ? "maintenance" : "development";
+  return publicHttpsUrl(getDemo(project, "en")) ? "live" : "completed";
+}
+
 export function statusFor(project: Project, fr: boolean) {
   if (project.demoComingSoon) return fr ? "En développement" : "Under Development";
-  return project.status === "available" ? (getDemo(project, fr ? "fr" : "en") ? (fr ? "En ligne" : "Live") : (fr ? "Terminé" : "Completed")) :
-    project.status === "maintenance" ? (fr ? "En maintenance" : "Maintenance") : (fr ? "En développement" : "In development");
+  const state = projectDisplayState(project);
+  if (state === "live") return fr ? "En ligne" : "Live";
+  if (state === "completed") return fr ? "Terminé" : "Completed";
+  if (state === "maintenance") return fr ? "En maintenance" : "Maintenance";
+  return fr ? "En développement" : "In development";
 }
 
 export function ProjectStatusBadge({ project, lang }: { project: Project; lang: "en" | "fr" | "ar" }) {
   return <span className="proof-status" data-state={project.status}
+    data-display-state={projectDisplayState(project)}
     data-development={project.demoComingSoon || undefined}>
     {lang === "ar" ? "قيد التطوير" : statusFor(project, lang === "fr")}
   </span>;
@@ -95,8 +105,8 @@ export function ProjectLinks({ project, lang }: { project: Project; lang: "en" |
       {!project.demoComingSoon && demo && (
         <a
           className="project-action-demo"
-          href={demo}
-          target="_blank"
+          href={project.budi ? `/${lang}` : demo}
+          target={project.budi ? undefined : "_blank"}
           rel="noopener noreferrer"
           aria-label={`${lang === "fr" ? "Démo en direct" : "Live Demo"} — ${project.title}`}
         >

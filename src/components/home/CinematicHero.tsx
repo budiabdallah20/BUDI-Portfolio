@@ -1,189 +1,166 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useState, type PointerEvent, type ReactNode } from "react";
+import { preload } from "react-dom";
 import Image from "next/image";
-
+import LangFlag from "@/components/layout/LangFlag";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { type SiteAvailability, workDeadlineSuffix, workLabel } from "@/components/WorkStatus";
 import { homeSectionHref, type HomeVisibility } from "@/config/home-visibility";
-import { heroCopy, profile, socialLinks } from "@/data/portfolio";
+import { cairoDayPart, isAvailableInCairo, workLabel, type SiteAvailability } from "@/components/WorkStatus";
+import { profile, socialLinks } from "@/data/portfolio";
 import { useNow } from "@/hooks/useNow";
-import { HeroGreeting } from "./HeroPresence";
-import CinematicCount from "./CinematicCount";
-import { useCinematicDepth } from "./useCinematicDepth";
+import type { Lang } from "@/i18n/dictionaries";
+import "./red-entry.css";
 
-const portraitPath = "/images/general/editorial-portrait-refined.webp";
-const compactPortraitPath = "/images/general/editorial-portrait-refined-480.webp";
-const fallbackPortrait = "/images/general/editorial-portrait.webp";
+const portrait = "/images/general/rebirth-hero-800.webp";
+const heroLarge = "/images/general/rebirth-hero-1200.webp";
+const compact = "/images/general/rebirth-hero-400.webp";
+const portraitAvif = "/images/general/rebirth-hero-800.avif";
+const portraitAvifSet = "/images/general/rebirth-hero-400.avif 400w, " + portraitAvif + " 800w, /images/general/rebirth-hero-1200.avif 1200w";
+const portraitSizes = "(max-width: 540px) 100vw, 610px";
+const fallback = "/images/general/editorial-portrait.webp";
+const [givenName, familyName] = profile.displayName.split(" ", 2);
+const heroSocials = socialLinks.filter(link => link.external);
 
-function delay(value: number): CSSProperties {
-  return { "--entrance-delay": `${value}ms` } as CSSProperties;
+function lightPortrait(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const stage = event.currentTarget;
+  const picture = stage.querySelector(".red-hero-portrait picture");
+  if (!picture) return;
+
+  const stageBounds = stage.getBoundingClientRect();
+  const pictureBounds = picture.getBoundingClientRect();
+  if (event.clientX < pictureBounds.left || event.clientX > pictureBounds.right ||
+      event.clientY < pictureBounds.top || event.clientY > pictureBounds.bottom) {
+    if (stage.hasAttribute("data-spotlight")) resetPortrait(event);
+    return;
+  }
+  const x = (event.clientX - stageBounds.left) / stageBounds.width;
+  const y = (event.clientY - stageBounds.top) / stageBounds.height;
+  const lightX = (event.clientX - pictureBounds.left) / pictureBounds.width;
+  const lightY = (event.clientY - pictureBounds.top) / pictureBounds.height;
+
+  stage.dataset.spotlight = "";
+  stage.style.setProperty("--scene-x", `${x * 100}%`);
+  stage.style.setProperty("--scene-y", `${y * 100}%`);
+  stage.style.setProperty("--light-x", `${lightX * 100}%`);
+  stage.style.setProperty("--light-y", `${lightY * 100}%`);
+  stage.style.setProperty("--portrait-x", `${(x - .5) * 12}px`);
+  stage.style.setProperty("--portrait-y", `${(y - .5) * 8}px`);
+  stage.style.setProperty("--tilt-x", `${(.5 - y) * 5}deg`);
+  stage.style.setProperty("--tilt-y", `${(x - .5) * 7}deg`);
+  stage.style.setProperty("--name-x", `${(.5 - x) * 8}px`);
+  stage.style.setProperty("--name-y", `${(.5 - y) * 6}px`);
 }
 
-function Status({ availability }: { availability?: SiteAvailability }) {
+function resetPortrait(event: PointerEvent<HTMLDivElement>) {
+  const stage = event.currentTarget;
+  delete stage.dataset.spotlight;
+  for (const prop of [
+    "--scene-x", "--scene-y", "--light-x", "--light-y", "--portrait-x",
+    "--portrait-y", "--tilt-x", "--tilt-y", "--name-x", "--name-y",
+  ]) stage.style.removeProperty(prop);
+}
+
+const cairoClocks = new Map<Lang, Intl.DateTimeFormat>();
+function CairoHeroStatus({ availability }: { availability?: SiteAvailability }) {
   const { lang, t } = useLanguage();
-  const now = useNow(60_000);
-  const time = now && new Intl.DateTimeFormat(lang, {
-    timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-  }).format(now);
-
-  return <div className="cinema-status cinema-rise" style={delay(400)}>
-    <a href={profile.locationHref} target="_blank" rel="noopener noreferrer">{lang === "fr" ? "Suez, Égypte" : "Suez, Egypt"}</a>
-    <p id="cairo-clock" tabIndex={-1}>{lang === "fr" ? "Heure locale" : "Local time"} <time dateTime={now?.toISOString()}>{time ?? "—:—"}</time></p>
-    {availability && <p className="cinema-availability" data-available={availability.status === "available"}>
-      <span className="cinema-availability-dot" aria-hidden="true" />
-      <span>{workLabel(availability, lang, t.hero)}{workDeadlineSuffix(availability, lang)}</span>
-    </p>}
-  </div>;
+  const time = useNow(60_000);
+  let formatter = cairoClocks.get(lang);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(lang, {
+      timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    });
+    cairoClocks.set(lang, formatter);
+  }
+  const greeting = time ? t.hero.dayParts[cairoDayPart(time)] : t.hero.greeting;
+  const liveAvailable = time ? isAvailableInCairo(time) : availability?.status === "available";
+  const availabilityLabel = workLabel({
+    status: liveAvailable ? "available" : "unavailable",
+    note: availability?.note ?? "",
+    noteFr: availability?.noteFr ?? "",
+    until: availability?.until ?? "",
+  }, lang, { available: t.hero.available, unavailable: t.hero.unavailable });
+  return <>
+    <p id="cairo-clock" tabIndex={-1}>
+      <span>{lang === "fr" ? "Heure locale" : "Local time"}</span>{" "}
+      <time dateTime={time?.toISOString()}>{time ? formatter.format(time) : "–:–"}</time>
+    </p>
+    <p className="red-hero-greeting">{greeting}</p>
+    <p className="red-hero-availability" data-available={liveAvailable || undefined}>
+      <span className="red-hero-availability-dot" aria-hidden="true" />{availabilityLabel}
+    </p>
+  </>;
 }
 
-export default function CinematicHero({ entered, visibility, email, availability, projects, certificates, now, explore }: {
-  entered: boolean;
+export default function CinematicHero({ visibility, projectCount, notice, availability }: {
   visibility: HomeVisibility;
-  email: string;
+  projectCount: number;
+  notice?: ReactNode;
   availability?: SiteAvailability;
-  projects: number;
-  certificates: number | null;
-  now?: React.ReactNode;
-  explore?: React.ReactNode;
 }) {
   const { lang, t } = useLanguage();
   const fr = lang === "fr";
-  const [photo, setPhoto] = useState<string | null>(portraitPath);
-  const section = useRef<HTMLElement>(null);
-  const art = useRef<HTMLDivElement>(null);
-  const role = t.hero.roles[1];
-  const roleLines = fr ? ["Développeur", "Frontend"] : role.title.split(" ");
-  const links = socialLinks.filter(link => /^(https:\/\/|mailto:)/i.test(link.href))
-    .map(link => link.label === "Email" ? { ...link, href: `mailto:${email}`, label: "Gmail" } : link);
+  const [photo, setPhoto] = useState<string | null>(portrait);
+  preload(portraitAvif, { as:"image", type:"image/avif", imageSrcSet:portraitAvifSet, imageSizes:portraitSizes, fetchPriority:"high" });
+  preload("/fonts/anton-latin-400.woff2", { as:"font", type:"font/woff2", crossOrigin:"anonymous" });
+  const destination = visibility.projects ? "#projects" : visibility.about ? "#about" : visibility.contact ? "#contact" : "#services";
+  const destinationLabel = destination === "#about" ? (fr ? "Découvrir mon parcours" : "Read my story")
+    : destination === "#projects" ? (fr ? "Voir mes projets" : "View my work") : destination === "#contact" ? t.nav.contact : t.nav.services;
 
-  useEffect(() => {
-    const node = section.current;
-    if (!entered || !node) return;
-    const motion = matchMedia("(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (pointer: fine)");
-    let frame = 0;
-    let visible = false;
-    const paint = () => {
-      frame = 0;
-      const distance = Math.max(0, Math.min(22, window.scrollY * .06));
-      node.style.setProperty("--name-drift", `${-distance}px`);
-      node.style.setProperty("--portrait-drift", `${-distance * .36}px`);
-    };
-    const queue = () => {
-      if (!frame && visible && !document.hidden && motion.matches) frame = requestAnimationFrame(paint);
-    };
-    const syncVisibility = () => {
-      node.toggleAttribute("data-motion-paused", !visible || document.hidden);
-      queue();
-    };
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      syncVisibility();
-    });
-    const sync = () => {
-      if (!motion.matches) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        node.style.removeProperty("--name-drift");
-        node.style.removeProperty("--portrait-drift");
-      } else queue();
-    };
-    visibilityObserver.observe(node);
-    window.addEventListener("scroll", queue, { passive: true });
-    motion.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", syncVisibility);
-    return () => {
-      cancelAnimationFrame(frame);
-      visibilityObserver.disconnect();
-      window.removeEventListener("scroll", queue);
-      motion.removeEventListener("change", sync);
-      document.removeEventListener("visibilitychange", syncVisibility);
-      node.removeAttribute("data-motion-paused");
-      node.style.removeProperty("--name-drift");
-      node.style.removeProperty("--portrait-drift");
-    };
-  }, [entered]);
-
-  useCinematicDepth(section, art, 6);
-
-  function social(link: (typeof links)[number]) {
-    if (!link.image) return <a key={link.label} href={link.href} aria-label={link.label} data-tooltip={link.label}
-      target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined}>{link.label}</a>;
-    return <a key={link.label} href={link.href} aria-label={link.label} data-tooltip={link.label} data-brand={link.label}
-      style={{ "--social-color": link.badgeColor, "--social-mark": `url("${link.image}")` } as CSSProperties}
-      target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined}>
-      <span className="cinema-social-symbol" aria-hidden="true">
-        <span className="cinema-social-mark" />
-        {link.label === "Gmail" && <Image src={link.image} width={19} height={19} alt="" />}
-      </span>
-    </a>;
-  }
   return (
-    <section ref={section} id="home" className="cinema-hero" aria-labelledby="hero-heading">
-      <div className="cinema-scene">
-        <div className="cinema-role">
-          <p className="cinema-role-heading">
-            <span className="sr-only">{role.title}</span>
-            {roleLines.map((line, index) => <span className="cinema-role-mask" key={line} aria-hidden="true">
-              <span style={delay(200 + index * 80)}>{line}</span>
-            </span>)}
-          </p>
-          <HeroGreeting locale={lang} />
-          {now}
-        </div>
+    <section id="home" className="cinema-hero red-hero" aria-labelledby="hero-heading">
+      <div className="red-hero-inner" onPointerMove={lightPortrait} onPointerLeave={resetPortrait}>
+        <div className="rebirth-scene-light" aria-hidden="true" />
+        <h1 id="hero-heading" className="rebirth-hero-name" tabIndex={-1}>
+          <span>{givenName}</span>{" "}<span>{familyName}</span>
+        </h1>
+        <figure className="red-hero-portrait">
+          {photo && <>
+            <picture>
+              {photo === portrait && <>
+                <source type="image/avif" srcSet={portraitAvifSet} sizes={portraitSizes} />
+                <source srcSet={`${compact} 400w, ${portrait} 800w, ${heroLarge} 1200w`} sizes={portraitSizes} />
+              </>}
+              <Image src={photo} width={800} height={759} data-rebirth-portrait
+                loading="eager" fetchPriority="high" unoptimized alt={t.hero.photoAlt}
+                onError={() => setPhoto(photo === portrait ? fallback : null)} />
+            </picture>
+            <picture className="rebirth-portrait-light" aria-hidden="true">
+              {photo === portrait && <>
+                <source type="image/avif" srcSet={portraitAvifSet} sizes={portraitSizes} />
+                <source srcSet={`${compact} 400w, ${portrait} 800w, ${heroLarge} 1200w`} sizes={portraitSizes} />
+              </>}
+              <Image src={photo} width={800} height={759} loading="eager" unoptimized alt="" />
+            </picture>
+          </>}
+        </figure>
 
-        <Status availability={availability} />
-
-        <div ref={art} className="cinema-stage">
-          <div className="cinema-stage-light" aria-hidden="true" />
-          <h1 id="hero-heading" tabIndex={-1}>
-            <span className="sr-only">{profile.name}</span>
-            <span className="cinema-name" aria-hidden="true"><span className="cinema-name-pointer">
-              {profile.displayName.split(" ").map((line, row) => <span className="cinema-name-line" key={line}>
-                {Array.from(line, (letter, index) => <span className="cinema-letter" key={index} style={delay(row * 240 + index * 52)}>{letter}</span>)}
-              </span>)}
-              <span className="cinema-name-glint">
-                {profile.displayName.split(" ").map(line => <span className="cinema-name-line" key={line}>
-                  {Array.from(line, (letter, index) => <span key={index}>{letter}</span>)}
-                </span>)}
-              </span>
-            </span></span>
-          </h1>
-          {photo && <figure className="cinema-portrait">
-            <div className="cinema-portrait-depth">
-              <picture>
-                {photo === portraitPath && <source media="(max-width: 767px)" sizes="91vw" srcSet={`${compactPortraitPath} 480w, ${portraitPath} 800w`} />}
-                <Image className="cinema-portrait-image" src={photo} width={800} height={759}
-                  loading="eager" fetchPriority="high" unoptimized alt={t.hero.photoAlt}
-                  onError={() => setPhoto(photo === portraitPath ? fallbackPortrait : null)} />
-              </picture>
-            </div>
-          </figure>}
-          {photo && <div className="cinema-base" aria-hidden="true" />}
-        </div>
-
-        <div className="cinema-actions">
-          <div className="cinema-action-links cinema-rise" style={delay(550)}>
-            <a className="cinema-primary" href={homeSectionHref(heroCopy.secondaryCta.href, visibility)}>
-              {fr ? "Explorer les projets" : "Explore projects"}
-            </a>
-            {explore}
-          </div>
-          <a className="cinema-scroll cinema-rise" style={delay(900)} href={homeSectionHref("#about", visibility)}>
-            {fr ? "Défiler pour découvrir" : "Scroll to explore"}
+        <div className="red-hero-docket">
+          <a href={profile.locationHref} target="_blank" rel="noopener noreferrer">
+            <LangFlag lang="ar" />
+            <Image src="/icons/suez.png" width={17} height={12} alt="" />
+            {fr ? "Suez, Égypte" : "Suez, Egypt"}
           </a>
+          <CairoHeroStatus availability={availability} />
         </div>
+        <p className="red-hero-role">{t.hero.roles[1].title}</p>
+        <p className="red-hero-introduction" aria-hidden="true">{fr ? "Moi, c’est" : "I’m"}</p>
 
-        <nav className="cinema-socials cinema-rise" aria-label={t.hero.socials} style={delay(550)}>
-          {links.map(social)}
-        </nav>
-
-        <dl className="cinema-stats cinema-rise" style={delay(650)}>
-          <div><dt><a href={homeSectionHref("#projects", visibility)}>{t.nav.projects}</a></dt>
-            <dd><CinematicCount value={projects} entered={entered} /></dd></div>
-          {visibility.certificates && <div><dt><a href="#certificates">{t.nav.certificates}</a></dt>
-            <dd><CinematicCount value={certificates} entered={entered} /></dd></div>}
-        </dl>
+        <ul className="rebirth-hero-socials" aria-label={fr ? "Réseaux sociaux" : "Social profiles"}>
+          {heroSocials.map(link => <li key={link.label}>
+            <a href={link.href} aria-label={link.label} title={link.label} target="_blank" rel="noopener noreferrer"
+              data-social={link.label}>
+              {link.image && <span aria-hidden="true" style={{ maskImage: `url(${link.image})` }} />}
+            </a>
+          </li>)}
+        </ul>
+        <a className="red-hero-primary" href={homeSectionHref(destination, visibility)}>{destinationLabel}</a>
+        {visibility.projects && <a className="rebirth-project-count" href={homeSectionHref("#projects", visibility)}>
+          <strong>{new Intl.NumberFormat(lang, { minimumIntegerDigits: 2 }).format(projectCount)}</strong>
+          <span>{fr ? "Projets" : "Projects"}</span>
+        </a>}
+        {notice && <div className="rebirth-hero-notice">{notice}</div>}
       </div>
     </section>
   );

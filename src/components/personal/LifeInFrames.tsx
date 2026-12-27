@@ -8,11 +8,11 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import "./life-in-frames.css";
 
 const copy = {
-  en: { title: "Life in Frames.", text: "Not every memory needs a thousand words.", preview: "Private preview", play: "Play", pause: "Pause", previous: "Previous photo", next: "Next photo", close: "Close photo", view: "View photo" },
-  fr: { title: "Instants en images.", text: "Certaines mémoires se passent de mots.", preview: "Aperçu privé", play: "Lire", pause: "Mettre en pause", previous: "Photo précédente", next: "Photo suivante", close: "Fermer la photo", view: "Afficher la photo" },
+  en: { title: "Life in", accent: "Frames", close: "Close photo", view: "View photo" },
+  fr: { title: "Moments", accent: "de vie", close: "Fermer la photo", view: "Afficher la photo" },
 };
 
-export default function LifeInFrames({ photos, lang, preview }: { photos: readonly MemoryPhoto[]; lang: Lang; preview: boolean }) {
+export default function LifeInFrames({ photos, lang }: { photos: readonly MemoryPhoto[]; lang: Lang }) {
   const text = copy[lang];
   const reduce = useReducedMotion();
   const rail = useRef<HTMLDivElement>(null);
@@ -22,7 +22,6 @@ export default function LifeInFrames({ photos, lang, preview }: { photos: readon
   const dragged = useRef(false);
   const direction = useRef(1);
   const lastInput = useRef(0);
-  const [playing, setPlaying] = useState(true);
   const [visible, setVisible] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -38,7 +37,7 @@ export default function LifeInFrames({ photos, lang, preview }: { photos: readon
 
   useEffect(() => {
     const element = rail.current;
-    if (!element || !playing || reduce || !visible || hovered || focused || selected !== null) return;
+    if (!element || reduce || !visible || hovered || focused || selected !== null) return;
     let frame = 0;
     let limit = 0;
     let last = 0;
@@ -54,7 +53,7 @@ export default function LifeInFrames({ photos, lang, preview }: { photos: readon
     function tick(time: number) {
       frame = 0;
       if (!element || document.hidden || limit <= 1) return;
-      if (!pointer.current && time - lastInput.current > 1800 && time - last >= 52) {
+      if (!pointer.current && time - lastInput.current > 1800 && time - last >= 36) {
         if (element.scrollLeft >= limit - 1) direction.current = -1;
         if (element.scrollLeft <= 0) direction.current = 1;
         element.scrollLeft += direction.current;
@@ -73,7 +72,7 @@ export default function LifeInFrames({ photos, lang, preview }: { photos: readon
       cancelAnimationFrame(frame);
       layout.disconnect();
     };
-  }, [playing, reduce, visible, hovered, focused, selected]);
+  }, [reduce, visible, hovered, focused, selected]);
 
   function step(direction: number) {
     lastInput.current = performance.now();
@@ -97,12 +96,7 @@ export default function LifeInFrames({ photos, lang, preview }: { photos: readon
   return <section id="life-in-frames" className="life-in-frames cinema-section" tabIndex={-1} aria-labelledby="life-in-frames-title">
     <div className="cinema-section-inner">
       <div className="life-in-frames-heading">
-        <div><h2 id="life-in-frames-title">{text.title}</h2><p lang="ar" dir="rtl" className="life-arabic">لحظات لا تُنسى.</p><p>{text.text}</p>{preview && <p className="life-preview">{text.preview}</p>}</div>
-        <div className="life-in-frames-controls">
-          <button type="button" aria-label={text.previous} onClick={() => step(-1)}>←</button>
-          {!reduce && <button type="button" onClick={() => setPlaying(value => !value)}>{playing ? text.pause : text.play}</button>}
-          <button type="button" aria-label={text.next} onClick={() => step(1)}>→</button>
-        </div>
+        <h2 id="life-in-frames-title">{text.title} <em>{text.accent}</em></h2>
       </div>
       <div ref={rail} className="life-in-frames-rail" dir="ltr" tabIndex={0} role="group" aria-labelledby="life-in-frames-title"
         onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
@@ -123,14 +117,13 @@ export default function LifeInFrames({ photos, lang, preview }: { photos: readon
         data-lenis-prevent-horizontal>
         <div className="life-in-frames-track">
           {photos.map((item, index) => <button key={item.id} type="button" className="life-photo" aria-label={text.view + " — " + item.alt[lang]}
-            style={{ aspectRatio: item.width + " / " + item.height }}
             onClick={event => {
               if (dragged.current) { dragged.current = false; return; }
               trigger.current = event.currentTarget;
               setSelected(index);
               dialog.current?.showModal();
             }}>
-            <Image src={item.thumbnail} alt={item.alt[lang]} width={item.width} height={item.height} sizes="(max-width: 640px) 45vw, 240px" unoptimized={preview} draggable={false} />
+            <Image src={item.thumbnail} alt={item.alt[lang]} width={item.width} height={item.height} sizes="(max-width: 820px) 125px, (max-width: 1390px) 15vw, 208px" unoptimized={item.thumbnail.startsWith("/api/memory-preview/")} draggable={false} />
           </button>)}
         </div>
       </div>
@@ -144,13 +137,11 @@ export default function LifeInFrames({ photos, lang, preview }: { photos: readon
       setSelected((selected + photos.length + (event.key === "ArrowRight" ? 1 : -1)) % photos.length);
     }}>
       <div className="life-lightbox-controls">
-        <button type="button" aria-label={text.previous} onClick={() => setSelected(index => index === null ? null : (index + photos.length - 1) % photos.length)}>←</button>
-        <button type="button" onClick={() => dialog.current?.close()}>{text.close}</button>
-        <button type="button" aria-label={text.next} onClick={() => setSelected(index => index === null ? null : (index + 1) % photos.length)}>→</button>
+        <button type="button" aria-label={text.close} onClick={() => dialog.current?.close()}>×</button>
       </div>
       {photo && <figure>
-        <Image src={photo.full} alt={photo.alt[lang]} width={photo.width} height={photo.height} sizes="88vw" unoptimized={preview} />
-        <figcaption aria-live="polite">{photo.alt[lang]} · {(selected ?? 0) + 1}/{photos.length}</figcaption>
+        <Image src={photo.full} alt={photo.alt[lang]} width={photo.width} height={photo.height} sizes="88vw" unoptimized={photo.full.startsWith("/api/memory-preview/")} />
+        <figcaption className="sr-only" aria-live="polite">{photo.alt[lang]} · {(selected ?? 0) + 1}/{photos.length}</figcaption>
       </figure>}
     </dialog>
   </section>;

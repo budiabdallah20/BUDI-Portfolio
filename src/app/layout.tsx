@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
+import Script from "next/script";
 import { isLang } from "@/i18n/dictionaries";
 import { Inter, JetBrains_Mono, Space_Grotesk, Oswald } from "next/font/google";
 import "./globals.css";
+import "./red-chapter.css";
 import { siteConfig } from "@/config/site";
 import AppProviders from "@/components/providers/AppProviders";
 import PwaRegister from "@/components/PwaRegister";
@@ -12,6 +14,7 @@ const display = Space_Grotesk({
   weight: ["500", "600", "700"],
   variable: "--font-display",
   display: "swap",
+  preload: false,
 });
 
 const sans = Inter({
@@ -26,6 +29,7 @@ const mono = JetBrains_Mono({
   weight: ["400", "500"],
   variable: "--font-mono",
   display: "swap",
+  preload: false,
 });
 
 const impact = Oswald({
@@ -33,6 +37,7 @@ const impact = Oswald({
   weight: ["400", "500", "600", "700"],
   variable: "--font-impact",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -80,10 +85,10 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icons/budi-tab.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico?v=2", sizes: "any" },
+      { url: "/icons/budi-tab.svg?v=2", type: "image/svg+xml", sizes: "any" },
     ],
-    shortcut: "/favicon.ico",
+    shortcut: "/favicon.ico?v=2",
     apple: [{ url: "/icons/pwa-192.png" }],
   },
   formatDetection: { email: false, address: false, telephone: false },
@@ -95,7 +100,7 @@ export const metadata: Metadata = {
 };
 
 /** The path is the source of truth: /en or /fr prefix owns the language. */
-const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var l=null;var m=location.pathname.match(/^\\/(en|fr)(\\/|$)/);if(m){l=m[1]}if(l!=='en'&&l!=='fr'){try{l=localStorage.getItem('budi-lang')}catch(e){}}if(l!=='en'&&l!=='fr'){try{var c=document.cookie.match(/(?:^|; )budi-lang=(en|fr)/);if(c){l=c[1]}}catch(e){}}if(l!=='en'&&l!=='fr'){l='en'}d.setAttribute('lang',l)}catch(e){}})();`;
+const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var p=location.pathname;if(p==='/ar/milestones'||p==='/connect'){return}var l=null;var m=p.match(/^\\/(en|fr)(\\/|$)/);if(m){l=m[1]}if(l!=='en'&&l!=='fr'){try{l=localStorage.getItem('budi-lang')}catch(e){}}if(l!=='en'&&l!=='fr'){try{var c=document.cookie.match(/(?:^|; )budi-lang=(en|fr)/);if(c){l=c[1]}}catch(e){}}if(l!=='en'&&l!=='fr'){l='en'}d.setAttribute('lang',l)}catch(e){}})();`;
 
 /**
  * LAYER 4 — loader failsafe, zero framework dependency. If Next.js JS itself
@@ -104,7 +109,7 @@ const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var l=null;v
   * and restores scrolling. Normal flow finishes in ~3s; this fires at 9s
   * only when everything else already died.
   */
- const FAILSAFE_SCRIPT = `window.setTimeout(function(){try{var l=document.querySelector('[data-loader-root]');if(l&&!l.getAttribute('data-loader-released')){l.style.cssText+=';opacity:0!important;visibility:hidden!important;pointer-events:none!important';l.setAttribute('data-loader-released','1');document.body.style.overflow='';}}catch(e){}},9000);`;
+const FAILSAFE_SCRIPT = `window.setTimeout(function(){try{var l=document.querySelector('[data-loader-root], [data-cinematic-loader]');if(l&&!l.hasAttribute('data-loader-released')){l.style.cssText+=';opacity:0!important;visibility:hidden!important;pointer-events:none!important';l.setAttribute('data-loader-released','1');document.body.style.overflow='';}}catch(e){}},9000);`;
 
 export default async function RootLayout({
   children,
@@ -114,15 +119,15 @@ export default async function RootLayout({
   // pre-hydration on purpose — React must not warn about that diff.
   return (
     <html
-      lang={isLang(requestLocale) ? requestLocale : "en"}
+      lang={isLang(requestLocale) || requestLocale === "ar" ? requestLocale : "en"}
       suppressHydrationWarning
       className={`${display.variable} ${sans.variable} ${mono.variable} ${impact.variable}`}
     >
       {/* Boot runs synchronously as the first body node — valid HTML, runs
           before hydration, so theme + language apply with zero flash. */}
       <body className="bg-background font-sans text-foreground antialiased">
-        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
-        <script dangerouslySetInnerHTML={{ __html: FAILSAFE_SCRIPT }} />
+        <Script id="budi-language-boot" strategy="beforeInteractive">{BOOT_SCRIPT}</Script>
+        <Script id="budi-loader-failsafe" strategy="beforeInteractive">{FAILSAFE_SCRIPT}</Script>
         <AppProviders>{children}</AppProviders>
         <PwaRegister />
       </body>

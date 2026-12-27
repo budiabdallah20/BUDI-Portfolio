@@ -1,54 +1,55 @@
 "use client";
 
-import { MilestoneLabels } from "@/components/personal/Milestones";
-
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import SectionIndexBackdrop from "@/components/home/SectionIndexBackdrop";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import Link from "next/link";
-import { X } from "lucide-react";
+import type { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowUpRight, X } from "lucide-react";
 import { useCinematicDialog } from "@/components/home/useCinematicDialog";
-import { LammaDetails } from "./LammaProject";
+import { LammaDetails, LammaMedia } from "./LammaProject";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { showcaseProjects, projectAnchor, projectSlug } from "@/data/showcase-projects";
+import { profile } from "@/data/portfolio";
 import type { Lang } from "@/i18n/dictionaries";
 import type { RemoteContent } from "@/lib/content";
-import { projectMedia, ProjectLinks, ProjectStatusBadge, raqibPhone, type Project } from "./ProjectPresentation";
+import { isProjectMedia, projectDisplayState, projectMedia, ProjectLinks, ProjectStatusBadge, raqibPhone, statusFor, type Project } from "./ProjectPresentation";
 import { ProjectVisual } from "./ProjectVisual";
-import { useCinematicReveals } from "@/components/home/useCinematicReveals";
-import { techLogo } from "@/data/techLogos";
-import ProofHeading from "./ProofHeading";
 import "./proof-archive.css";
+import "./project-index.css";
+import "./work-rail.css";
 
 const copy = {
   en: {
-    title: ["Ideas made", "real"],
-    count: "Published projects", all: "All work", filters: "Filter projects by category", featured: "Featured project",
-    study: "Read case study", preview: "Project preview", empty: "No published projects.", shown: "Projects shown", stack: "Technologies used",
+    title: ["My", "Work"], subtitle: "Case studies, live demos and work in progress.",
+    projects: "Projects", liveDemo: "Live demo",
+    study: "Read case study", preview: "Project preview", views: "Project screenshots", empty: "No projects to show.", stack: "Technologies used",
+    endTitle: "Want to see more?", endCta: "Let's talk",
   },
   fr: {
-    title: ["Des idées", "concrètes"],
-    count: "Projets publiés", all: "Tous les projets", filters: "Filtrer les projets par catégorie", featured: "Projet à la une",
-    study: "Lire l’étude de cas", preview: "Aperçu du projet", empty: "Aucun projet publié.", shown: "Projets affichés", stack: "Technologies utilisées",
+    title: ["Mes", "projets"], subtitle: "Études de cas, démos en ligne et projets en cours.",
+    projects: "Projets", liveDemo: "Démo en ligne",
+    study: "Lire l’étude de cas", preview: "Aperçu du projet", views: "Captures du projet", empty: "Aucun projet à afficher.", stack: "Technologies utilisées",
+    endTitle: "Envie d’en voir plus ?", endCta: "Discutons",
   },
 };
 
 function LammaActions({ project, lang }: { project: Project; lang: Lang }) {
   const modal = useCinematicDialog();
+  const [showDetails, setShowDetails] = useState(false);
   const fr = lang === "fr";
   return <>
     <Button type="button" className="proof-primary" aria-haspopup="dialog" aria-controls="lamma-project-dialog"
-      onClick={event => modal.show(event.currentTarget)}>{fr ? "Découvrir LAMMA" : "Explore LAMMA"}</Button>
+      onClick={event => { setShowDetails(true); modal.show(event.currentTarget); }}>{fr ? "Découvrir LAMMA" : "Explore LAMMA"}</Button>
     <dialog className="cinema-dialog lamma-project-dialog" id="lamma-project-dialog" aria-labelledby="lamma-project-title"
-      data-lenis-prevent ref={modal.dialog} onClose={modal.restore} onPointerDown={modal.backdropStart} onClick={modal.backdropClick}>
+      data-lenis-prevent ref={modal.dialog} onClose={() => { modal.restore(); setShowDetails(false); }} onPointerDown={modal.backdropStart} onClick={modal.backdropClick}>
       <div className="cinema-dialog-inner">
         <div className="cinema-dialog-bar">
           <h2 id="lamma-project-title">LAMMA · <bdi lang="ar">لَمّة</bdi></h2>
           <button type="button" data-dialog-focus aria-label={fr ? "Fermer le projet" : "Close project"} onClick={() => modal.close()}><X size={21} aria-hidden="true" /></button>
         </div>
-        <LammaDetails project={project} lang={lang} />
-        <Link href={`/${lang}/projects/lamma`} className="proof-primary" onClick={() => modal.close({ restoreFocus: false })}>
+        {showDetails && <LammaDetails project={project} lang={lang} />}
+        <Link prefetch={false} href={`/${lang}/projects/lamma`} className="proof-primary" onClick={() => modal.close({ restoreFocus: false })}>
           {fr ? "Lire l’étude de cas" : "Read case study"}
         </Link>
       </div>
@@ -56,49 +57,59 @@ function LammaActions({ project, lang }: { project: Project; lang: Lang }) {
   </>;
 }
 
-function ProjectCard({ project, featured, lang, hidden, ordinal }: {
+function ProjectCard({ project, index, lang }: {
   project: Project;
-  featured: boolean;
+  index: number;
   lang: Lang;
-  hidden: boolean;
-  ordinal: number;
 }) {
   const anchor = projectAnchor(project.key);
   const words = copy[lang];
   const fr = lang === "fr";
-  const href = `/${lang}/projects/${encodeURIComponent(projectSlug(project))}`;
-
+  const slug = projectSlug(project);
+  const href = `/${lang}/projects/${encodeURIComponent(slug)}`;
+  const cover = projectMedia(project);
+  const additionalViews = project.raqib ? ["/images/projects/raqib-dashboard.jpg"] : project.gallery.filter(image => image !== project.phone);
+  const views = [...new Set([cover, ...additionalViews])].filter(isProjectMedia).slice(0, 3);
+  const [selection, setSelection] = useState(0);
+  const selected = Math.min(selection, Math.max(0, views.length - 1));
+  const projectStatus = statusFor(project, fr);
 
   return (
-    <article id={anchor} tabIndex={-1} hidden={hidden} aria-labelledby={anchor + "-title"}
-      className="work-card proof-project" data-featured={featured} data-cinema-reveal="service" style={{ "--section-delay": `${Math.min(Math.max(ordinal - 1, 0), 3) * 120}ms` } as CSSProperties}>
-      <div className="proof-project-media">
-        <ProjectVisual source={projectMedia(project)} title={project.title} category={project.category}
-          caption={`${words.preview} · ${project.title}`} phone={project.phone ?? (project.raqib ? raqibPhone : undefined)} wide={featured} />
-      </div>
-      <div className="work-card-body proof-project-body">
-        <div className="proof-project-meta">
-          {featured && <span className="proof-featured-label">{words.featured}</span>}
-          <span>{project.category}</span>
-          {project.year && <span>{project.year}</span>}
-          <ProjectStatusBadge project={project} lang={lang} />
-          <MilestoneLabels slug={projectSlug(project)} lang={lang} />
-        </div>
-        <h3 id={anchor + "-title"}>{project.title}{project.lamma && <> · <bdi lang="ar">لَمّة</bdi></>}{project.sheikh && <> · <bdi lang="ar">الشيخ</bdi></>}</h3>
-        <p className="work-summary">{project.summary}</p>
-        {!!project.tech.length && <div className="work-stack-block">
-          <p>{words.stack}</p>
-          <ul className="work-stack" aria-label={words.stack}>
-            {project.tech.slice(0,5).map(name => <li key={name}>{techLogo(name) && <img src={techLogo(name) ?? undefined} alt="" width={16} height={16} loading="lazy" />}{name}</li>)}
-          </ul>
+    <article id={anchor} tabIndex={-1} aria-labelledby={anchor + "-title"}
+      className="workx-card work-card proof-project" data-featured={project.budi} data-project={slug}>
+      <div className="workx-media-wrap">
+        <Link className="workx-media proof-project-media" href={href} prefetch={false}>
+          <span className="sr-only">{project.title}</span>
+          {project.lamma ? <LammaMedia lang={lang} /> :
+            <ProjectVisual source={views[selected]} title={project.title} category={project.category}
+              caption=""
+              phone={project.phone ?? (project.raqib ? raqibPhone : undefined)} wide={false} />}
+          <span className="workx-tag" data-display-state={projectDisplayState(project)}>{projectStatus}</span>
+          <span className="workx-cta">{words.study}<ArrowUpRight size={15} aria-hidden="true" /></span>
+        </Link>
+        {!project.lamma && views.length > 1 && <div className="workx-views" role="group" aria-label={words.views}>
+          {views.map((src, viewIndex) => (
+            <button key={src} type="button" aria-label={`${words.preview} ${viewIndex + 1}`} aria-pressed={viewIndex === selected}
+              onClick={() => setSelection(viewIndex)}>{viewIndex + 1}</button>
+          ))}
         </div>}
-        <div className="work-card-actions">
+      </div>
+      <div className="workx-body proof-project-body">
+        <div className="workx-top">
+          <span className="workx-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          <div className="workx-heading">
+            <h3 id={anchor + "-title"}>{project.title}{project.lamma && <> · <bdi lang="ar">لَمّة</bdi></>}{project.sheikh && <> · <bdi lang="ar">الشيخ</bdi></>}</h3>
+            {project.category && <p className="workx-cat">{project.category}</p>}
+          </div>
+          <span className="proof-project-meta"><ProjectStatusBadge project={project} lang={lang} /></span>
+        </div>
+        <p className="workx-summary work-summary">{project.summary}</p>
+        {!!project.tech.length && <>
+          <p className="workx-tools-label">{words.stack}</p>
+          <p className="workx-tools">{project.tech.slice(0, 6).join(", ")}</p>
+        </>}
+        <div className="workx-actions work-card-actions">
           {project.lamma && <LammaActions project={project} lang={lang} />}
-          <Button asChild className={project.lamma ? "proof-case-action" : "proof-primary"}>
-            <Link href={href} aria-label={`${words.study} · ${project.title}`}>
-              {words.study}
-            </Link>
-          </Button>
           <ProjectLinks project={project} lang={lang} />
         </div>
       </div>
@@ -106,89 +117,131 @@ function ProjectCard({ project, featured, lang, hidden, ordinal }: {
   );
 }
 
-export default function EditorialProjects({ content }: { content: RemoteContent | null }) {
+export default function EditorialProjects({ content, ready }: { content: RemoteContent | null; ready: boolean }) {
   const { lang } = useLanguage();
   const words = copy[lang];
   const projects = useMemo(() => showcaseProjects(content, lang), [content, lang]);
   const featured = projects.find(project => project.budi);
   const ordered = featured ? [featured, ...projects.filter(project => project !== featured)] : projects;
-  const [filter, setFilter] = useState<string | null>(null);
+  const liveCount = ordered.filter(project => projectDisplayState(project) === "live").length;
+  const pad = (value: number) => String(value).padStart(2, "0");
   const section = useRef<HTMLElement>(null);
-  useCinematicReveals(section);
-  const pendingTarget = useRef<HTMLElement | null>(null);
-  const categories = new Map<string, number>();
-  for (const { category } of projects) {
-    if (category) categories.set(category, (categories.get(category) ?? 0) + 1);
-  }
-  const active = filter && categories.has(filter) ? filter : null;
-  const visible = active ? ordered.filter(project => project.category === active) : ordered;
-  const ordinals = new Map(visible.map((project, index) => [project.key, index + 1]));
-  const visibleCount = visible.length;
-
-  function selectCategory(category: string | null) {
-    const target = projects.find(project => "#" + projectAnchor(project.key) === window.location.hash);
-    if (category && target && target.category !== category) {
-      const url = new URL(window.location.href);
-      url.hash = "projects";
-      window.history.replaceState(window.history.state, "", url);
-    }
-    setFilter(category);
-  }
+  const panel = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  const pin = useRef<ScrollTrigger | null>(null);
+  const progress = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const revealHashTarget = () => {
-      const id = window.location.hash.slice(1);
-      const target = document.getElementById(id);
-      if (!target?.matches("#projects .work-card")) return;
-      if (target.hidden) {
-        pendingTarget.current = target;
-        setFilter(null);
-      }
+    const root = section.current;
+    const frame = panel.current;
+    const viewport = rail.current;
+    if (!ready || !root || !frame || !viewport || ordered.length < 2) return;
+    const query = "(min-height: 540px) and (prefers-reduced-motion: no-preference)";
+    const media = matchMedia(query);
+    const distance = () => Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+    let disposed = false;
+    let inRange = false;
+    let loading = false;
+    let revert: (() => void) | undefined;
+
+    const update = (value: number) => {
+      viewport.scrollLeft = value * distance();
+      if (progress.current) progress.current.style.transform = `scaleX(${value})`;
     };
-    window.addEventListener("hashchange", revealHashTarget);
-    revealHashTarget();
-    return () => window.removeEventListener("hashchange", revealHashTarget);
-  }, []);
 
-  useEffect(() => {
-    const target = pendingTarget.current;
-    if (!target || active || target.hidden) return;
-    pendingTarget.current = null;
-    if (window.location.hash === "#" + target.id) {
-      target.scrollIntoView({ behavior: "instant" });
-      target.focus({ preventScroll: true });
-    }
-  }, [active]);
+    const enhance = () => {
+      if (loading || !inRange || !media.matches) return;
+      loading = true;
+      void Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ default:gsap }, { ScrollTrigger }]) => {
+        if (disposed) return;
+        gsap.registerPlugin(ScrollTrigger);
+        const mode = gsap.matchMedia();
+        revert = () => mode.revert();
+        mode.add(query, () => {
+          root.dataset.scrollDrive = "true";
+          let settleTimer = 0;
+          const settleCard = (trigger: ScrollTrigger) => {
+            const max = distance();
+            if (!trigger.isActive || !max) return;
+            const stops = Array.from(viewport.querySelectorAll<HTMLElement>(".workx-card"),
+              card => Math.min(max, card.offsetLeft) / max);
+            const position = gsap.utils.snap([0, ...stops, 1], trigger.progress);
+            const top = trigger.start + position * (trigger.end - trigger.start);
+            if (Math.abs(window.scrollY - top) > 2) window.scrollTo({ top, behavior:"smooth" });
+          };
+          pin.current = ScrollTrigger.create({
+            trigger:frame,
+            pin:frame,
+            start:"top top",
+            end:() => `+=${Math.max(viewport.clientWidth, distance())}`,
+            anticipatePin:1,
+            invalidateOnRefresh:true,
+            onUpdate:trigger => {
+              update(trigger.progress);
+              window.clearTimeout(settleTimer);
+              if (trigger.isActive) settleTimer = window.setTimeout(() => settleCard(trigger), 180);
+            },
+            onRefresh:trigger => update(trigger.progress),
+          });
+          return () => {
+            window.clearTimeout(settleTimer);
+            pin.current = null;
+            delete root.dataset.scrollDrive;
+            update(0);
+          };
+        });
+      }).catch(() => {
+        loading = false;
+        delete root.dataset.scrollDrive;
+      });
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inRange = Boolean(entry?.isIntersecting);
+      enhance();
+    }, { rootMargin:"850px 0px" });
+    observer.observe(root);
+    media.addEventListener("change", enhance);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      media.removeEventListener("change", enhance);
+      revert?.();
+    };
+  }, [ordered.length, ready]);
 
+  function revealFocusedCard(event: React.FocusEvent<HTMLDivElement>) {
+    const card = (event.target as HTMLElement).closest<HTMLElement>(".workx-card");
+    const viewport = rail.current;
+    const trigger = pin.current;
+    if (!card || !viewport || !trigger) return;
+    const max = viewport.scrollWidth - viewport.clientWidth;
+    const left = card.offsetLeft;
+    if (max <= 0 || (left >= viewport.scrollLeft && left + card.offsetWidth <= viewport.scrollLeft + viewport.clientWidth + 1)) return;
+    window.scrollTo({ top:trigger.start + Math.min(max, left) / max * (trigger.end - trigger.start), behavior:"instant" });
+  }
   return (
-    <section className="cinema-section proof-section" ref={section} id="projects" aria-labelledby="work-title">
-    <SectionIndexBackdrop section="projects" />
-      <div className="cinema-section-inner">
-        <ProofHeading id="work-title" eyebrow={lang === "fr" ? "Projets choisis" : "Selected work"}
-          lines={words.title} count={projects.length} countLabel={words.count} />
-        <div className="work-exhibition">
-          {categories.size > 1 && (
-            <div className="work-filter-strip">
-              <div className="work-filters" role="group" aria-label={words.filters}>
-                <Button type="button" variant="ghost" aria-pressed={!active} onClick={() => selectCategory(null)}>
-                  {words.all}<span>{projects.length}</span>
-                </Button>
-                {[...categories].map(([category, count]) => (
-                  <Button key={category} type="button" variant="ghost" aria-pressed={active === category}
-                    onClick={() => selectCategory(category)}>{category}<span>{count}</span></Button>
-                ))}
-              </div>
-              <span className="sr-only" role="status">{words.shown} · {visibleCount}</span>
-            </div>
-          )}
-          <div className="proof-project-grid">
-            {ordered.map(project => (
-              <ProjectCard key={project.key} project={project} featured={project === featured}
-                lang={lang} hidden={!ordinals.has(project.key)} ordinal={ordinals.get(project.key) ?? 0} />
-            ))}
+    <section className="cinema-section proof-section project-index workx-section" id="projects" aria-labelledby="work-title" ref={section}>
+      <div className="workx-sticky" ref={panel}>
+        <header className="workx-head">
+          <div className="workx-head-text">
+            <h2 id="work-title">{words.title[0]} <em>{words.title[1]}</em></h2>
+            <p className="workx-subtitle">{words.subtitle}</p>
           </div>
-          {!projects.length && <p className="work-empty">{words.empty}</p>}
+          <div className="workx-counters">
+            <p><strong>{pad(ordered.length)}</strong><span>{words.projects}</span></p>
+            <p data-kind="live"><strong>{pad(liveCount)}</strong><span>{words.liveDemo}</span></p>
+          </div>
+        </header>
+        <div className="workx-track" id="work-rail" ref={rail} role="region" aria-label={words.projects} tabIndex={0}
+          onFocusCapture={revealFocusedCard}>
+          {ordered.map((project, index) => <ProjectCard key={project.key} project={project} index={index} lang={lang} />)}
         </div>
+        <div className="workx-progress" aria-hidden="true"><span ref={progress} /></div>
+        {!ordered.length && <p className="work-empty">{words.empty}</p>}
+      </div>
+      <div className="workx-end">
+        <p>{words.endTitle}</p>
+        <a className="workx-end-cta" href={`mailto:${profile.email}`}>{words.endCta}<ArrowUpRight size={16} aria-hidden="true" /></a>
       </div>
     </section>
   );

@@ -1,84 +1,86 @@
-.legacy-prayer.human-chapter {
-  --human-rule: #292929;
-  background: #090909;
-  padding-block: clamp(1.6rem, 4vw, 3rem);
+.legacy-prayer {
+  scroll-margin-block-start: calc(var(--cinema-nav-height, 4.25rem) + 1rem);
 }
+
+.legacy-prayer-trigger {
+  display: inline-flex;
+  gap: .75rem;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+  padding: .65rem .9rem;
+  border: 1px solid var(--budi-line);
+  border-radius: .25rem;
+  color: var(--budi-cream);
+  background: var(--budi-surface);
+  font-weight: 600;
+}
+
+.legacy-prayer-trigger:is(:hover,:focus-visible) { border-color: var(--budi-muted); }
+
+.legacy-prayer-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 2rem), 43rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #fef9b55c;
+  border-radius: .35rem;
+  background: var(--budi-surface);
+  color: var(--budi-cream);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.legacy-prayer-dialog::backdrop { background: #0a0405e0; }
+
 .legacy-prayer-panel {
-  position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 1rem clamp(1rem, 3vw, 1.65rem);
-  max-inline-size: 48rem;
-  margin-inline: auto;
-  padding: clamp(1rem, 2.8vw, 1.6rem);
-  border: 1px solid #363636;
-  border-radius: .6rem;
-  color: #fff;
-  background: linear-gradient(145deg, #151515, #0c0c0c 75%);
-  box-shadow: 0 .75rem 2rem #0008;
+  gap: 1.2rem;
+  padding: clamp(1rem, 4vw, 2rem);
 }
-.legacy-prayer-panel::before {
-  content: "";
-  position: absolute;
-  inset-block-start: -1px;
-  inset-inline: 18%;
-  block-size: 1px;
-  background: linear-gradient(90deg, transparent, #ff8a42, transparent);
-  box-shadow: 0 0 .6rem #ff711078;
-  pointer-events: none;
+
+.legacy-prayer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  border-block-end: 1px solid #fef9b555;
+  padding-block-end: .65rem;
 }
-.legacy-prayer .legacy-prayer-panel h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); }
-.legacy-prayer-panel p {
-  color: #d7d7d7;
-  font-size: .92rem;
-  line-height: 1.6;
-  margin-block-start: .42rem;
+
+.legacy-prayer-header h2 {
+  color: var(--budi-cream);
+  font-family: var(--budi-serif);
+  font-size: clamp(1.45rem, 4vw, 2.1rem);
+  line-height: 1.12;
 }
+
+.legacy-prayer-header button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 1px solid var(--budi-line);
+  border-radius: .25rem;
+  flex: none;
+}
+
 .legacy-arabic { font-family: "Human Cairo", system-ui, sans-serif; }
-.legacy-arabic-title { color: #fff; font-size: clamp(1.08rem, 2vw, 1.4rem); font-weight: 650; }
+.legacy-prayer-panel h3 { color: var(--budi-accent); font-size: 1.07rem; font-weight: 650; }
+.legacy-prayer-panel p { margin-block-start: .42rem; color: var(--budi-muted); line-height: 1.6; }
 .legacy-arabic p { line-height: 1.9; }
-.legacy-prayer-panel .legacy-ending { color: #fff; font-weight: 600; }
-.legacy-prayer-action { grid-column: 1 / -1; }
+.legacy-prayer-panel .legacy-ending { color: var(--budi-cream); }
+.legacy-prayer-translation { padding-block-end: 1rem; border-block-end: 1px solid var(--budi-line); }
 .legacy-prayer-action button {
   min-height: 44px;
-  padding: .4rem .8rem;
-  border: 1px solid #5e5e5e;
+  padding-inline: .8rem;
+  border: 1px solid #fef9b56d;
   border-radius: .25rem;
-  color: #fff;
-  font-size: .82rem;
-  cursor: pointer;
+  color: var(--budi-cream);
 }
-.legacy-prayer-action button:is(:hover, :focus-visible) {
-  border-color: #ff8a42;
-  box-shadow: 0 0 .8rem #ff711033;
-}
-.legacy-prayer .legacy-prayer-action button:focus-visible { outline-color: #ff9c61; }
-.legacy-prayer-action p { margin: .35rem 0 0; color: #f3f3f3; }
+.legacy-prayer-dialog button:is(:hover, :focus-visible) { border-color: var(--budi-accent); }
+.legacy-prayer-dialog button:focus-visible { outline: 2px solid var(--budi-accent); outline-offset: 3px; }
+.legacy-prayer-action p { font-size: .85rem; }
 .legacy-prayer-action p:empty { display: none; }
-.finale-footer .legacy-prayer.human-chapter {
-  padding-block: clamp(1.25rem, 3vw, 2rem);
-  background: transparent;
-}
-.finale-footer .legacy-prayer .human-wrap { max-inline-size: none; padding-inline: 0; }
-.finale-footer .legacy-prayer-panel {
-  margin-inline: 0;
-  gap: .85rem 1.25rem;
-  padding: clamp(.9rem, 2vw, 1.35rem);
-  border-color: #ff8a4240;
-  background: #131111;
-  box-shadow: none;
-}
-.finale-footer .legacy-prayer-panel::before {
-  inset-inline: 22% auto;
-  inline-size: 2.5rem;
-  background: #ff8a42a6;
-  box-shadow: none;
-}
-.finale-footer .legacy-prayer-panel h2 { font-size: clamp(1.2rem, 2vw, 1.55rem); }
-.finale-footer .legacy-arabic p { line-height: 1.85; }
-.finale-footer .legacy-prayer-action button:hover { box-shadow: none; }
-@media (max-width: 580px) {
-  .legacy-prayer-panel { grid-template-columns: minmax(0, 1fr); }
-  .legacy-arabic { border-block-start: 1px solid #383838; padding-block-start: .8rem; }
-}

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import LoadingScreen from "@/components/LoadingScreen";
-import WelcomeToast from "@/components/home/WelcomeToast";
 import SecurityQuickLink from "@/components/security/SecurityQuickLink";
 import ConsoleWelcome from "@/components/home/ConsoleWelcome";
 import Navbar from "@/components/layout/Navbar";
@@ -204,7 +203,6 @@ export default function HomeShell({ content, visibility }: { content: RemoteCont
       )}
       <Navbar visibility={visibility} visible={!loading} availability={availability} />
       <SmoothScroll ready={!loading} />
-      {fullHome && !loading && <WelcomeToast />}
       {fullHome && !loading && <SecurityQuickLink />}
       <StudioMotion ready={!loading} />
       <main id="content">

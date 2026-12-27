@@ -6,9 +6,9 @@ import type { Lang } from "@/i18n/dictionaries";
 import { type SiteAvailability, workDeadlineSuffix, workLabel } from "@/components/WorkStatus";
 
 const words = {
-  en: { hello:"Hello.", sunrise:"Good morning.", afternoon:"Good afternoon.", evening:"Good evening.", night:"Welcome, night owl.", available:"Available for work", unavailable:"Currently unavailable" },
-  fr: { hello:"Bonjour.", sunrise:"Bonjour.", afternoon:"Bon après-midi.", evening:"Bonsoir.", night:"Bienvenue, oiseau de nuit.", available:"Disponible pour travailler", unavailable:"Indisponible actuellement" },
-  ar: { hello:"أهلًا بك.", sunrise:"صباح الخير.", afternoon:"أهلًا بك، أتمنى لك يومًا جميلًا.", evening:"مساء الخير.", night:"أهلًا بأصدقاء الليل." },
+  en: { hello:"Hello.", sunrise:"Good morning.", afternoon:"Good afternoon.", evening:"Good evening.", night:"Good evening.", available:"Available for work", unavailable:"Currently unavailable" },
+  fr: { hello:"Bonjour.", sunrise:"Bonjour.", afternoon:"Bon après-midi.", evening:"Bonsoir.", night:"Bonsoir.", available:"Disponible pour travailler", unavailable:"Indisponible actuellement" },
+  ar: { hello:"أهلًا بك.", sunrise:"صباح الخير.", afternoon:"طاب يومك.", evening:"مساء الخير.", night:"مساء الخير." },
 } as const;
 const greetingIcons = { hello: Sun, sunrise: Sunrise, afternoon: Sun, evening: Sunset, night: Moon };
 
@@ -22,7 +22,8 @@ export function HeroGreeting({ locale }: { locale: Lang }) {
   const part = greetingPeriod(now?.getHours() ?? null);
   const Icon = greetingIcons[part];
   return <p className="hero-smart-greeting" lang={language} dir={language === "ar" ? "rtl" : "ltr"} data-period={part}>
-    <Icon size={15} aria-hidden="true" />{words[language][part]}
+    <Icon size={15} aria-hidden="true" />
+    <span>{words[language][part]}<small>{language === "ar" ? "سعيد بزيارتك" : language === "fr" ? "Bienvenue dans mon portfolio" : "Glad you’re here"}</small></span>
   </p>;
 }
 

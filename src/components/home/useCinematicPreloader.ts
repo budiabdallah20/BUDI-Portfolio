@@ -1,130 +1,111 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
-import { lockBodyScroll } from "@/hooks/useBodyScrollLock";
-import { getLenis } from "@/lib/smooth-scroll";
+import { useEffect, useRef } from "react";
 
-export type PreloaderPhase = "idle" | "counting" | "holding" | "exiting" | "complete";
-
-const countDuration = 2600;
-const holdDuration = 350;
-const fadeDuration = 250;
-const wipeDuration = 650;
-const readinessDeadline = 3650;
-const releaseDeadline = 4950;
-
-const documents = new WeakMap<Document, { owner: symbol; complete: boolean }>();
+const minimumVisibleTime = 1050;
+const readinessLimit = 1550;
+const completionDuration = 210;
+const completionHold = 120;
+const revealDuration = 500;
 
 export function useCinematicPreloader(onComplete: (animateEntrance: boolean) => void) {
   const overlay = useRef<HTMLDivElement>(null);
-  const counter = useRef<HTMLSpanElement>(null);
 
-  useLayoutEffect(() => {
-    const overlayNode = overlay.current;
-    const counterNode = counter.current;
-    if (!overlayNode || !counterNode) return;
-    const node = overlayNode;
-    const label = counterNode;
-    const portrait = node.parentElement?.querySelector<HTMLImageElement>(".cinema-portrait-image");
+  useEffect(() => {
+    const curtain = overlay.current;
+    if (!curtain) return;
 
-    const owner = Symbol();
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    const phase = (value: PreloaderPhase) => { node.dataset.phase = value; };
-    const firstPage = navigation?.name ? new URL(navigation.name).pathname.replace(/\/$/, "") : "";
-    const current = location.pathname.replace(/\/$/, "");
-    // A timed-out CSS curtain has already exposed the page before hydration.
-    const expired = getComputedStyle(node).visibility === "hidden";
-    // The initial root redirect is allowed. A later client route to this scene is not a new document.
-    if (expired || documents.get(document)?.complete || motion.matches || navigation?.type === "back_forward" ||
-      (firstPage && current !== firstPage)) {
-      documents.set(document, { owner, complete: true });
-      phase("complete");
+    if (motion.matches || navigation?.type === "back_forward" ||
+        document.activeElement !== document.body) {
       onComplete(false);
       return;
     }
 
-    documents.set(document, { owner, complete: false });
-    const unlockBody = lockBodyScroll();
-    const lenis = getLenis();
-    const resumeLenis = lenis && !lenis.isStopped;
-    if (resumeLenis) lenis.stop();
-    const content = Array.from(node.parentElement?.querySelectorAll<HTMLElement>(
-      ":scope > [data-cinematic-page-content], :scope > footer",
-    ) ?? []).map(element => ({ element, inert: element.inert }));
-    for (const { element } of content) element.inert = true;
-
+    const meter = curtain.querySelector("[role='progressbar']");
+    const number = curtain.querySelector("[data-intro-value]");
     let frame = 0;
-    const timers: number[] = [];
-    let released = false;
+    let exitTimer = 0;
     let finished = false;
-    let last = 0;
-    const start = performance.now();
-    label.textContent = "0";
-    delete node.dataset.leaving;
-    delete node.dataset.wipe;
-    node.dataset.active = "";
-    phase("counting");
+    let ready = false;
+    let progress = 0;
+    let displayedAt = 0;
+    let completionStart: number | undefined;
+    const started = performance.now();
+    const firstPaint = performance.getEntriesByName("first-contentful-paint", "paint")[0];
+    // The server-rendered curtain is already visible while React loads.
+    // Count up to 350 ms of that time toward the opening, while leaving
+    // at least 700 ms for the interactive counter.
+    const elapsedBeforeHydration = firstPaint ? Math.min(350, Math.max(0, started - firstPaint.startTime)) : 0;
+    const openingTime = minimumVisibleTime - elapsedBeforeHydration;
+    curtain.dataset.active = "";
+    curtain.dataset.phase = "waiting";
 
-    function cleanup() {
-      if (released) return;
-      released = true;
-      cancelAnimationFrame(frame);
-      for (const timer of timers) clearTimeout(timer);
-      motion.removeEventListener("change", onMotion);
-      window.removeEventListener("pagehide", finish);
-      window.removeEventListener("pageshow", onShow);
-      for (const { element, inert } of content) element.inert = inert;
-      unlockBody();
-      if (resumeLenis) lenis.start();
-    }
-
-    function finish() {
+    function complete(animate: boolean) {
       if (finished) return;
       finished = true;
-      documents.set(document, { owner, complete: true });
-      phase("complete");
-      cleanup();
-      onComplete(true);
+      cancelAnimationFrame(frame);
+      clearTimeout(exitTimer);
+      onComplete(animate);
     }
 
-    function onMotion() { if (motion.matches) finish(); }
-    function onShow(event: PageTransitionEvent) { if (event.persisted) finish(); }
-
-    function draw(now: number) {
-      const elapsed = now - start;
-      const ready = !portrait || portrait.complete || elapsed >= readinessDeadline;
-      const value = Math.min(ready ? 100 : 99, Math.floor(elapsed / countDuration * 100));
-      if (value !== last) {
-        label.textContent = String(value);
-        last = value;
+    function tick(now: number) {
+      if (finished || !curtain) return;
+      const elapsed = Math.max(0, now - started);
+      if (completionStart === undefined && ((ready && elapsed >= openingTime) || elapsed >= readinessLimit - elapsedBeforeHydration)) {
+        completionStart = now;
       }
-      if (value < 100) {
-        frame = requestAnimationFrame(draw);
+      const openingRatio = Math.min(1, elapsed / openingTime);
+      const completionRatio = completionStart === undefined ? 0 : Math.min(1, (now - completionStart) / completionDuration);
+      const next = completionStart === undefined
+        ? Math.floor(92 * (1 - (1 - openingRatio) ** 1.4))
+        : Math.floor(92 + 8 * (1 - (1 - completionRatio) ** 2));
+
+      if (next !== progress && (now - displayedAt >= 42 || next === 100)) {
+        displayedAt = now;
+        progress = next;
+        meter?.setAttribute("aria-valuenow", String(progress));
+        if (number) number.textContent = String(progress);
+      }
+      if (completionStart !== undefined && now >= completionStart + completionDuration + completionHold) {
+        curtain.dataset.phase = "exiting";
+        exitTimer = window.setTimeout(() => complete(true), revealDuration);
         return;
       }
-      phase("holding");
-      timers.push(window.setTimeout(() => { node.dataset.leaving = ""; }, holdDuration));
-      timers.push(window.setTimeout(() => {
-        phase("exiting");
-        node.dataset.wipe = "";
-        timers.push(window.setTimeout(finish, wipeDuration));
-      }, holdDuration + fadeDuration));
+      frame = requestAnimationFrame(tick);
     }
 
-    timers.push(window.setTimeout(finish, releaseDeadline));
-    frame = requestAnimationFrame(draw);
+    const portrait = document.querySelector<HTMLImageElement>("[data-rebirth-portrait]");
+    void Promise.allSettled([
+      portrait?.decode(),
+      document.fonts.load('400 1em "Rebirth Anton"'),
+    ]).then(() => { ready = true; });
+    frame = requestAnimationFrame(tick);
+
+    const interrupt = () => complete(false);
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Tab" || event.key === "Escape") interrupt(); };
+    const onMotion = () => { if (motion.matches) interrupt(); };
+    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) interrupt(); };
     motion.addEventListener("change", onMotion);
-    window.addEventListener("pagehide", finish);
-    window.addEventListener("pageshow", onShow);
+    window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("hashchange", interrupt);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("focusin", interrupt);
+    document.addEventListener("pointerdown", interrupt, { passive: true });
+
     return () => {
-      cleanup();
-      // Strict Mode immediately starts a new owner. A true departure consumes this document's intro.
-      queueMicrotask(() => {
-        if (documents.get(document)?.owner === owner) documents.set(document, { owner, complete: true });
-      });
+      finished = true;
+      cancelAnimationFrame(frame);
+      clearTimeout(exitTimer);
+      motion.removeEventListener("change", onMotion);
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("hashchange", interrupt);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", interrupt);
+      document.removeEventListener("pointerdown", interrupt);
     };
   }, [onComplete]);
 
-  return { overlay, counter };
+  return overlay;
 }
